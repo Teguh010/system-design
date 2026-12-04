@@ -20,6 +20,7 @@ const en = {
     continue: 'Continue',
     review: 'Review',
     soon: 'Coming soon',
+    journeyCta: 'Request anatomy (7 interactive chapters) →',
   },
   lesson: {
     of: 'Lesson {i} of {n}',
@@ -28,6 +29,7 @@ const en = {
     learn: 'You’ll learn',
     timeline: 'In this lesson',
     stepOf: 'Step {i} of {n}',
+    stepShort: 'STEP {i}',
   },
   level: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
   step: {
@@ -40,6 +42,7 @@ const en = {
     keys: '<kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause',
   },
   stage: {
+    auto: 'Auto',
     replay: 'Replay',
     pause: 'Pause',
     play: 'Play',
@@ -48,6 +51,15 @@ const en = {
     beatOf: 'Beat {i} / {n}',
     prevBeat: 'Previous beat',
     nextBeat: 'Next beat',
+  },
+  inspector: {
+    title: 'Packet inspector',
+    copy: 'Copy',
+    copied: 'Copied ✓',
+    summary: 'Summary',
+    raw: 'Trace / raw',
+    timeline: 'Timeline',
+    note: 'Note',
   },
   chapter: {
     setup: 'setup', problem: 'problem', technique: 'technique', solution: 'solution',

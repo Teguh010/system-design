@@ -29,6 +29,7 @@ interface LiveEnt {
   fill: { from: number; to: number; now: number };
   glow: SVGGElement | null;
   hitTimer: number;
+  lastPulse: number;
 }
 
 interface LiveLink {
@@ -36,6 +37,9 @@ interface LiveLink {
   l: Link;
   g: SVGGElement;
   path: SVGPathElement;
+  flowPath: SVGPathElement | null;
+  flowKind: PacketKind | null;
+  flowRev: boolean;
   label: SVGGElement | null;
   labelSize: [number, number];
   o: number;
@@ -60,6 +64,7 @@ interface Packet {
   i: number;
   d: number;
   back: boolean;
+  halo: SVGCircleElement;
   el: SVGCircleElement;
   trail: SVGCircleElement[];
 }
@@ -230,7 +235,7 @@ export class Stage {
         const delay = this.dur ? order++ * STAGGER_MS : 0;
         live = {
           id, e, sig: '', g, inner, geo: { hull: [], center: [0, 0], foot: null }, pos: start, from: start, to,
-          removing: false, entering: !!this.dur, delay, fillG: null, fill: { from: 0, to: 0, now: 0 }, glow: null, hitTimer: 0,
+          removing: false, entering: !!this.dur, delay, fillG: null, fill: { from: 0, to: 0, now: 0 }, glow: null, hitTimer: 0, lastPulse: 0,
         };
         this.ents.set(id, live);
       } else if (!live.removing) {
@@ -292,7 +297,7 @@ export class Stage {
           svg('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, label).textContent = l.label;
         }
         const o = live?.o ?? 0;
-        live = { id, l, g, path, label, labelSize, o, fromO: o, toO: 1, removing: false, len: 0, entering: false, delay: 0 };
+        live = { id, l, g, path, flowPath: null, flowKind: null, flowRev: false, label, labelSize, o, fromO: o, toO: 1, removing: false, len: 0, entering: false, delay: 0 };
         this.links.set(id, live);
       }
       live.removing = false;
@@ -378,15 +383,38 @@ export class Stage {
     live.g.classList.add('is-hit');
     clearTimeout(live.hitTimer);
     live.hitTimer = window.setTimeout(() => live.g.classList.remove('is-hit'), 160);
+    const now = performance.now();
+    if (!reducedMotion() && live.geo.foot && !live.e.ghost && now - live.lastPulse > 520) {
+      live.lastPulse = now;
+      const [px, py] = project(live.pos.x, live.pos.y, live.pos.z);
+      const pulse = svg(
+        'ellipse',
+        {
+          cx: (px + live.geo.foot.cx).toFixed(1),
+          cy: (py + 2).toFixed(1),
+          rx: (live.geo.foot.rx * 0.95).toFixed(1),
+          ry: (live.geo.foot.rx * 0.475).toFixed(1),
+          class: `hit-ripple pkt-${kind}`,
+        },
+        this.layers.fx,
+      );
+      setTimeout(() => pulse.remove(), 650);
+    }
   }
 
-  /** Arrowheads follow the traffic: a link used in both directions gets one at each end. */
+  /** Arrowheads and animated glowing stream overlays follow the active traffic. */
   private applyArrows(scene: Scene) {
     const twoWay = new Set<string>();
-    for (const f of scene.flows ?? [])
+    const activeFlow = new Map<string, { kind: PacketKind; rev: boolean }>();
+    for (const f of scene.flows ?? []) {
+      const kind = f.kind ?? 'req';
       for (const hop of f.route) {
-        if (f.bounce || hop.startsWith('~')) twoWay.add(hop.replace(/^~/, ''));
+        const rev = hop.startsWith('~');
+        const id = rev ? hop.slice(1) : hop;
+        if (f.bounce || rev) twoWay.add(id);
+        if (!activeFlow.has(id)) activeFlow.set(id, { kind, rev });
       }
+    }
     const url = `url(#${this.arrowId})`;
     for (const link of this.links.values()) {
       if (link.removing) continue;
@@ -395,6 +423,17 @@ export class Stage {
       else link.path.removeAttribute('marker-end');
       if (mode === 'both') link.path.setAttribute('marker-start', url);
       else link.path.removeAttribute('marker-start');
+
+      const info = !link.l.dashed ? activeFlow.get(link.id) : undefined;
+      link.flowKind = info?.kind ?? null;
+      link.flowRev = info?.rev ?? false;
+      if (info) {
+        if (!link.flowPath) link.flowPath = svg('path', { class: 'link-flow' }, link.g);
+        link.flowPath.setAttribute('class', `link-flow flow-${info.kind}${info.rev ? ' is-rev' : ''}`);
+      } else if (link.flowPath) {
+        link.flowPath.remove();
+        link.flowPath = null;
+      }
     }
   }
 
@@ -527,7 +566,9 @@ export class Stage {
     const s = clip(ca, ctrl ?? cb, a);
     const t = clip(cb, ctrl ?? ca, b);
     const f = (p: Pt) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
-    link.path.setAttribute('d', ctrl ? `M ${f(s)} Q ${f(ctrl)} ${f(t)}` : `M ${f(s)} L ${f(t)}`);
+    const d = ctrl ? `M ${f(s)} Q ${f(ctrl)} ${f(t)}` : `M ${f(s)} L ${f(t)}`;
+    link.path.setAttribute('d', d);
+    if (link.flowPath) link.flowPath.setAttribute('d', d);
     link.len = link.path.getTotalLength();
     const opacity = (link.o * Math.min(a.pos.o, b.pos.o)).toFixed(3);
     link.g.style.opacity = opacity;
@@ -535,7 +576,7 @@ export class Stage {
       const shown = link.len * easeInOut(draw);
       link.path.style.strokeDasharray = `${shown.toFixed(1)} ${link.len.toFixed(1)}`;
     } else link.path.style.removeProperty('stroke-dasharray');
-    // Arrowheads wait until the line has reached them.
+    // Arrowheads and animated flow pipes wait until the line has reached them.
     link.g.classList.toggle('is-drawing', draw < 0.92);
     // Pills pop in once the line is mostly drawn.
     const pop = draw < 1 ? backOut(clamp01((draw - 0.55) / 0.45)) : 1;
@@ -568,12 +609,14 @@ export class Stage {
   }
 
   private removePacket(p: Packet) {
+    p.halo.remove();
     p.el.remove();
     for (const t of p.trail) t.remove();
   }
 
   private setPacketKind(p: Packet, kind: PacketKind) {
     p.kind = kind;
+    p.halo.setAttribute('class', `pkt-halo pkt-${kind}`);
     p.el.setAttribute('class', `pkt pkt-${kind}`);
     for (const t of p.trail) t.setAttribute('class', `pkt-trail pkt-${kind}`);
   }
@@ -590,10 +633,11 @@ export class Stage {
     if (!segs.length) return false;
     const kind = flow.kind ?? 'req';
     const trail = TRAIL.map((_, j) =>
-      svg('circle', { r: (3.4 - j * 1).toFixed(1), class: `pkt-trail pkt-${kind}`, opacity: j ? 0.18 : 0.34, cx: -9999, cy: -9999 }, this.layers.packets),
+      svg('circle', { r: (3.6 - j * 1).toFixed(1), class: `pkt-trail pkt-${kind}`, opacity: j ? 0.2 : 0.38, cx: -9999, cy: -9999 }, this.layers.packets),
     );
-    const el = svg('circle', { r: 4.2, class: `pkt pkt-${kind}`, cx: -9999, cy: -9999 }, this.layers.packets);
-    this.packets.push({ flow, kind, segs, i: 0, d: 0, back: false, el, trail });
+    const halo = svg('circle', { r: 8.5, class: `pkt-halo pkt-${kind}`, cx: -9999, cy: -9999 }, this.layers.packets);
+    const el = svg('circle', { r: 4.5, class: `pkt pkt-${kind}`, cx: -9999, cy: -9999 }, this.layers.packets);
+    this.packets.push({ flow, kind, segs, i: 0, d: 0, back: false, halo, el, trail });
     return true;
   }
 
@@ -653,6 +697,8 @@ export class Stage {
         continue;
       }
       const pt = pointAt(seg, p.d);
+      p.halo.setAttribute('cx', pt.x.toFixed(2));
+      p.halo.setAttribute('cy', pt.y.toFixed(2));
       p.el.setAttribute('cx', pt.x.toFixed(2));
       p.el.setAttribute('cy', pt.y.toFixed(2));
       p.trail.forEach((t, j) => {

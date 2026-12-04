@@ -15,6 +15,7 @@ import type { Lesson, MetricValue, Scene, Step } from '../src/types';
 import { currentTheme, load, markVisited, save, setLastStep, setTheme } from '../src/ui/store';
 import { glossaryAbbrevLabel, glossaryExpansion, glossaryInProse } from '../src/glossary/enrich.ts';
 import { GlossaryHtml, GlossaryPlain, GlossaryScope } from './Glossary';
+import PacketInspector from './PacketInspector';
 
 type Progress = { visited: Record<string, number[]>; last: Record<string, number> };
 type Place = { module: CourseModule; moduleIndex: number; lessonIndex: number };
@@ -116,6 +117,7 @@ function Home({ locale, progress }: { locale: Locale; progress: Progress }) {
       <h1>{t.rich('home.title', { em: (chunks) => <em>{chunks}</em> })}</h1>
       <p className="lede">{t('home.lede')}</p>
       <p className="keys">{t.rich('home.keys', { kbd: (chunks) => <kbd>{chunks}</kbd> })}</p>
+      <p className="home-journey-link"><Link className="btn primary" href={`${path(locale, '/anatomi-request')}`}>{t('home.journeyCta')}</Link></p>
     </div><Diagram scene={HERO} stageRef={stage} jump /></section>
     {course.map((m, mi) => <section className="module" key={m.id}>
       <h2><i className="folder" style={{ '--m': m.color } as CSSProperties} aria-hidden="true" />{pad2(mi + 1)}. {m.title[locale]}</h2>
@@ -268,6 +270,7 @@ function LessonScreen({ lesson, place, locale, step, progress, wide, onProgress,
   const stepCard = useRef<HTMLDivElement>(null);
   useRecordMode();
   const [paused, setPaused] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
   const [activeStep, setActiveStep] = useState(step);
   const index = Math.max(0, Math.min(lesson.steps.length - 1, Number.isFinite(activeStep) ? Math.trunc(activeStep) - 1 : 0));
   const current = lesson.steps[index]!;
@@ -331,6 +334,23 @@ function LessonScreen({ lesson, place, locale, step, progress, wide, onProgress,
     ...broken.map((id) => current.chaos?.[id]?.metrics),
   );
   useEffect(() => setActiveStep(step), [step]);
+  useEffect(() => {
+    if (!autoPlay) return;
+    const id = setInterval(() => {
+      setActiveStep((s) => {
+        const idx = Math.max(0, Math.min(n - 1, Math.trunc(s) - 1));
+        if (idx >= n - 1) {
+          setAutoPlay(false);
+          return s;
+        }
+        const next = idx + 2;
+        window.history.pushState(null, '', lessonPath(locale, lesson.id, next) + window.location.search);
+        onStepNavigation();
+        return next;
+      });
+    }, 2800);
+    return () => clearInterval(id);
+  }, [autoPlay, n, locale, lesson.id, onStepNavigation]);
   useEffect(() => {
     const onPopState = () => {
       const match = new RegExp(`^/${locale}/lessons/${lesson.id}/(\\d+)/?$`).exec(window.location.pathname);
@@ -417,7 +437,7 @@ function LessonScreen({ lesson, place, locale, step, progress, wide, onProgress,
             const [kind, label] = Array.isArray(l) ? l : [l, t(`packet.${l}`)];
             return <span className="lg" key={i}><i className={`sw sw-${kind}`} />{label}</span>;
           })}</div>
-          <div className="controls"><button className="btn small replay" type="button" title="R" onClick={replay}>↻ {t('stage.replay')}</button><button className={`btn small pause${paused ? ' is-on' : ''}`} type="button" title="Space" onClick={togglePause}>{paused ? `▶ ${t('stage.play')}` : `❚❚ ${t('stage.pause')}`}</button><button className="btn small fit" type="button" title="F" onClick={() => stage.current?.fit()}>⤢ {t('stage.fit')}</button></div>
+          <div className="controls"><button className={`btn small auto-play${autoPlay ? ' is-on' : ''}`} type="button" onClick={() => setAutoPlay((p) => !p)}>{autoPlay ? `❚❚ ${t('stage.pause')}` : `▶ ${t('stage.auto')}`}</button><button className="btn small replay" type="button" title="R" onClick={replay}>↻ {t('stage.replay')}</button><button className={`btn small pause${paused ? ' is-on' : ''}`} type="button" title="Space" onClick={togglePause}>{paused ? `▶ ${t('stage.play')}` : `❚❚ ${t('stage.pause')}`}</button><button className="btn small fit" type="button" title="F" onClick={() => stage.current?.fit()}>⤢ {t('stage.fit')}</button></div>
         </div>
       </div>
       <div className="stage-shell">
@@ -439,7 +459,7 @@ function LessonScreen({ lesson, place, locale, step, progress, wide, onProgress,
       <div className="stage-foot"><span className={`stage-hint${canBreak ? ' is-chaos' : ''}`}>{canBreak ? t('chaos.hint') : t('stage.hint')}</span></div></div>
       {showLab && labResult && <LabCard lab={lab} locale={locale} values={labValues} note={labResult.note} onChange={(id, v) => setLabValues((s) => ({ ...s, [id]: v }))} onReset={() => setLabValues(defaults)} />}
       {canBreak && <ChaosCard step={current} broken={broken} onToggle={toggleBroken} onRepair={() => setBroken([])} />}
-      <div className="timeline-card"><div className="tl-head"><span>{t('lesson.timeline')}</span><span className="tl-count">{t('lesson.stepOf', { i: index + 1, n })}</span></div><ol className="timeline" ref={timeline}>{lesson.steps.map((s, i) => <li key={i}><Link href={lessonPath(locale, lesson.id, i + 1)} onClick={(event) => onStepLink(event, i + 1)} data-i={i} className={`${i === index ? 'is-current' : ''}${seen.has(i) ? ' is-seen' : ''}`} aria-current={i === index ? 'step' : undefined}><span className="tl-dot">{i + 1}</span><span className="tl-label">{s.short}</span></Link></li>)}</ol></div>
+      <div className="timeline-card chapter-stepper-card"><div className="tl-head"><span>{t('lesson.timeline')}</span><span className="tl-count">{t('lesson.stepOf', { i: index + 1, n })}</span></div><ol className="timeline chapter-stepper" ref={timeline}>{lesson.steps.map((s, i) => <li key={i}><Link href={lessonPath(locale, lesson.id, i + 1)} onClick={(event) => { setAutoPlay(false); onStepLink(event, i + 1); }} data-i={i} className={`stepper-pill${i === index ? ' is-current' : ''}${seen.has(i) ? ' is-seen' : ''}`} aria-current={i === index ? 'step' : undefined}><div className="tl-kicker"><span className="tl-dot">{t('lesson.stepShort', { i: i + 1 })}</span><span className="tl-state" aria-hidden="true" /></div><span className="tl-label">{s.short}</span></Link></li>)}</ol></div>
     </section>
     <aside className="side"><div className="step-card" ref={stepCard}><div className="step-top"><span className="step-no">{t('step.label', { i: index + 1, n })}</span><span className={`chip ch-${current.chapter}`}>{t(`chapter.${current.chapter}`)}</span></div>
       <article className="step enter" aria-live="polite" key={index}><h2><GlossaryPlain text={current.title} /></h2>
@@ -460,7 +480,9 @@ function LessonScreen({ lesson, place, locale, step, progress, wide, onProgress,
       </article>
       <nav className="step-nav"><button className="btn prev" type="button" disabled={index === 0} onClick={() => nav(-1)}>← {t('step.back')}</button><button className="btn primary next" type="button" onClick={() => nav(1)}>{lesson.steps[index + 1] ? `${t('step.nextTo', { short: lesson.steps[index + 1]!.short })} →` : `${t('step.finish')} ✓`}</button></nav>
       <p className="keys">{t.rich('step.keys', { kbd: (chunks) => <kbd>{chunks}</kbd> })}</p>
-    </div><div className="learn-card"><h3>{t('lesson.learn')}</h3><ul className="learn">{lesson.goals.map((g, i) => <li key={i}><Link href={lessonPath(locale, lesson.id, g.step)} onClick={(event) => onStepLink(event, g.step)} data-step={g.step} className={seen.has(g.step - 1) ? 'is-done' : undefined}><i className="check" aria-hidden="true" /><GlossaryPlain text={g.text} /></Link></li>)}</ul></div>
+    </div>
+    <PacketInspector lesson={lesson} stepIndex={index} step={current} values={shownValues} scene={stageScene} />
+    <div className="learn-card"><h3>{t('lesson.learn')}</h3><ul className="learn">{lesson.goals.map((g, i) => <li key={i}><Link href={lessonPath(locale, lesson.id, g.step)} onClick={(event) => onStepLink(event, g.step)} data-step={g.step} className={seen.has(g.step - 1) ? 'is-done' : undefined}><i className="check" aria-hidden="true" /><GlossaryPlain text={g.text} /></Link></li>)}</ul></div>
       {hasBeats && (
         <div className="beat-card" role="group" aria-label={t('stage.beatOf', { i: beatIndex + 1, n: beats.length })}>
           <div className="beat-head">
@@ -500,7 +522,7 @@ export default function ScaleLab({ locale, lessonId, step = 1, lesson }: { local
     refreshProgress();
     setNavHidden(load('navHidden', false));
     const saved = load<'light' | 'dark' | null>('theme', null);
-    document.documentElement.dataset.theme = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
   }, [refreshProgress]);
   useEffect(() => {
     save('lang', locale);

@@ -22,6 +22,7 @@ const id = {
     continue: 'Lanjutkan',
     review: 'Ulas lagi',
     soon: 'Segera hadir',
+    journeyCta: 'Anatomi request (demo 7 bab interaktif) →',
   },
   lesson: {
     of: 'Pelajaran {i} dari {n}',
@@ -30,6 +31,7 @@ const id = {
     learn: 'Yang akan kamu pelajari',
     timeline: 'Di pelajaran ini',
     stepOf: 'Langkah {i} dari {n}',
+    stepShort: 'BAB {i}',
   },
   level: { beginner: 'Pemula', intermediate: 'Menengah', advanced: 'Lanjutan' },
   step: {
@@ -42,6 +44,7 @@ const id = {
     keys: '<kbd>←</kbd> <kbd>→</kbd> langkah · <kbd>R</kbd> ulang · <kbd>Space</kbd> jeda',
   },
   stage: {
+    auto: 'Otomatis',
     replay: 'Ulang',
     pause: 'Jeda',
     play: 'Putar',
@@ -50,6 +53,15 @@ const id = {
     beatOf: 'Momen {i} / {n}',
     prevBeat: 'Momen sebelumnya',
     nextBeat: 'Momen berikutnya',
+  },
+  inspector: {
+    title: 'Inspeksi paket',
+    copy: 'Salin',
+    copied: 'Tersalin ✓',
+    summary: 'Ringkasan',
+    raw: 'Trace / raw',
+    timeline: 'Timeline',
+    note: 'Catatan',
   },
   chapter: {
     setup: 'pengantar', problem: 'masalah', technique: 'teknik', solution: 'solusi',
