@@ -11,7 +11,12 @@ const id = {
     wide: 'Lebar',
     soon: 'segera',
   },
-  theme: { toggle: 'Ganti mode gelap' },
+  theme: {
+    light: 'Ganti ke mode terang',
+    dark: 'Ganti ke mode gelap',
+    holo: 'Ganti ke mode hologram',
+    toggle: 'Ganti tema',
+  },
   lang: { label: 'Bahasa' },
   home: {
     eyebrow: 'Kursus system design interaktif',

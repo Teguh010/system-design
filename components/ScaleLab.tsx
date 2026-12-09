@@ -12,7 +12,7 @@ import { lb, link, server, spread, users } from '../src/lessons/helpers';
 import { resolveBeat } from '../src/lessons/beats';
 import { labFor, type Lab } from '../src/lessons/labs';
 import type { Lesson, MetricValue, Scene, Step } from '../src/types';
-import { currentTheme, load, markVisited, save, setLastStep, setTheme } from '../src/ui/store';
+import { load, markVisited, nextTheme, save, setLastStep, setTheme, type Theme } from '../src/ui/store';
 import { glossaryAbbrevLabel, glossaryExpansion, glossaryInProse } from '../src/glossary/enrich.ts';
 import { GlossaryHtml, GlossaryPlain, GlossaryScope } from './Glossary';
 
@@ -39,8 +39,8 @@ const HERO: Scene = {
   flows: [...spread([['ul', 'la'], ['ul', 'lb']], 3, { bounce: true }), { route: ['ul', 'lc'], kind: 'req', rate: 0.5, fail: 1 }],
 };
 
-function Diagram({ scene, stageRef, jump, breakable = '', broken = '', onEntityClick }: {
-  scene: Scene; stageRef: React.RefObject<Stage | null>; jump: boolean;
+function Diagram({ scene, stageRef, jump, holo, breakable = '', broken = '', onEntityClick }: {
+  scene: Scene; stageRef: React.RefObject<Stage | null>; jump: boolean; holo: boolean;
   /** Comma-separated entity ids, kept as strings so effect dependencies stay stable. */
   breakable?: string; broken?: string; onEntityClick?: (id: string) => void;
 }) {
@@ -51,6 +51,7 @@ function Diagram({ scene, stageRef, jump, breakable = '', broken = '', onEntityC
   useEffect(() => {
     if (!host.current) return;
     const stage = new Stage(host.current);
+    stage.setHoloMode(holo);
     stage.onEntityClick = (id) => onClick.current?.(id);
     stageRef.current = stage;
     first.current = true;
@@ -59,6 +60,9 @@ function Diagram({ scene, stageRef, jump, breakable = '', broken = '', onEntityC
       stage.destroy();
     };
   }, [stageRef]);
+  useEffect(() => {
+    stageRef.current?.setHoloMode(holo);
+  }, [holo, stageRef]);
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -106,7 +110,7 @@ function Sidebar({ locale, currentId, progress }: { locale: Locale; currentId: s
   </nav>;
 }
 
-function Home({ locale, progress }: { locale: Locale; progress: Progress }) {
+function Home({ locale, progress, holo }: { locale: Locale; progress: Progress; holo: boolean }) {
   const t = useTranslations();
   const stage = useRef<Stage | null>(null);
   useEffect(() => { document.title = 'Scale Lab'; }, []);
@@ -116,7 +120,7 @@ function Home({ locale, progress }: { locale: Locale; progress: Progress }) {
       <h1>{t.rich('home.title', { em: (chunks) => <em>{chunks}</em> })}</h1>
       <p className="lede">{t('home.lede')}</p>
       <p className="keys">{t.rich('home.keys', { kbd: (chunks) => <kbd>{chunks}</kbd> })}</p>
-    </div><Diagram scene={HERO} stageRef={stage} jump /></section>
+    </div><Diagram scene={HERO} stageRef={stage} jump holo={holo} /></section>
     {course.map((m, mi) => <section className="module" key={m.id}>
       <h2><i className="folder" style={{ '--m': m.color } as CSSProperties} aria-hidden="true" />{pad2(mi + 1)}. {m.title[locale]}</h2>
       <div className="cards">{m.lessons.map((l, li) => {
@@ -257,8 +261,9 @@ function ChaosCard({ step, broken, onToggle, onRepair }: { step: Step; broken: s
   </div>;
 }
 
-function LessonScreen({ lesson, place, locale, step, progress, wide, onProgress, onStepNavigation, onToggleSidebar }: {
-  lesson: Lesson; place: Place; locale: Locale; step: number; progress: Progress; wide: boolean; onProgress: () => void; onStepNavigation: () => void; onToggleSidebar: () => void;
+function LessonScreen({ lesson, place, locale, step, progress, wide, holo, onProgress, onStepNavigation, onToggleSidebar }: {
+  lesson: Lesson; place: Place; locale: Locale; step: number; progress: Progress; wide: boolean; holo: boolean;
+  onProgress: () => void; onStepNavigation: () => void; onToggleSidebar: () => void;
 }) {
   const t = useTranslations();
   const router = useRouter();
@@ -421,7 +426,7 @@ function LessonScreen({ lesson, place, locale, step, progress, wide, onProgress,
         </div>
       </div>
       <div className="stage-shell">
-        <Diagram scene={stageScene} stageRef={stage} jump={false} breakable={canBreak ? Object.keys(current.chaos ?? {}).join(',') : ''} broken={canBreak ? brokenKey : ''} onEntityClick={toggleBroken} />
+        <Diagram scene={stageScene} stageRef={stage} jump={false} holo={holo} breakable={canBreak ? Object.keys(current.chaos ?? {}).join(',') : ''} broken={canBreak ? brokenKey : ''} onEntityClick={toggleBroken} />
         {stageGlossary.length > 0 && (
           <ul className="glossary-stage" aria-label={t('glossary.stageList')}>
             {stageGlossary.map((e) => {
@@ -484,6 +489,7 @@ export default function ScaleLab({ locale, lessonId, step = 1, lesson }: { local
   const t = useTranslations();
   const router = useRouter();
   const [progress, setProgress] = useState<Progress>(emptyProgress);
+  const [theme, setThemeState] = useState<Theme>('light');
   const [navOpen, setNavOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const refreshProgress = useCallback(() => setProgress(readProgress()), []);
@@ -499,9 +505,21 @@ export default function ScaleLab({ locale, lessonId, step = 1, lesson }: { local
   useEffect(() => {
     refreshProgress();
     setNavHidden(load('navHidden', false));
-    const saved = load<'light' | 'dark' | null>('theme', null);
-    document.documentElement.dataset.theme = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    const saved = load<Theme | null>('theme', null);
+    const dark = !saved || saved === 'dark' || saved === 'holo'
+      ? saved === 'dark' || saved === 'holo' || window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false;
+    const valid: Theme = saved === 'holo' ? 'holo' : saved === 'light' ? 'light' : dark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = valid;
+    setThemeState(valid);
   }, [refreshProgress]);
+  const cycleTheme = useCallback(() => {
+    setThemeState((current) => {
+      const next = nextTheme(current);
+      setTheme(next);
+      return next;
+    });
+  }, []);
   useEffect(() => {
     save('lang', locale);
   }, [locale]);
@@ -532,8 +550,8 @@ export default function ScaleLab({ locale, lessonId, step = 1, lesson }: { local
     <header className="top"><button className="icon-btn menu" type="button" aria-label={t('nav.menu')} aria-expanded={navOpen} onClick={() => setNavOpen(!navOpen)}>☰</button>
       <button className={`icon-btn sidebar-toggle${navHidden ? ' is-on' : ''}`} type="button" title={`${navHidden ? t('nav.showSidebar') : t('nav.hideSidebar')} ([)`} aria-label={navHidden ? t('nav.showSidebar') : t('nav.hideSidebar')} aria-pressed={navHidden} onClick={toggleSidebar}><svg viewBox="0 0 18 16" width="15" height="13" aria-hidden="true"><rect x="1" y="1.5" width="16" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" /><line x1="6.5" y1="1.5" x2="6.5" y2="14.5" stroke="currentColor" strokeWidth="1.5" /></svg><span>{t('nav.wide')}</span></button>
       <Link className="brand" href={homePath(locale)}><svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><polygon points="14,3 25,8.5 14,14 3,8.5" className="logo-top" /><polygon points="3,8.5 14,14 14,25 3,19.5" className="logo-l" /><polygon points="25,8.5 14,14 14,25 25,19.5" className="logo-r" /></svg>Scale Lab</Link>
-      <div className="top-right"><div className="lang" role="group" aria-label={t('lang.label')}>{LOCALES.map((l) => <button key={l.id} type="button" title={l.name} aria-pressed={l.id === locale} onClick={() => switchLocale(l.id)}>{l.short}</button>)}</div><button className="icon-btn theme" type="button" title={t('theme.toggle')} aria-label={t('theme.toggle')} onClick={() => setTheme(currentTheme() === 'dark' ? 'light' : 'dark')}>◐</button></div>
+      <div className="top-right"><div className="lang" role="group" aria-label={t('lang.label')}>{LOCALES.map((l) => <button key={l.id} type="button" title={l.name} aria-pressed={l.id === locale} onClick={() => switchLocale(l.id)}>{l.short}</button>)}</div><button className="icon-btn theme" type="button" title={t(`theme.${theme}`)} aria-label={t(`theme.${theme}`)} onClick={cycleTheme}>{theme === 'light' ? '◐' : theme === 'dark' ? '✦' : '◉'}</button></div>
     </header>
-    <div className={`shell${navHidden ? ' is-nav-hidden' : ''}`}><Sidebar locale={locale} currentId={lesson?.id} progress={progress} /><div className="nav-scrim" onClick={closeNav} /><main id="view">{lesson && found ? <LessonScreen key={`${locale}/${lesson.id}`} lesson={lesson} place={found} locale={locale} step={step} progress={progress} wide={navHidden} onProgress={refreshProgress} onStepNavigation={closeNav} onToggleSidebar={toggleSidebar} /> : <Home locale={locale} progress={progress} />}</main></div>
+    <div className={`shell${navHidden ? ' is-nav-hidden' : ''}`}><Sidebar locale={locale} currentId={lesson?.id} progress={progress} /><div className="nav-scrim" onClick={closeNav} /><main id="view">{lesson && found ? <LessonScreen key={`${locale}/${lesson.id}`} lesson={lesson} place={found} locale={locale} step={step} progress={progress} wide={navHidden} holo={theme === 'holo'} onProgress={refreshProgress} onStepNavigation={closeNav} onToggleSidebar={toggleSidebar} /> : <Home locale={locale} progress={progress} holo={theme === 'holo'} />}</main></div>
   </>;
 }

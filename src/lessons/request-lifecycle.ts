@@ -64,7 +64,7 @@ export const requestLifecycle: Lesson = {
     { id: 'download', label: 'download' },
     { id: 'total', label: 'halaman siap' },
   ],
-  legend: ['req', 'res', ['ping', 'cari IP / handshake'], ['lambat', 'lambat']],
+  legend: ['req', 'res', ['ping', 'cari IP / handshake'], ['slow', 'lambat']],
   goals: [
     { text: 'Mengubah nama domain menjadi alamat lewat DNS', step: 2 },
     { text: 'Menghitung round trip sebelum data mulai bergerak', step: 3 },
@@ -107,7 +107,7 @@ export const requestLifecycle: Lesson = {
               lines: ['✓ di laptopmu:    ~0,4 dtk', '> sebagian lain:   2,0 dtk+', '# ikuti 1 klik langkah demi langkah'],
             },
           },
-          flows: [{ route: ['bw'], kind: 'lambat', rate: 0.45, bounce: true }],
+          flows: [{ route: ['bw'], kind: 'slow', rate: 0.45, bounce: true }],
         },
         {
           label: 'Langkah demi langkah',
@@ -739,7 +739,7 @@ export const requestLifecycle: Lesson = {
             },
           },
           links: { wd: { label: 'baca penulis × 40', labelTone: 'bad' } },
-          flows: [{ route: ['wd'], kind: 'lambat', rate: 1.4, bounce: true, speed: 90, once: 8 }],
+          flows: [{ route: ['wd'], kind: 'slow', rate: 1.4, bounce: true, speed: 90, once: 8 }],
           metrics: { server: { v: '440 ms', tone: 'bad' }, total: '410 ms' },
         },
         {
@@ -761,7 +761,7 @@ export const requestLifecycle: Lesson = {
             },
           },
           links: { bw: { label: 'halaman masih loading…', labelTone: 'bad' } },
-          flows: [{ route: ['bw'], kind: 'lambat', rate: 0.6, bounce: true, speed: 70, once: 2 }],
+          flows: [{ route: ['bw'], kind: 'slow', rate: 0.6, bounce: true, speed: 70, once: 2 }],
           metrics: { server: { v: '440 ms', tone: 'bad' }, total: { v: '785 ms', tone: 'bad' } },
         },
         {
@@ -785,7 +785,7 @@ export const requestLifecycle: Lesson = {
           links: { wd: { label: 'baca penulis × 40', labelTone: 'bad' } },
           flows: [
             { route: ['bw'], rate: 0.4, bounce: true, speed: 90 },
-            { route: ['wd'], kind: 'lambat', rate: 1.2, bounce: true, speed: 90 },
+            { route: ['wd'], kind: 'slow', rate: 1.2, bounce: true, speed: 90 },
           ],
           metrics: { server: { v: '440 ms', tone: 'bad' }, total: { v: '785 ms', tone: 'bad' } },
         },
@@ -870,7 +870,7 @@ export const requestLifecycle: Lesson = {
             },
           },
           links: { fw: { label: 'RTT 300 ms (10×)', labelTone: 'bad' }, bw: { label: 'RTT 30 ms', labelTone: 'good' } },
-          flows: [{ route: ['fw'], kind: 'lambat', rate: 0.7, bounce: true, speed: 45, once: 2 }],
+          flows: [{ route: ['fw'], kind: 'slow', rate: 0.7, bounce: true, speed: 45, once: 2 }],
           metrics: { server: '25 ms', total: '?' },
         },
         {
@@ -928,7 +928,7 @@ export const requestLifecycle: Lesson = {
               ],
             },
           },
-          flows: [{ route: ['fw'], kind: 'lambat', rate: 1.1, bounce: true, speed: 45, once: 6 }],
+          flows: [{ route: ['fw'], kind: 'slow', rate: 1.1, bounce: true, speed: 45, once: 6 }],
           metrics: { download: { v: '1.000 ms', tone: 'bad' }, total: '1,900 ms' },
         },
         {
@@ -969,7 +969,7 @@ export const requestLifecycle: Lesson = {
               ],
             },
           },
-          flows: [{ route: ['fw'], kind: 'lambat', rate: 0.4, bounce: true, speed: 45 }],
+          flows: [{ route: ['fw'], kind: 'slow', rate: 0.4, bounce: true, speed: 45 }],
           metrics: {
             dns: { v: '100 ms', tone: 'warn' },
             connect: { v: '600 ms', tone: 'bad' },
@@ -1143,7 +1143,7 @@ export const requestLifecycle: Lesson = {
               ],
             },
           },
-          flows: [{ route: ['fw'], kind: 'lambat', rate: 0.4, bounce: true, once: 2, speed: 45 }],
+          flows: [{ route: ['fw'], kind: 'slow', rate: 0.4, bounce: true, once: 2, speed: 45 }],
         },
         {
           label: 'Kecilkan dulu',
@@ -1238,7 +1238,7 @@ export const requestLifecycle: Lesson = {
         },
         flows: [
           { route: ['bw', 'wd'], rate: 0.6, bounce: true },
-          { route: ['fw'], kind: 'lambat', rate: 0.35, bounce: true, speed: 45 },
+          { route: ['fw'], kind: 'slow', rate: 0.35, bounce: true, speed: 45 },
         ],
       }),
     },

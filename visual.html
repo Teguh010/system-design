@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe Hologram — Request Path</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#05070a;color:#cfeef5;
+  font-family:ui-monospace,Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased}
+  .app{max-width:1280px;margin:0 auto;padding:22px 18px 34px}
+  .stage{position:relative;border:1px solid #12333d;background:#02050a;
+  box-shadow:0 0 60px -20px #0a6b80 inset,0 0 0 1px #06151a}
+  .stage svg{display:block;width:100%;height:auto}
+  .scanlines{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(120,240,255,.055) 0 1px,transparent 1px 3px);
+  mix-blend-mode:screen}
+  .sweep{position:absolute;left:0;right:0;height:130px;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(110,235,250,.11),transparent);
+  animation:sweep 7s linear infinite}
+  @keyframes sweep{0%{top:-140px}100%{top:100%}}
+  .vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.72) 100%)}
+  .flick{position:absolute;inset:0;pointer-events:none;animation:flick 9s steps(1) infinite}
+  @keyframes flick{0%,88%,91%,94%,100%{opacity:1}89%{opacity:.72}92%{opacity:.85}96%{opacity:.9}}
+
+  /* ---- wireframe primitives ---- */
+  .node{--c:#2b8ea0}
+  .node.on{--c:#63e6f7}
+  .node.hot{--c:#ff5c7a}
+  .wf{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;transition:stroke .25s}
+  .wf-thin{fill:none;stroke:var(--c);stroke-width:1;opacity:.55}
+  .wf-fill{fill:rgba(99,230,247,.05);stroke:none}
+  .node.on .wf{filter:url(#glow)}
+  .nlabel{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.2em;
+  fill:#357582;transition:fill .25s}
+  .node.on .nlabel{fill:#8df3ff}
+  .node.hot .nlabel{fill:#ff8fa3}
+
+  /* ---- hud ---- */
+  .hud{font-family:ui-monospace,Menlo,monospace;fill:#4e8e9c}
+  .hud-bright{fill:#9beeff}
+  .hud-red{fill:#ff5c7a}
+  .pulse{animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+  /* ---- controls ---- */
+  .ctrl{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 16px;
+  border:1px solid #12333d;background:#060e13}
+  .btn{width:38px;height:38px;flex:0 0 auto;border:1px solid #1d5f6e;background:#071a20;
+  color:#8df3ff;font-size:13px;cursor:pointer;display:grid;place-items:center;
+  font-family:inherit;transition:.15s}
+  .btn:hover{background:#0b2b34;border-color:#2e93a8}
+  .track{flex:1;position:relative;height:34px;display:flex;align-items:center}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;
+  background:#12333d;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;
+  background:#63e6f7;border-radius:50%;box-shadow:0 0 12px #63e6f7;cursor:grab}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;background:#63e6f7;border:0;
+  border-radius:50%;box-shadow:0 0 12px #63e6f7}
+  .ticks{position:absolute;inset:0;display:flex;justify-content:space-between;
+  pointer-events:none;padding:0 2px}
+  .tick{width:1px;height:7px;background:#1d5f6e;margin-top:14px}
+  .readout{font-size:11px;letter-spacing:.14em;color:#5fa8b8;min-width:190px;text-align:right}
+  .readout b{color:#9beeff;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="stage">
+  <svg id="scene" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+  <feGaussianBlur stdDeviation="3.5" result="b"/>
+  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <radialGradient id="pglow">
+    <stop offset="0%" stop-color="#9beeff" stop-opacity=".9"/>
+    <stop offset="100%" stop-color="#9beeff" stop-opacity="0"/>
+    </radialGradient>
+  <linearGradient id="wire" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0%" stop-color="#2b8ea0"/>
+  <stop offset="100%" stop-color="#63e6f7"/>
+  </linearGradient>
+  </defs>
+
+  <!-- perspective grid -->
+  <g id="grid"></g>
+
+  <!-- ============ WIRES ============ -->
+  <g id="wires">
+    <path id="pA" d="M 255,415 Q 380,300 500,265" fill="none"
+    stroke="url(#wire)" stroke-width="2.4" stroke-linecap="round"/>
+  <path id="pB" d="M 588,272 Q 662,340 730,402" fill="none"
+  stroke="url(#wire)" stroke-width="2.4" stroke-linecap="round"/>
+  <path id="pC" d="M 872,428 Q 952,398 1026,346" fill="none"
+  stroke="url(#wire)" stroke-width="2.4" stroke-linecap="round"/>
+  <path id="pD" d="M 1046,392 C 922,562 662,624 400,542 C 330,518 292,490 268,466"
+  fill="none" stroke="url(#wire)" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- ============ CLIENT ============ -->
+  <g id="n-client" class="node on">
+  <polygon class="wf" points="158,438 158,352 252,338 252,424"/>
+  <polygon class="wf-thin" points="168,428 168,362 242,351 242,417"/>
+  <polygon class="wf" points="146,440 260,426 288,444 172,460"/>
+  <line class="wf-thin" x1="158" y1="438" x2="252" y2="424"/>
+  <text class="nlabel" x="205" y="492" text-anchor="middle">CLIENT</text>
+  </g>
+
+  <!-- ============ DNS ============ -->
+  <g id="n-dns" class="node">
+  <polygon class="wf" points="595,245 570,288 520,288 495,245 520,202 570,202"/>
+  <polygon class="wf-thin" points="577,245 562,271 528,271 513,245 528,219 562,219"/>
+   <line class="wf-thin" x1="495" y1="245" x2="513" y2="245"/>
+   <line class="wf-thin" x1="577" y1="245" x2="595" y2="245"/>
+  <text class="nlabel" x="545" y="316" text-anchor="middle">DNS</text>
+  </g>
+
+  <!-- ============ SERVER ============ -->
+  <g id="n-server" class="node">
+  <polygon class="wf" points="725,400 855,400 855,510 725,510"/>
+  <polygon class="wf" points="725,400 759,366 889,366 855,400"/>
+  <polygon class="wf" points="855,400 889,366 889,476 855,510"/>
+  <line class="wf-thin" x1="742" y1="428" x2="838" y2="428"/>
+  <line class="wf-thin" x1="742" y1="452" x2="838" y2="452"/>
+  <line class="wf-thin" x1="742" y1="476" x2="838" y2="476"/>
+  <line class="wf-thin" x1="742" y1="400" x2="742" y2="510"/>
+  <text class="nlabel" x="790" y="548" text-anchor="middle">SERVER</text>
+  </g>
+
+  <!-- ============ DATABASE ============ -->
+  <g id="n-db" class="node">
+  <ellipse class="wf" cx="1075" cy="282" rx="48" ry="16"/>
+  <path class="wf" d="M 1027,282 L 1027,378 A 48,16 0 0 0 1123,378 L 1123,282"/>
+  <path class="wf-thin" d="M 1027,314 A 48,16 0 0 0 1123,314"/>
+  <path class="wf-thin" d="M 1027,346 A 48,16 0 0 0 1123,346"/>
+  <text class="nlabel" x="1075" y="424" text-anchor="middle">DATABASE</text>
+  </g>
+
+  <!-- ============ PACKET ============ -->
+  <g id="packet" opacity="0">
+  <circle r="22" fill="url(#pglow)" opacity=".55"/>
+  <circle r="4.5" fill="#e6fdff"/>
+  <polygon points="0,-11 11,0 0,11 -11,0" fill="none"
+  stroke="#7df0ff" stroke-width="1.7"/>
+  </g>
+
+  <!-- ============ HUD ============ -->
+  <g class="hud" font-size="11" letter-spacing="2">
+  <path d="M 40,40 L 40,64 M 40,40 L 64,40" stroke="#1d5f6e" fill="none" stroke-width="1.5"/>
+  <path d="M 1240,40 L 1240,64 M 1240,40 L 1216,40" stroke="#1d5f6e" fill="none" stroke-width="1.5"/>
+  <path d="M 40,680 L 40,656 M 40,680 L 64,680" stroke="#1d5f6e" fill="none" stroke-width="1.5"/>
+  <path d="M 1240,680 L 1240,656 M 1240,680 L 1216,680" stroke="#1d5f6e" fill="none" stroke-width="1.5"/>
+
+  <text x="56" y="58" class="hud-bright">REQUEST PATH</text>
+  <text x="56" y="76" fill="#3a6d79">WIREFRAME · HOLOGRAPHIC TRACE</text>
+
+  <text x="1224" y="56" text-anchor="end" fill="#3a6d79">ELAPSED</text>
+  <text id="latBig" x="1224" y="98" text-anchor="end" font-size="40"
+  class="hud-bright" letter-spacing="1">0 ms</text>
+
+  <text id="stepLabel" x="56" y="652" font-size="12" class="hud-bright">DNS LOOKUP</text>
+  <text id="stepSub" x="56" y="670" fill="#3a6d79">resolving shop.example</text>
+  </g>
+  </svg>
+
+  <div class="sweep"></div>
+  <div class="scanlines"></div>
+  <div class="flick"></div>
+  <div class="vig"></div>
+</div>
+
+<div class="ctrl">
+  <button class="btn" id="playBtn">❚❚</button>
+  <div class="track">
+  <input type="range" id="scrub" min="0" max="1000" value="0">
+  <div class="ticks" id="ticks"></div>
+  </div>
+  <div class="readout">TOTAL <b id="latSmall">0</b> ms · STEP <b id="stepNum">01</b>/10</div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const svg = $('scene');
+
+  /* ---------- perspective grid ---------- */
+  const VP = {x:640, y:352};
+  let g = '';
+  for(let i=-13;i<=13;i++){
+  const bx = 640 + i*118;
+  const op = Math.max(0.15 - Math.abs(i)*0.009, 0.025);
+  g += `<line x1="${VP.x}" y1="${VP.y}" x2="${bx}" y2="760"
+   stroke="#3fd4e8" stroke-width="1" opacity="${op.toFixed(3)}"/>`;
+  }
+  for(let k=1;k<=9;k++){
+  const y = VP.y + Math.pow(k/9, 2.1) * 400;
+  const op = Math.max(0.13 - k*0.011, 0.02);
+  g += `<line x1="-80" y1="${y.toFixed(1)}" x2="1360" y2="${y.toFixed(1)}"
+  stroke="#3fd4e8" stroke-width="1" opacity="${op.toFixed(3)}"/>`;
+  }
+  $('grid').innerHTML = g;
+
+  /* ---------- paths ---------- */
+  const pA = $('pA'), pB = $('pB'), pC = $('pC'), pD = $('pD');
+  const paths = [pA,pB,pC,pD];
+  paths.forEach(p => {
+  p.__len = p.getTotalLength();
+  p.style.strokeDasharray = p.__len;
+  p.style.strokeDashoffset = p.__len;
+  });
+
+  const packet = $('packet');
+  const dbG = $('n-db'), srvG = $('n-server'), dnsG = $('n-dns');
+
+  /* ---------- timeline ---------- */
+  const SEG = [
+  {a:0.00, b:0.16, path:pA, lat:[0,20],   label:'DNS LOOKUP', sub:'resolving shop.example'},
+  {a:0.16, b:0.34, path:pB, lat:[20,80],  label:'CONNECT',  sub:'TCP handshake to origin'},
+  {a:0.34, b:0.52, path:pC, lat:[80,120],  label:'REQUEST',  sub:'GET /products forwarded'},
+  {a:0.52, b:0.74, path:null, lat:[120,520], label:'SLOW QUERY', sub:'DB scanning 400 ms'},
+    {a:0.74, b:1.00, path:pD, lat:[520,540], label:'RESPONSE',  sub:'payload back to client'}
+  ];
+
+  function setDraw(path, f){
+  path.style.strokeDashoffset = path.__len * (1 - Math.max(0, Math.min(1, f)));
+  }
+  function place(path, f){
+  const pt = path.getPointAtLength(Math.max(0, Math.min(1, f)) * path.__len);
+  packet.setAttribute('transform', `translate(${pt.x.toFixed(2)},${pt.y.toFixed(2)})`);
+  packet.setAttribute('opacity', '1');
+  }
+
+  function render(p){
+  p = Math.max(0, Math.min(1, p));
+
+  paths.forEach(x => setDraw(x, 0));
+  packet.setAttribute('opacity', '0');
+  dbG.classList.remove('hot');
+
+  let seg = SEG[SEG.length-1];
+  for (const s of SEG) { if (p >= s.a && p < s.b) { seg = s; break; } }
+
+  const f = (p - seg.a) / (seg.b - seg.a);
+
+  if (seg.path) { setDraw(seg.path, f); place(seg.path, f); }
+  else { setDraw(pC, 1); place(pC, 1); dbG.classList.add('hot'); }
+
+  // already-drawn earlier legs stay visible
+  if (p >= 0.16) setDraw(pA, 1);
+  if (p >= 0.34) setDraw(pB, 1);
+  if (p >= 0.52) setDraw(pC, 1);
+
+   // latency
+  const lat = Math.round(seg.lat[0] + (seg.lat[1] - seg.lat[0]) * f);
+  $('latBig').textContent = lat + ' ms';
+   $('latSmall').textContent = lat;
+
+  // node states
+  dnsG.classList.toggle('on', p >= 0.16);
+  srvG.classList.toggle('on', p >= 0.34);
+   dbG.classList.toggle('on', p >= 0.52);
+
+  // labels
+  $('stepLabel').textContent = seg.label;
+  $('stepSub').textContent = seg.sub;
+  $('stepNum').textContent = String(Math.min(10, Math.floor(p * 10) + 1)).padStart(2,'0');
+  }
+
+  /* ---------- controls ---------- */
+  const scrub = $('scrub');
+  const btn = $('playBtn');
+  let playing = true;
+  let t = 0;
+  let last = performance.now();
+  const SPEED = 1 / 11000; // full journey ≈ 11s
+
+  // tick marks
+  $('ticks').innerHTML = Array.from({length:11}, () => '<i class="tick"></i>').join('');
+
+  function loop(now){
+  const dt = now - last; last = now;
+  if (playing){
+  t += dt * SPEED;
+  if (t > 1) t = 0;
+  scrub.value = t * 1000;
+  render(t);
+  }
+  requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  scrub.addEventListener('input', e => {
+  t = e.target.value / 1000;
+  playing = false; btn.textContent = '▶';
+  render(t);
+  });
+
+  btn.addEventListener('click', () => {
+  playing = !playing;
+  btn.textContent = playing ? '❚❚' : '▶';
+  last = performance.now();
+  });
+
+  // packet slow spin
+  (function spin(){
+  const poly = packet.querySelector('polygon');
+  const a = (performance.now() / 18) % 360;
+  poly.setAttribute('transform', `rotate(${a.toFixed(1)})`);
+  requestAnimationFrame(spin);
+  })();
+
+  render(0);
+})();
+</script>
+</body>
+</html>

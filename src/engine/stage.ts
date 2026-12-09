@@ -60,7 +60,8 @@ interface Packet {
   i: number;
   d: number;
   back: boolean;
-  el: SVGCircleElement;
+  root: SVGGElement;
+  diamond: SVGPolygonElement | null;
   trail: SVGCircleElement[];
 }
 
@@ -100,6 +101,12 @@ let stageCount = 0;
 
 export class Stage {
   readonly svg: SVGSVGElement;
+  private readonly wireGradId = `wire-${++stageCount}`;
+  private readonly pktGlowId = `pkt-glow-${stageCount}`;
+  private readonly holoGlowId = `holo-glow-${stageCount}`;
+  private bgFill: SVGRectElement;
+  private gridLayer: SVGGElement;
+  private holoMode = false;
   private layers: { links: SVGGElement; packets: SVGGElement; labels: SVGGElement; ents: SVGGElement; fx: SVGGElement };
   private ents = new Map<string, LiveEnt>();
   private links = new Map<string, LiveLink>();
@@ -137,6 +144,17 @@ export class Stage {
       defs,
     );
     svg('path', { d: 'M 0 1 L 9 5 L 0 9 Z', class: 'arrow-head' }, marker);
+    const holoGlow = svg('filter', { id: this.holoGlowId, x: '-60%', y: '-60%', width: '220%', height: '220%' }, defs);
+    svg('feGaussianBlur', { stdDeviation: '3.5', result: 'b' }, holoGlow);
+    const merge = svg('feMerge', {}, holoGlow);
+    svg('feMergeNode', { in: 'b' }, merge);
+    svg('feMergeNode', { in: 'SourceGraphic' }, merge);
+    const pktGlow = svg('radialGradient', { id: this.pktGlowId }, defs);
+    svg('stop', { offset: '0%', 'stop-color': '#9beeff', 'stop-opacity': '0.9' }, pktGlow);
+    svg('stop', { offset: '100%', 'stop-color': '#9beeff', 'stop-opacity': '0' }, pktGlow);
+    const wireGrad = svg('linearGradient', { id: this.wireGradId, x1: '0', y1: '0', x2: '1', y2: '0' }, defs);
+    svg('stop', { offset: '0%', 'stop-color': '#2b8ea0' }, wireGrad);
+    svg('stop', { offset: '100%', 'stop-color': '#63e6f7' }, wireGrad);
     const pat = svg('pattern', { id: 'iso-dots', width: 28, height: 14, patternUnits: 'userSpaceOnUse' }, defs);
     for (const [cx, cy] of [
       [0, 0],
@@ -153,7 +171,8 @@ export class Stage {
       const grad = svg('radialGradient', { id, class: `grad-${id}` }, defs);
       for (const [offset, a] of stops) svg('stop', { offset, 'stop-opacity': a }, grad);
     }
-    svg('rect', { x: -6000, y: -6000, width: 12000, height: 12000, fill: 'url(#iso-dots)' }, this.svg);
+    this.bgFill = svg('rect', { x: -6000, y: -6000, width: 12000, height: 12000, fill: 'url(#iso-dots)' }, this.svg);
+    this.gridLayer = svg('g', { class: 'layer-persp-grid', style: 'display:none' }, this.svg);
     this.layers = {
       links: svg('g', { class: 'layer-links' }, this.svg),
       packets: svg('g', { class: 'layer-packets' }, this.svg),
@@ -172,6 +191,84 @@ export class Stage {
     cancelAnimationFrame(this.raf);
     for (const f of this.cleanup) f();
     this.svg.remove();
+  }
+
+  /** Wireframe grid, gradient wires, and hologram packets (see visual.html). */
+  setHoloMode(on: boolean) {
+    if (this.holoMode === on) return;
+    this.holoMode = on;
+    this.svg.classList.toggle('is-holo', on);
+    this.bgFill.style.display = on ? 'none' : '';
+    this.gridLayer.style.display = on ? '' : 'none';
+    for (const link of this.links.values()) this.styleLinkWire(link);
+    if (on) this.layoutPerspectiveGrid();
+    else this.clearWireDash();
+  }
+
+  private styleLinkWire(link: LiveLink) {
+    if (!this.holoMode) {
+      link.path.classList.remove('holo-wire');
+      link.path.removeAttribute('stroke');
+      link.path.style.removeProperty('stroke-dasharray');
+      return;
+    }
+    link.path.classList.add('holo-wire');
+    link.path.setAttribute('stroke', `url(#${this.wireGradId})`);
+  }
+
+  /** Perspective floor grid in screen space, scaled to the current view. */
+  private layoutPerspectiveGrid() {
+    if (!this.holoMode) return;
+    const v = this.view;
+    const vpX = v.x + v.w / 2;
+    const vpY = v.y + v.h * 0.49;
+    const unit = v.w / 1280;
+    const reachY = vpY + v.h * 0.57;
+    const padX = v.w * 0.15;
+    this.gridLayer.replaceChildren();
+    for (let i = -13; i <= 13; i++) {
+      const bx = vpX + i * 118 * unit;
+      const op = Math.max(0.15 - Math.abs(i) * 0.009, 0.025);
+      svg(
+        'line',
+        {
+          class: 'persp-grid',
+          x1: vpX.toFixed(1),
+          y1: vpY.toFixed(1),
+          x2: bx.toFixed(1),
+          y2: reachY.toFixed(1),
+          stroke: '#3fd4e8',
+          'stroke-width': '1',
+          opacity: op.toFixed(3),
+        },
+        this.gridLayer,
+      );
+    }
+    for (let k = 1; k <= 9; k++) {
+      const y = vpY + Math.pow(k / 9, 2.1) * v.h * 0.56;
+      const op = Math.max(0.13 - k * 0.011, 0.02);
+      svg(
+        'line',
+        {
+          class: 'persp-grid',
+          x1: (v.x - padX).toFixed(1),
+          y1: y.toFixed(1),
+          x2: (v.x + v.w + padX).toFixed(1),
+          y2: y.toFixed(1),
+          stroke: '#3fd4e8',
+          'stroke-width': '1',
+          opacity: op.toFixed(3),
+        },
+        this.gridLayer,
+      );
+    }
+  }
+
+  private clearWireDash() {
+    for (const link of this.links.values()) {
+      link.path.style.removeProperty('stroke-dasharray');
+      link.path.style.removeProperty('stroke-dashoffset');
+    }
   }
 
   get isPaused() {
@@ -294,6 +391,7 @@ export class Stage {
         const o = live?.o ?? 0;
         live = { id, l, g, path, label, labelSize, o, fromO: o, toO: 1, removing: false, len: 0, entering: false, delay: 0 };
         this.links.set(id, live);
+        this.styleLinkWire(live);
       }
       live.removing = false;
       live.fromO = live.o;
@@ -434,6 +532,12 @@ export class Stage {
       if (k >= 1) this.cam = null;
     }
     if (!this.paused) this.stepPackets(dt);
+    if (this.holoMode) {
+      const spin = (now / 18) % 360;
+      for (const p of this.packets) {
+        if (p.diamond) p.diamond.setAttribute('transform', `rotate(${spin.toFixed(1)})`);
+      }
+    }
     this.raf = requestAnimationFrame(this.tick);
   };
 
@@ -568,13 +672,13 @@ export class Stage {
   }
 
   private removePacket(p: Packet) {
-    p.el.remove();
+    p.root.remove();
     for (const t of p.trail) t.remove();
   }
 
   private setPacketKind(p: Packet, kind: PacketKind) {
     p.kind = kind;
-    p.el.setAttribute('class', `pkt pkt-${kind}`);
+    p.root.setAttribute('class', `pkt-group pkt-${kind}`);
     for (const t of p.trail) t.setAttribute('class', `pkt-trail pkt-${kind}`);
   }
 
@@ -589,11 +693,26 @@ export class Stage {
     }
     if (!segs.length) return false;
     const kind = flow.kind ?? 'req';
-    const trail = TRAIL.map((_, j) =>
-      svg('circle', { r: (3.4 - j * 1).toFixed(1), class: `pkt-trail pkt-${kind}`, opacity: j ? 0.18 : 0.34, cx: -9999, cy: -9999 }, this.layers.packets),
-    );
-    const el = svg('circle', { r: 4.2, class: `pkt pkt-${kind}`, cx: -9999, cy: -9999 }, this.layers.packets);
-    this.packets.push({ flow, kind, segs, i: 0, d: 0, back: false, el, trail });
+    const root = svg('g', { class: `pkt-group pkt-${kind}` }, this.layers.packets);
+    let diamond: SVGPolygonElement | null = null;
+    if (this.holoMode) {
+      svg('circle', { r: 22, class: 'pkt-halo', fill: `url(#${this.pktGlowId})`, opacity: 0.55 }, root);
+      svg('circle', { r: 4.5, class: 'pkt-core', fill: '#e6fdff' }, root);
+      diamond = svg(
+        'polygon',
+        { class: 'pkt-diamond', points: '0,-11 11,0 0,11 -11,0', fill: 'none', stroke: '#7df0ff', 'stroke-width': 1.7 },
+        root,
+      );
+    } else {
+      svg('circle', { r: 4.2, class: `pkt pkt-${kind}` }, root);
+    }
+    const trail = this.holoMode
+      ? []
+      : TRAIL.map((_, j) =>
+          svg('circle', { r: (3.4 - j * 1).toFixed(1), class: `pkt-trail pkt-${kind}`, opacity: j ? 0.18 : 0.34, cx: -9999, cy: -9999 }, this.layers.packets),
+        );
+    root.setAttribute('transform', 'translate(-9999,-9999)');
+    this.packets.push({ flow, kind, segs, i: 0, d: 0, back: false, root, diamond, trail });
     return true;
   }
 
@@ -612,7 +731,8 @@ export class Stage {
       }
     }
     const done: Packet[] = [];
-    // The entity a packet reaches at the end of a segment.
+    const wireProgress = new Map<string, number>();
+  // The entity a packet reaches at the end of a segment.
     const reached = (s: Seg) => (s.rev ? s.link.l.from : s.link.l.to);
     const pointAt = (s: Seg, d: number) => s.link.path.getPointAtLength(s.rev ? s.link.len - d : d);
     for (const p of this.packets) {
@@ -653,8 +773,11 @@ export class Stage {
         continue;
       }
       const pt = pointAt(seg, p.d);
-      p.el.setAttribute('cx', pt.x.toFixed(2));
-      p.el.setAttribute('cy', pt.y.toFixed(2));
+      p.root.setAttribute('transform', `translate(${pt.x.toFixed(2)},${pt.y.toFixed(2)})`);
+      if (this.holoMode && seg.link.len > 0 && !seg.link.entering) {
+        const ratio = clamp01(p.d / seg.link.len);
+        wireProgress.set(seg.link.id, Math.max(wireProgress.get(seg.link.id) ?? 0, ratio));
+      }
       p.trail.forEach((t, j) => {
         const back = TRAIL[j]!;
         // Hide trail dots that would sit behind the start of the current segment.
@@ -666,6 +789,19 @@ export class Stage {
     if (done.length) {
       for (const p of done) this.removePacket(p);
       this.packets = this.packets.filter((p) => !done.includes(p));
+    }
+    if (this.holoMode) {
+      for (const link of this.links.values()) {
+        if (link.removing || link.entering) continue;
+        const ratio = wireProgress.get(link.id);
+        if (ratio !== undefined && link.len > 0) {
+          const shown = link.len * ratio;
+          link.path.style.strokeDasharray = `${shown.toFixed(1)} ${link.len.toFixed(1)}`;
+          link.path.style.strokeDashoffset = '0';
+        } else if (!link.entering) {
+          link.path.style.removeProperty('stroke-dasharray');
+        }
+      }
     }
   }
 
@@ -720,6 +856,7 @@ export class Stage {
   private applyView() {
     const v = this.view;
     this.svg.setAttribute('viewBox', `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`);
+    this.layoutPerspectiveGrid();
   }
 
   private toSvg(clientX: number, clientY: number): Pt {

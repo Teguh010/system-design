@@ -17,8 +17,8 @@ export function generateStaticParams() {
 
 const themeScript = `try {
   var saved = JSON.parse(localStorage.getItem('stl:theme'));
-  var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  if (dark) document.documentElement.dataset.theme = 'dark';
+  var dark = saved ? saved === 'dark' || saved === 'holo' : matchMedia('(prefers-color-scheme: dark)').matches;
+  if (dark) document.documentElement.dataset.theme = saved === 'holo' ? 'holo' : 'dark';
 } catch (e) {}`;
 
 export default async function LocaleLayout({ children, params }: {

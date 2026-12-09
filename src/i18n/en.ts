@@ -9,7 +9,12 @@ const en = {
     wide: 'Wide',
     soon: 'soon',
   },
-  theme: { toggle: 'Toggle dark mode' },
+  theme: {
+    light: 'Switch to light mode',
+    dark: 'Switch to dark mode',
+    holo: 'Switch to hologram mode',
+    toggle: 'Switch theme',
+  },
   lang: { label: 'Language' },
   home: {
     eyebrow: 'An interactive system design course',

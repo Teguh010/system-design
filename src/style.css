@@ -86,6 +86,53 @@
   color-scheme: dark;
 }
 
+/* ── Holo: wireframe hologram (terminal cyan on near-black) ─────────────
+   Same variables as light/dark, so every component picks up the palette
+   without new rules. Shape-specific wireframe styling lives at the bottom
+   of the "svg entities" section. */
+[data-theme='holo'] {
+  --paper: #05070a;
+  --paper-2: #0b1419;
+  --card: #060e13;
+  --ink: #cfeef5;
+  --muted: #4e8e9c;
+  --line: #12333d;
+  --edge: #2b8ea0;
+  --shade: #02050a;
+  --grid: #1d5f6e;
+
+  /* Every kind keeps a faint identity tint but reads as the same hologram. */
+  --k-server: #63e6f7;
+  --k-service: #8fe3f0;
+  --k-db: #63e6f7;
+  --k-cache: #9beeff;
+  --k-lb: #7df0ff;
+  --k-queue: #5fd3e6;
+  --k-worker: #7de8f5;
+  --k-user: #a5e9f3;
+  --k-cdn: #8fdff0;
+  --k-client: #b7f2fb;
+  --k-tree: #7ad8ea;
+  --k-stack: #95e6f0;
+  --screen: #63e6f7;
+
+  --p-req: #63e6f7;
+  --p-res: #7dffb0;
+  --p-slow: #ffcf5c;
+  --p-write: #c79bff;
+  --p-fail: #ff5c7a;
+  --p-poison: #ff5fa2;
+  --p-ping: #5fa8b8;
+
+  --good: #7dffb0;
+  --bad: #ff5c7a;
+  --warn: #ffcf5c;
+  --info: #63e6f7;
+  --glow: #63e6f7;
+
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -2456,4 +2503,293 @@ a.lesson-card:hover {
 .is-record .sw {
   width: 13px;
   height: 13px;
+}
+
+
+/* ══ Holo theme: wireframe hologram ═════════════════════════════════════
+   Shapes become outlined wireframes lit in their kind colour, and the stage
+   gains scanlines, a vignette and a subtle flicker. The isometric engine is
+   untouched — only CSS changes. */
+
+[data-theme='holo'] .face {
+  fill: color-mix(in oklab, var(--c) 9%, transparent);
+  stroke: var(--c);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: stroke 0.25s;
+}
+
+/* Faces differ slightly, so a box still reads as a volume. */
+[data-theme='holo'] .f-l {
+  fill: color-mix(in oklab, var(--c) 13%, transparent);
+}
+
+[data-theme='holo'] .f-r {
+  fill: color-mix(in oklab, var(--c) 6%, transparent);
+}
+
+[data-theme='holo'] .deco {
+  stroke: var(--c);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+[data-theme='holo'] .deco-fill {
+  fill: var(--c);
+  opacity: 0.5;
+}
+
+/* The entity the narration is about glows, like `.node.on` in the mock-up. */
+[data-theme='holo'] .ent:has(.focus-glow) .face,
+[data-theme='holo'] .ent.is-hit .face {
+  stroke: #9beeff;
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--c) 70%, transparent));
+}
+
+[data-theme='holo'] .icon * {
+  stroke: #9beeff;
+  opacity: 0.95;
+}
+
+[data-theme='holo'] .screen {
+  fill: color-mix(in oklab, var(--screen) 22%, transparent);
+  stroke: #9beeff;
+}
+
+[data-theme='holo'] .led {
+  fill: #9beeff;
+  stroke: none;
+}
+
+[data-theme='holo'] .db-liquid {
+  fill-opacity: 0.28;
+}
+
+[data-theme='holo'] .db-level {
+  stroke: color-mix(in oklab, var(--level) 80%, white);
+}
+
+/* Labels follow the mock-up's `.nlabel`: dim when idle, bright when focused. */
+[data-theme='holo'] .pill text {
+  fill: #8df3ff;
+  letter-spacing: 0.08em;
+}
+
+[data-theme='holo'] .sub {
+  fill: #357582;
+  letter-spacing: 0.12em;
+}
+
+[data-theme='holo'] .ent:has(.focus-glow) .sub {
+  fill: #5fa8b8;
+}
+
+/* Solid chips would break the hologram: outline them instead. */
+[data-theme='holo'] .badge rect {
+  fill: color-mix(in oklab, var(--card) 80%, transparent);
+  stroke-width: 1.2;
+}
+
+[data-theme='holo'] .badge.tone-good rect { stroke: var(--good); }
+[data-theme='holo'] .badge.tone-bad rect { stroke: var(--bad); }
+[data-theme='holo'] .badge.tone-warn rect { stroke: var(--warn); }
+[data-theme='holo'] .badge.tone-info rect { stroke: var(--info); }
+
+[data-theme='holo'] .badge text { fill: var(--ink); }
+[data-theme='holo'] .badge.tone-good text { fill: var(--good); }
+[data-theme='holo'] .badge.tone-bad text { fill: #ff8fa3; }
+[data-theme='holo'] .badge.tone-warn text { fill: var(--warn); }
+[data-theme='holo'] .badge.tone-info text { fill: #8df3ff; }
+
+[data-theme='holo'] .pill rect {
+  fill: color-mix(in oklab, var(--card) 75%, transparent);
+}
+
+[data-theme='holo'] .link-pill rect {
+  fill: color-mix(in oklab, var(--card) 80%, transparent);
+}
+
+[data-theme='holo'] .link-pill.tone-bad rect { stroke: var(--bad); }
+[data-theme='holo'] .link-pill.tone-good rect { stroke: var(--good); }
+[data-theme='holo'] .link-pill.tone-warn rect { stroke: var(--warn); }
+
+[data-theme='holo'] .link-pill text { fill: #8df3ff; }
+[data-theme='holo'] .link-pill.tone-bad text { fill: #ff8fa3; }
+[data-theme='holo'] .link-pill.tone-good text { fill: var(--good); }
+[data-theme='holo'] .link-pill.tone-warn text { fill: var(--warn); }
+
+/* Wires: gradient stroke applied in the stage when hologram mode is active. */
+[data-theme='holo'] .link path:not(.holo-wire) {
+  stroke: var(--edge);
+  stroke-width: 1.4;
+  opacity: 0.8;
+}
+
+[data-theme='holo'] .arrow-head {
+  fill: var(--edge);
+  opacity: 0.9;
+}
+
+[data-theme='holo'] .persp-grid {
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme='holo'] .stage-svg.is-holo .holo-wire {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.9;
+  fill: none;
+}
+
+[data-theme='holo'] .meter-bg,
+[data-theme='holo'] .meter-track {
+  fill: transparent;
+  stroke: var(--edge);
+}
+
+[data-theme='holo'] .meter-label,
+[data-theme='holo'] .meter-pct {
+  fill: #8df3ff;
+}
+
+[data-theme='holo'] .card-bg {
+  fill: color-mix(in oklab, var(--card) 85%, transparent);
+  stroke: var(--edge);
+}
+
+[data-theme='holo'] .card-shadow {
+  display: none;
+}
+
+[data-theme='holo'] .card-title,
+[data-theme='holo'] .card-line {
+  fill: #cfeef5;
+}
+
+[data-theme='holo'] .card-line.bad { fill: #ff8fa3; }
+[data-theme='holo'] .card-line.good { fill: var(--good); }
+[data-theme='holo'] .card-line.muted { fill: #357582; }
+[data-theme='holo'] .card-line.active { fill: #8df3ff; }
+
+[data-theme='holo'] .card-active-bg {
+  fill: color-mix(in oklab, var(--info) 10%, transparent);
+}
+
+[data-theme='holo'] .card-active-bar {
+  fill: #63e6f7;
+}
+
+/* Hologram packet: glow halo, core dot, spinning diamond (visual.html). */
+[data-theme='holo'] .pkt-group {
+  pointer-events: none;
+}
+
+[data-theme='holo'] .pkt-halo,
+[data-theme='holo'] .pkt-core,
+[data-theme='holo'] .pkt-diamond {
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme='holo'] .pkt-group.pkt-req .pkt-diamond { stroke: #7df0ff; }
+[data-theme='holo'] .pkt-group.pkt-res .pkt-diamond { stroke: #88ffc8; }
+[data-theme='holo'] .pkt-group.pkt-slow .pkt-diamond { stroke: #ffb16e; }
+[data-theme='holo'] .pkt-group.pkt-write .pkt-diamond { stroke: #c9a0ff; }
+[data-theme='holo'] .pkt-group.pkt-fail .pkt-diamond { stroke: #ff5c7a; }
+[data-theme='holo'] .pkt-group.pkt-poison .pkt-diamond { stroke: #d4ff6a; }
+[data-theme='holo'] .pkt-group.pkt-ping .pkt-diamond { stroke: #9beeff; }
+
+/* The stage: near-black with inset cyan glow. */
+[data-theme='holo'] .stage-card {
+  background: #02050a;
+  border-color: var(--line);
+  box-shadow: 0 0 60px -20px #0a6b80 inset, 0 0 0 1px #06151a;
+}
+
+[data-theme='holo'] .stage {
+  overflow: hidden;
+}
+
+/* Replaces the soft paper pool with a faint cyan glow behind the diagram. */
+[data-theme='holo'] .stage::before {
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(60% 55% at 50% 50%, rgba(99, 230, 247, 0.07), transparent 70%);
+  animation: none;
+}
+
+/* Static vignette stacked above the SVG but ignoring pointer events. */
+[data-theme='holo'] .stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* Flickering scanlines layered above the vignette, blended additively so
+   the cyan lines glow like a CRT instead of darkening the diagram. */
+[data-theme='holo'] .stage-shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(120, 240, 255, 0.055) 0 1px, transparent 1px 3px);
+  mix-blend-mode: screen;
+  animation: holo-flick 9s steps(1) infinite;
+}
+
+@keyframes holo-flick {
+  0%, 88%, 91%, 94%, 100% { opacity: 1; }
+  89% { opacity: 0.72; }
+  92% { opacity: 0.85; }
+  96% { opacity: 0.9; }
+}
+
+/* Chips and buttons turn into outlined terminal controls. */
+[data-theme='holo'] .btn,
+[data-theme='holo'] .icon-btn,
+[data-theme='holo'] .pill-chip {
+  background: #071a20;
+  border-color: #1d5f6e;
+  color: #8df3ff;
+  box-shadow: none;
+}
+
+[data-theme='holo'] .btn:hover,
+[data-theme='holo'] .icon-btn:hover {
+  background: #0b2b34;
+  border-color: #2e93a8;
+}
+
+[data-theme='holo'] .btn.primary,
+[data-theme='holo'] .btn.is-on {
+  background: #0b2b34;
+  border-color: #63e6f7;
+  color: #e6fdff;
+}
+
+[data-theme='holo'] .stage-hint,
+[data-theme='holo'] .m-label {
+  color: #5fa8b8;
+}
+
+[data-theme='holo'] .m-val {
+  color: #9beeff;
+}
+
+[data-theme='holo'] .metric {
+  background: #060e13;
+  border-color: #12333d;
+}
+
+[data-theme='holo'] .stage-hint.is-chaos {
+  color: #ff5c7a;
+}
+
+[data-theme='holo'] code,
+[data-theme='holo'] kbd {
+  background: #0b1419;
+  border-color: #12333d;
 }

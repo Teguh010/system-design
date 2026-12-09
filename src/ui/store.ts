@@ -36,11 +36,19 @@ export function setLastStep(lessonId: string, step: number) {
   save('last', { ...load<Record<string, number>>('last', {}), [lessonId]: step });
 }
 
-export type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'dark' | 'holo';
 
 export function setTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   save('theme', theme);
 }
 
-export const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+export const currentTheme = (): Theme => {
+  const theme = document.documentElement.dataset.theme;
+  return theme === 'dark' || theme === 'holo' ? theme : 'light';
+};
+
+/** Dark → hologram → light, so the hologram sits next to the other dark look. */
+const NEXT: Record<Theme, Theme> = { light: 'dark', dark: 'holo', holo: 'light' };
+
+export const nextTheme = (theme: Theme): Theme => NEXT[theme];
