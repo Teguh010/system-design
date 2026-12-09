@@ -1,4 +1,4 @@
-import type { Entity, Flow, Link, PacketKind, Scene } from '../types.ts';
+import type { Entity, EntityKind, Flow, Link, PacketKind, Scene, SoundEvent } from '../types.ts';
 import { project, rayExit, type Pt } from './iso.ts';
 import { drawEntity, paintFill, type Geo } from './shapes.ts';
 import { svg, textWidth } from './svg.ts';
@@ -134,6 +134,8 @@ export class Stage {
   private broken = new Set<string>();
   /** Called when the reader clicks (not drags) a breakable entity. */
   onEntityClick: ((id: string) => void) | null = null;
+  /** Called as packets leave, arrive, turn back, or fail, so the host can play a matching sound. */
+  onSound: ((event: SoundEvent) => void) | null = null;
 
   constructor(host: HTMLElement) {
     this.svg = svg('svg', { class: 'stage-svg', role: 'img', 'aria-label': 'System diagram' }, host);
@@ -468,6 +470,15 @@ export class Stage {
     }
   }
 
+  private entityKind(id: string | null): EntityKind | null {
+    if (!id || !this.scene) return null;
+    return this.scene.entities[id]?.kind ?? null;
+  }
+
+  private emitSound(partial: Omit<SoundEvent, 'entityKind'> & { entity: string | null }) {
+    this.onSound?.({ ...partial, entityKind: this.entityKind(partial.entity) });
+  }
+
   /** Activity LEDs flash in the colour of the packet that just arrived. */
   private hit(id: string, kind: PacketKind) {
     const live = this.ents.get(id);
@@ -713,6 +724,7 @@ export class Stage {
         );
     root.setAttribute('transform', 'translate(-9999,-9999)');
     this.packets.push({ flow, kind, segs, i: 0, d: 0, back: false, root, diamond, trail });
+    this.emitSound({ role: 'spawn', kind, entity: null });
     return true;
   }
 
@@ -742,10 +754,12 @@ export class Stage {
       while (p.d >= seg.link.len) {
         if (this.broken.has(reached(seg))) {
           this.fx('fail', pointAt(seg, seg.link.len));
+          this.emitSound({ role: 'fail', kind: p.kind, entity: reached(seg) });
           dead = true;
           break;
         }
         this.hit(reached(seg), p.kind);
+        this.emitSound({ role: 'arrive', kind: p.kind, entity: reached(seg) });
         p.d -= seg.link.len;
         p.i++;
         if (p.i >= p.segs.length) break;
@@ -760,6 +774,7 @@ export class Stage {
         const end = last.link.path.getPointAtLength(last.rev ? 0 : last.link.len);
         if (!p.back && p.flow.fail && Math.random() < p.flow.fail) {
           this.fx('fail', end);
+          this.emitSound({ role: 'fail', kind: p.kind, entity: null });
           done.push(p);
         } else if (p.flow.bounce && !p.back) {
           p.back = true;
@@ -767,6 +782,7 @@ export class Stage {
           p.i = 0;
           p.d = 0;
           this.setPacketKind(p, p.flow.returnKind ?? 'res');
+          this.emitSound({ role: 'return', kind: p.flow.returnKind ?? 'res', entity: reached(last) });
         } else {
           done.push(p);
         }

@@ -52,3 +52,7 @@ export const currentTheme = (): Theme => {
 const NEXT: Record<Theme, Theme> = { light: 'dark', dark: 'holo', holo: 'light' };
 
 export const nextTheme = (theme: Theme): Theme => NEXT[theme];
+
+export const setSound = (on: boolean) => save('sound', on);
+
+export const sound = (): boolean => load('sound', true);

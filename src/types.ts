@@ -62,6 +62,17 @@ export interface Link {
 
 export type PacketKind = 'req' | 'res' | 'slow' | 'write' | 'fail' | 'poison' | 'ping';
 
+/** Why a sound should play: a packet left, landed somewhere, turned back, or died. */
+export type SoundRole = 'spawn' | 'arrive' | 'return' | 'fail';
+
+/** One audible moment in the diagram. `entity`/`entityKind` describe the node the packet reached, if any. */
+export interface SoundEvent {
+  role: SoundRole;
+  kind: PacketKind;
+  entity: string | null;
+  entityKind: EntityKind | null;
+}
+
 export interface Flow {
   /** Link ids travelled in order. Prefix an id with `~` to travel it backwards. */
   route: string[];

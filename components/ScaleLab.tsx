@@ -6,13 +6,14 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { allLessons, course, findInCourse, type CourseModule } from '../src/course';
 import { Stage } from '../src/engine/stage';
+import { Sfx } from '../src/engine/sfx';
 import { LOCALES, type Locale } from '../src/i18n';
 import { getPathname } from '../src/i18n/navigation';
 import { lb, link, server, spread, users } from '../src/lessons/helpers';
 import { resolveBeat } from '../src/lessons/beats';
 import { labFor, type Lab } from '../src/lessons/labs';
-import type { Lesson, MetricValue, Scene, Step } from '../src/types';
-import { load, markVisited, nextTheme, save, setLastStep, setTheme, type Theme } from '../src/ui/store';
+import type { Lesson, MetricValue, Scene, SoundEvent, Step } from '../src/types';
+import { load, markVisited, nextTheme, save, setLastStep, setSound, setTheme, sound, type Theme } from '../src/ui/store';
 import { glossaryAbbrevLabel, glossaryExpansion, glossaryInProse } from '../src/glossary/enrich.ts';
 import { GlossaryHtml, GlossaryPlain, GlossaryScope } from './Glossary';
 
@@ -39,20 +40,22 @@ const HERO: Scene = {
   flows: [...spread([['ul', 'la'], ['ul', 'lb']], 3, { bounce: true }), { route: ['ul', 'lc'], kind: 'req', rate: 0.5, fail: 1 }],
 };
 
-function Diagram({ scene, stageRef, jump, holo, breakable = '', broken = '', onEntityClick }: {
+function Diagram({ scene, stageRef, jump, holo, breakable = '', broken = '', onEntityClick, onSound }: {
   scene: Scene; stageRef: React.RefObject<Stage | null>; jump: boolean; holo: boolean;
   /** Comma-separated entity ids, kept as strings so effect dependencies stay stable. */
-  breakable?: string; broken?: string; onEntityClick?: (id: string) => void;
+  breakable?: string; broken?: string; onEntityClick?: (id: string) => void; onSound?: (event: SoundEvent) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   const onClick = useRef(onEntityClick);
-  useEffect(() => { onClick.current = onEntityClick; });
+  const sound = useRef(onSound);
+  useEffect(() => { onClick.current = onEntityClick; sound.current = onSound; });
   useEffect(() => {
     if (!host.current) return;
     const stage = new Stage(host.current);
     stage.setHoloMode(holo);
     stage.onEntityClick = (id) => onClick.current?.(id);
+    stage.onSound = (event) => sound.current?.(event);
     stageRef.current = stage;
     first.current = true;
     return () => {
@@ -272,6 +275,43 @@ function LessonScreen({ lesson, place, locale, step, progress, wide, holo, onPro
   const firstStep = useRef(true);
   const stepCard = useRef<HTMLDivElement>(null);
   useRecordMode();
+  const [soundOn, setSoundOn] = useState(false);
+  const sfx = useRef<Sfx | null>(null);
+  useEffect(() => {
+    const kit = new Sfx();
+    sfx.current = kit;
+    let armed: (() => void) | null = null;
+    if (sound()) {
+      setSoundOn(true);
+      // Browsers block audio before a gesture: unlock on the first click/keypress.
+      armed = () => kit.enable();
+      window.addEventListener('pointerdown', armed, { once: true });
+      window.addEventListener('keydown', armed, { once: true });
+    }
+    return () => {
+      if (armed) {
+        window.removeEventListener('pointerdown', armed);
+        window.removeEventListener('keydown', armed);
+      }
+      kit.close();
+      sfx.current = null;
+    };
+  }, []);
+  const toggleSound = useCallback(() => {
+    const kit = sfx.current;
+    if (!kit) return;
+    setSoundOn((prev) => {
+      const next = !prev;
+      if (next) kit.enable();
+      else kit.disable();
+      setSound(next);
+      return next;
+    });
+  }, []);
+  const playSound = useCallback((event: SoundEvent) => {
+    if (!soundOn) return;
+    sfx.current?.play(event);
+  }, [soundOn]);
   const [paused, setPaused] = useState(false);
   const [activeStep, setActiveStep] = useState(step);
   const index = Math.max(0, Math.min(lesson.steps.length - 1, Number.isFinite(activeStep) ? Math.trunc(activeStep) - 1 : 0));
@@ -422,11 +462,11 @@ function LessonScreen({ lesson, place, locale, step, progress, wide, holo, onPro
             const [kind, label] = Array.isArray(l) ? l : [l, t(`packet.${l}`)];
             return <span className="lg" key={i}><i className={`sw sw-${kind}`} />{label}</span>;
           })}</div>
-          <div className="controls"><button className="btn small replay" type="button" title="R" onClick={replay}>↻ {t('stage.replay')}</button><button className={`btn small pause${paused ? ' is-on' : ''}`} type="button" title="Space" onClick={togglePause}>{paused ? `▶ ${t('stage.play')}` : `❚❚ ${t('stage.pause')}`}</button><button className="btn small fit" type="button" title="F" onClick={() => stage.current?.fit()}>⤢ {t('stage.fit')}</button></div>
+          <div className="controls"><button className="btn small replay" type="button" title="R" onClick={replay}>↻ {t('stage.replay')}</button><button className={`btn small pause${paused ? ' is-on' : ''}`} type="button" title="Space" onClick={togglePause}>{paused ? `▶ ${t('stage.play')}` : `❚❚ ${t('stage.pause')}`}</button><button className="btn small fit" type="button" title="F" onClick={() => stage.current?.fit()}>⤢ {t('stage.fit')}</button><button className={`btn small sound${soundOn ? ' is-on' : ''}`} type="button" title={soundOn ? t('stage.soundOn') : t('stage.soundOff')} aria-pressed={soundOn} onClick={toggleSound}>♫ {t('stage.sound')}</button></div>
         </div>
       </div>
       <div className="stage-shell">
-        <Diagram scene={stageScene} stageRef={stage} jump={false} holo={holo} breakable={canBreak ? Object.keys(current.chaos ?? {}).join(',') : ''} broken={canBreak ? brokenKey : ''} onEntityClick={toggleBroken} />
+        <Diagram scene={stageScene} stageRef={stage} jump={false} holo={holo} breakable={canBreak ? Object.keys(current.chaos ?? {}).join(',') : ''} broken={canBreak ? brokenKey : ''} onEntityClick={toggleBroken} onSound={playSound} />
         {stageGlossary.length > 0 && (
           <ul className="glossary-stage" aria-label={t('glossary.stageList')}>
             {stageGlossary.map((e) => {
