@@ -231,8 +231,8 @@ export const requestLifecycle: Lesson = {
       chapter: 'technique',
       title: 'Salaman dulu dan kunci jalurnya',
       body: [
-        'Alamat IP sudah didapat, tapi belum bisa kirim artikel. Kedua mesin harus berkenalan dulu, dan ini terjadi dua kali. Pertama <b>TCP</b>: satu bolak-balik untuk membuka jalur. Lalu <b>TLS</b>: satu bolap-balik lagi untuk memastikan server itu benar dan mengunci jalurnya.',
-        'Satu kali bolak-balik disebut <b>round trip</b> (RTT). Di sini satu RTT adalah 30 ms, jadi dua salaman itu makan <b>60 ms</b>. Internet secepat apa pun tidak membantu, karena pesan “halo” tetap harus menempuh jarak itu.',
+        'Alamat IP sudah didapat, tapi artikel belum bisa dikirim. Kedua mesin harus berkenalan dulu, dan ini terjadi dua kali. Pertama <b>TCP</b>: satu bolak-balik untuk membuka jalur. Lalu <b>TLS</b>: satu bolak-balik lagi untuk memastikan server itu benar dan mengunci jalurnya.',
+        'Satu bolak-balik (browser kirim, server jawab) disebut <b>round trip</b>, disingkat RTT. Di sini satu RTT = 30 ms, jadi dua salaman = <b>60 ms</b>. Selama 60 ms itu belum ada satu byte artikel pun yang terkirim. Menaikkan kecepatan unduh (misalnya dari 100 Mbps ke 1 Gbps) tidak memendekkan waktu ini: pesan “halo”-nya kecil, yang mahal adalah waktu tempuh bolak-balik, bukan lebar pipanya. Baru setelah dua salaman ini selesai, browser boleh mengirim permintaan artikelnya. Karena jalurnya sudah terbuka, permintaan itu tidak perlu salaman lagi.',
       ],
       callout: { kind: 'insight', text: 'Round-trip time (RTT) adalah satuan jeda di jaringan. Hitung berapa kali harus bolak-balik, lalu kalikan.' },
       changes: ['+ IP tersimpan di resolver selama 5 menit', '+ handshake TCP + TLS: 2 round trip × 30 ms'],

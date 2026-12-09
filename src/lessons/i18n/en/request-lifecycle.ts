@@ -276,8 +276,8 @@ const overlay: LessonOverlay = {
       "short": "Connect",
       "title": "Shake hands and lock the line",
       "body": [
-        "We have the IP address now, but the article still can’t move yet. Both machines have to shake hands twice first. <b>TCP</b> takes one round trip to open a reliable line, then <b>TLS</b> takes another round trip to verify the server’s ID and encrypt the line.",
-        "At 30 ms per <b>round trip</b> (RTT), those two handshakes burn <b>60 ms</b> of pure waiting. Even super-fast internet doesn’t shrink this part: tiny “hello” messages still have to travel that distance twice."
+        "We have the IP address now, but the article still can’t be sent. The two machines have to introduce themselves first, and that happens twice. First <b>TCP</b>: one round trip to open the line. Then <b>TLS</b>: another round trip to make sure this server is the real one and to lock the line.",
+        "One back-and-forth (the browser sends, the server replies) is called a <b>round trip</b>, or RTT. Here one RTT = 30 ms, so the two handshakes = <b>60 ms</b>. During those 60 ms, not a single byte of the article has been sent. Raising the download speed (say from 100 Mbps to 1 Gbps) does not shorten this wait: the “hello” messages are tiny, and what costs time is the trip there and back, not how wide the pipe is. Only after both handshakes finish may the browser send the request for the article. Because the line is already open, that request does not need another handshake."
       ],
       "callout": "Round-trip time (RTT) is the unit of network delay. Count the round trips, then multiply.",
       "changes": [
