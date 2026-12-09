@@ -331,12 +331,12 @@ const overlay: LessonOverlay = {
       "short": "More files",
       "title": "One page, forty more files",
       "body": [
-        "That HTML points to stylesheets, scripts, fonts, and images — roughly forty files. Grabbing them one by one would cost forty round trips, so with <b>HTTP/2</b> the browser fetches dozens in parallel over the same open connection.",
-        "Some files are only discovered after others arrive, so they land in a few waves: about <b>245 ms</b>. Add up the bar at the top: 40 + 60 + 55 + 245 = <b>400 ms</b>. That’s the snappy 0.4 seconds you saw on your laptop!",
-        "Beberapa file baru muncul setelah yang lain datang (misalnya gambar yang disembunyikan di CSS), jadi browser mengambil dalam beberapa gelombang: CSS dan JavaScript dulu bareng, lalu font dan gambar sisanya. Baris download ini menambah sekitar <b>245 ms</b>.",
-        "Sekarang jumlahkan bilah di atas: 40 + 60 + 55 + 245 = <b>400 ms</b>. Itu angka seperempat detik yang sama dari langkah pertama — satu klik, halaman utuh di laptopmu."
+        "That HTML points to stylesheets, scripts, fonts, and images — roughly forty files.",
+        "Opening a new connection for each file would cost forty round trips. Instead the browser reuses the open line. With <b>HTTP/2</b>, dozens of requests share one pipe with no new handshake.",
+        "Some files only show up after others arrive, so they land in a few waves — about <b>245 ms</b>.",
+        "Add it up: 40 + 60 + 55 + 245 = <b>400 ms</b>. That’s the very same 0.4 seconds from step one — one click, a whole page on your laptop."
       ],
-      "callout": "Sebagian besar yang kamu lihat di layar datang setelah byte HTML pertama. HTTP/2 dan caching memangkas babak kedua ini.",
+      "callout": "Most of what you see on screen arrives after the first HTML byte. HTTP/2 and caching trim this second half.",
       "changes": [
         "+ 40 extra files pulled over the same open connection"
       ]
@@ -345,14 +345,14 @@ const overlay: LessonOverlay = {
       "short": "Slow query",
       "title": "Clue #1: Why popular articles stall (N+1)",
       "body": [
-        "Now let’s check the first batch of complaints, which come from popular articles with lots of comments. The code fetches the comment list (1 query), then fetches each commenter’s name in a separate query — <b>40 extra trips</b> to the database. At ~10 ms each, that adds <b>410 ms</b>.",
-        "Here’s the weird clue on the server’s CPU meter: it actually <i>drops</i> to 15%, because the server is just sitting there waiting. This classic bug is called an <b>N+1 query</b>. Combining them into a single query brings server time right back down.",
-        "Itulah yang terjadi di server kita. Pertama, server mengambil 40 komentar dengan satu query, sekitar <b>10 ms</b>. Sampai sini aman. Tapi setiap komentar butuh nama penulisnya, dan nama itu diambil dengan query terpisah. Jadi ada <b>40 query tambahan</b> ke database, masing-masing sekitar 10 ms. Totalnya <b>40 × 10 = 400 ms</b> tambahan.",
-        "Akibatnya, halaman yang tadinya selesai dalam <b>400 ms</b> sekarang butuh sekitar <b>785 ms</b>. Hampir dua kali lebih lama untuk pembaca.",
-        "Anehnya, kalau kamu lihat CPU web server, angkanya malah turun ke <b>15%</b>. Artinya server tidak kewalahan menghitung. Ia hanya diam menunggu jawaban database, satu query demi satu query.",
-        "Pola ini punya nama: <b>N+1 query</b>. Satu query untuk daftar komentar, ditambah N query untuk tiap penulisnya.",
-        "Solusinya: ambil komentar dan penulisnya sekaligus dalam <b>satu query gabungan</b>. Kerja database kembali jadi sekitar <b>15 ms</b> saja.",
-        "Jadi sebelum membeli server yang lebih besar, ukur dulu. Masalahnya sering bukan di hardware. Dan di petunjuk berikutnya, kita lihat masalah yang berbeda: pembaca yang tinggal jauh dari server."
+        "On your laptop this site stays fast, about <b>400 ms</b>. In production, the complaints pile up on one article: the storm warning, with a huge comment thread.",
+        "Imagine sending someone to fetch 40 books. Option one: one trip, carry them all. Option two: 40 round trips, one book at a time. Same result — the second way is far slower.",
+        "That’s exactly what happens. First the server fetches the 40 comments in one query, about <b>10 ms</b>. Fine so far. But each comment needs its author’s name, fetched with its own query. That’s <b>40 extra queries</b>, ~10 ms each — <b>400 ms</b> total.",
+        "So a page that took <b>400 ms</b> now takes about <b>785 ms</b>. Nearly twice as slow.",
+        "Strangely, the web server’s CPU <i>drops</i> to <b>15%</b>. The server isn’t struggling to compute — it’s just sitting there waiting for the database, one reply at a time.",
+        "This pattern has a name: the <b>N+1 query</b> — one query for the comment list, plus N queries for each author.",
+        "The fix: fetch comments and their authors together in <b>one combined query</b>. Database work drops back to about <b>15 ms</b>.",
+        "Measure first before buying a bigger server — the problem often isn’t the hardware. Next up: a different kind of problem, readers who are simply far from the server."
       ],
       "callout": "Measure before buying bigger hardware. Low CPU plus slow server time usually means you’re waiting on too many queries.",
       "changes": [
@@ -364,11 +364,11 @@ const overlay: LessonOverlay = {
       "short": "Far away",
       "title": "Clue #2: Why far-away readers wait two seconds",
       "body": [
-        "The worst complaints come from a reader on mobile data on another continent. Their round trip to your server isn’t 30 ms — it’s <b>300 ms</b>, ten times farther. That makes every single round trip on the list 10× more expensive.",
-        "Your server is still just as fast (25 ms of work), and the N+1 bug is fixed. Yet handshakes alone burn 600 ms, and those forty files take a full second. Out of ~2.0 seconds, <b>99% is pure distance</b>.",
-        "Bayangkan berkirim surat. Surat ke kota sebelah sampai besok pagi, tapi surat ke luar negeri butuh seminggu. Isi suratnya sama, hanya jaraknya yang berbeda. Setiap kali kita butuh balasan, kita menunggu jauh lebih lama.",
-        "Yang menarik, servernya sendiri tidak bermasalah. Kerjanya tetap cepat, hanya <b>25 ms</b>, dan bug N+1 tadi sudah diperbaiki. Tapi lihat ke mana waktunya habis. Persiapan koneksi (DNS, TCP, dan TLS) saja memakan <b>600 ms</b>. Lalu mengunduh 40 file memakan sekitar 1 detik penuh, karena setiap file harus minta dan dijawab lewat jalur yang jauh itu.",
-        "Totalnya sekitar <b>2 detik</b>. Dari situ, server hanya bekerja 25 ms. Hampir semua sisanya adalah waktu di perjalanan. Jadi server secepat apa pun tidak akan menolong, karena masalahnya ada pada jarak."
+        "The worst complaints come from a reader on mobile data on another continent.",
+        "For them, one round trip to the server isn’t 30 ms — it’s <b>300 ms</b>, ten times longer. The number of round trips is the same, but each one now costs ten times more.",
+        "It’s like sending letters: to the next town it arrives tomorrow morning, overseas it takes a week. Same letter, different distance. Every time we need a reply, we wait much longer.",
+        "The server itself is still fine: only <b>25 ms</b> of work, and the N+1 bug is fixed. But just setting up the connection (DNS, TCP, TLS) costs <b>600 ms</b>. Downloading 40 files takes a full second, because every file must travel back and forth over that long route.",
+        "The total is about <b>2 seconds</b>, yet the server only works 25 ms of it. Almost all the rest is travel time. A faster server won’t help — the problem is distance."
       ],
       "callout": "Slowness comes from two completely different places: work on the server and distance on the wire. Each one needs its own fix.",
       "changes": [
