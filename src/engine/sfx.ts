@@ -139,20 +139,23 @@ export class Sfx {
 
     const roleVol = ROLE_VOL[event.role] ?? 0.6;
     const base = KIND_HZ[event.kind] ?? 660;
+    const node = event.entityKind ? (ENTITY_PITCH[event.entityKind] ?? 1) : 1;
 
     switch (event.role) {
       case 'spawn':
-        this.blip(ctx, base, base, 0.05, 'sine', 0.28 * roleVol);
+        // A soft tap pitched to the machine the packet leaves from.
+        this.blip(ctx, base * node * 0.8, base * node * 0.8, 0.05, 'sine', 0.28 * roleVol);
         break;
       case 'arrive': {
-        const mult = event.entityKind ? (ENTITY_PITCH[event.entityKind] ?? 1) : 1;
-        const hz = base * mult;
+        const hz = base * node;
         if (event.kind === 'slow') {
           this.blip(ctx, hz, hz * 0.85, 0.28, 'triangle', 0.5 * roleVol);
         } else if (event.kind === 'fail') {
           this.noise(ctx, 0.18, 0.4 * roleVol);
         } else if (event.kind === 'ping') {
-          this.blip(ctx, hz, hz, 0.04, 'sine', 0.35 * roleVol);
+          // Control traffic: a quick double-tick, like sonar.
+          this.blip(ctx, hz, hz, 0.035, 'sine', 0.3 * roleVol);
+          this.blipAt(ctx, hz * 1.25, hz * 1.25, 0.035, 'sine', 0.22 * roleVol, 0.055);
         } else {
           this.blip(ctx, hz, hz * 1.02, 0.07, 'sine', 0.4 * roleVol);
         }
@@ -183,8 +186,13 @@ export class Sfx {
   }
 
   private blip(ctx: AudioContext, from: number, to: number, dur: number, type: OscillatorType, peak: number) {
+    this.blipAt(ctx, from, to, dur, type, peak, 0);
+  }
+
+  /** Like `blip`, but starting `delay` seconds from now, so one event can play a small melody. */
+  private blipAt(ctx: AudioContext, from: number, to: number, dur: number, type: OscillatorType, peak: number, delay: number) {
     if (!this.master) return;
-    const t = ctx.currentTime;
+    const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;

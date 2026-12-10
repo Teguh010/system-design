@@ -724,7 +724,8 @@ export class Stage {
         );
     root.setAttribute('transform', 'translate(-9999,-9999)');
     this.packets.push({ flow, kind, segs, i: 0, d: 0, back: false, root, diamond, trail });
-    this.emitSound({ role: 'spawn', kind, entity: null });
+    // Report where the packet set out from, so a departure from the browser reads differently from a server→DB hop.
+    this.emitSound({ role: 'spawn', kind, entity: segs[0]!.rev ? segs[0]!.link.l.to : segs[0]!.link.l.from });
     return true;
   }
 
