@@ -11,17 +11,34 @@ export interface Beat {
 
 // First mention on the shot clock, shared by the pop animation and its sound.
 export const bubbleDuration = 3.4;
-export const terms = [
-  { name: 'Browser', meaning: 'Aplikasi untuk membuka web', shot: '04.1', at: 3 },
-  { name: 'Client', meaning: 'Pihak yang meminta', shot: '04.3', at: 5 },
-  { name: 'Server', meaning: 'Yang melayani permintaan', shot: '05.1', at: 6 },
-  { name: 'Request', meaning: 'Pesan permintaan', shot: '06.3', at: 3 },
-  { name: 'Database', meaning: 'Tempat menyimpan data', shot: '07.1', at: 6 },
-  { name: 'Response', meaning: 'Pesan balasan', shot: '08.3', at: 3 },
-] as const;
+export interface Term {
+  name: string;
+  meaning: string;
+  shot: string;
+  at: number;
+  wideY?: number;
+  tallY?: number;
+}
+
+export type Sound = 'tap' | 'send' | 'server' | 'read' | 'reply' | 'received' | 'pop' | 'pressure';
+export interface Cut {
+  title: string;
+  file: string;
+  count: number;
+  seconds: number;
+  marks?: Record<string, [string, number][]>;
+  pauses?: Record<string, number>;
+}
+export interface Program {
+  full: Cut;
+  short?: Cut;
+  terms: readonly Term[];
+  sounds: Record<string, [number, Sound][]>;
+  shortSounds?: Record<string, [number, Sound][]>;
+}
 
 // Parse the shooting script at build time so the presenter always reads the reviewed draft.
-export function parseEpisode(script: string, pilot?: Beat[]) {
+export function parseEpisode(script: string, pilot?: Beat[], cut?: Cut) {
   const beats: Beat[] = [];
   let start = 0;
   for (const section of script.split(/^## /m)) {
@@ -50,8 +67,9 @@ export function parseEpisode(script: string, pilot?: Beat[]) {
     }
     if (!n) throw new Error('Scene kosong ' + scene);
   }
-  if (pilot ? beats.length !== 6 || start !== 41 : beats.length !== 37 || start !== 370)
-    throw new Error('Periksa storyboard Episode 01 dan naskah sumber.');
+  if (!beats.length || beats.length !== script.match(/^\*\*\d+\.\d+ · /gm)?.length ||
+      (cut && (beats.length !== cut.count || start !== cut.seconds)))
+    throw new Error('Periksa jumlah beat dan durasi ' + (cut?.file ?? 'naskah'));
   return beats;
 }
 
@@ -61,11 +79,9 @@ export interface Timeline {
   since: number | null;
   auto: boolean;
   rate: number;
-  // Keep the entry timing stable if auto mode changes mid-shot.
-  instantShot: string | null;
   portrait: boolean;
 }
-export const initial: Timeline = { index: 0, elapsed: 0, since: null, auto: false, rate: 1, instantShot: null, portrait: false };
+export const initial: Timeline = { index: 0, elapsed: 0, since: null, auto: false, rate: 1, portrait: false };
 
 export function elapsedAt(timeline: Timeline, now: number) {
   const { since, elapsed, rate } = timeline;

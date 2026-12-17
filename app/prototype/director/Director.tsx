@@ -1,11 +1,14 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { initial, position, terms, type Beat, type Timeline } from './episode';
-import { phrasesFor, timing } from './narration';
+import { initial, position, type Program, type Beat, type Timeline } from './episode';
+import { phrasesFor } from './narration';
 import { Film } from './Film';
 import { useSoundtrack } from './soundtrack';
+import { catalog, episodeIds, episodeURL, type EpisodeId } from './catalog';
+import { stages } from './stages';
 
+const noTerms = [] as const;
 const format = (s: number) =>
   String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const duration = (beats: Beat[]) => {
@@ -18,7 +21,7 @@ type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portr
 type Playback = Timeline & { short: boolean };
 const start: Playback = { ...initial, short: false };
 
-export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
+export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; short: Beat[] }) {
   const [mode, setMode] = useState<Mode>();
   const [clean, setClean] = useState(false);
   const [timeline, setTimeline] = useState(start);
@@ -33,18 +36,21 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
   const beats = timeline.short ? short : full;
   const { beat, index, elapsed, ended, running } = position(beats, timeline, now);
   const offset = beat.start - beats[timeline.index]!.start;
-  const { soundOn, toggleSound, prepareSound } = useSoundtrack(beat.shot, timeline, offset, running, timeline.short);
-  const next = beats[index + 1];
+  const program: Program = catalog[id];
+  const cut = timeline.short && program.short ? program.short : program.full;
+  const terms = timeline.short ? noTerms : program.terms;
   const term = terms.find((item) => item.shot === beat.id);
-  const phrases = useMemo(() => phrasesFor(beat, timeline.short), [beat, timeline.short]);
-  const waiting = (beat.shot === '12.1' && elapsed >= timing.pause) ||
-    (beat.shot === '10.1' && elapsed >= beat.seconds - 3);
+  const { soundOn, toggleSound, prepareSound } =
+    useSoundtrack(program, term, beat.shot, timeline, offset, running, timeline.short);
+  const next = beats[index + 1];
+  const phrases = useMemo(() => phrasesFor(beat, cut, term), [beat, cut, term]);
+  const waiting = elapsed >= beat.seconds - (cut.pauses?.[beat.id] ?? 0);
   const group = beats.filter((b) => b.scene === beat.scene);
 
   useEffect(() => {
     const token = new URLSearchParams(location.hash.slice(1)).get('obs');
     session.current = token || crypto.getRandomValues(new Uint32Array(4)).join('-');
-    if (!token && new URLSearchParams(location.search).get('cut') === 'short') {
+    if (!token && short.length && new URLSearchParams(location.search).get('cut') === 'short') {
       latest.current = { ...start, short: true, portrait: true };
       setTimeline(latest.current);
     }
@@ -66,7 +72,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
       }
     };
     if (token) {
-      document.title = 'Scale Lab · OBS 01';
+      document.title = 'Scale Lab · OBS ' + id;
       bus.postMessage({ type: 'ready' });
     }
     const poll = setInterval(() => {
@@ -76,7 +82,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
       clearInterval(poll);
       bus.close();
     };
-  }, []);
+  }, [id, short]);
 
   const action = useCallback(
     (command: Action) => {
@@ -186,6 +192,8 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
   if (!mode || (mode === 'output' && !connected)) return null;
   const film = (
     <Film
+      Stage={stages[id]}
+      terms={terms}
       beat={beat}
       short={timeline.short}
       offset={offset}
@@ -210,14 +218,20 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
           Scale Lab <span>Director</span>
         </div>
         <div className="dr-actions">
-          <div className="dr-switch" role="group" aria-label="Versi episode">
+          <select aria-label="Pilih episode" value={id} onChange={(e) => {
+            output.current?.close();
+            window.location.assign(episodeURL(e.target.value as EpisodeId));
+          }}>
+            {episodeIds.map((key) => <option key={key} value={key}>Episode {key}</option>)}
+          </select>
+          {short.length > 0 && <div className="dr-switch" role="group" aria-label="Versi episode">
             <button aria-pressed={!timeline.short} onClick={() => timeline.short && action('full')}>
               Lengkap · {format(duration(full))}
             </button>
             <button aria-pressed={timeline.short} onClick={() => !timeline.short && action('short')}>
               Singkat · {format(duration(short))}
             </button>
-          </div>
+          </div>}
           <div className="dr-switch">
             {['16:9', '9:16'].map((v, i) => (
               <button
@@ -253,9 +267,9 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
       <div className="dr-body">
         <section>
           <div className="dr-head">
-            <b>EP. 01</b>
+            <b>EP. {id}</b>
             <h1>
-              {timeline.short ? 'Kok harga promonya belum muncul?' : 'Kamu klik website, lalu apa yang terjadi?'}
+              {cut.title}
             </h1>
           </div>
           <div className="dr-preview">{film}</div>

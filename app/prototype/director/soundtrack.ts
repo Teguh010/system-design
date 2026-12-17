@@ -1,6 +1,5 @@
-import { timing } from './narration';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { elapsedAt, bubbleDuration, terms, type Timeline } from './episode';
+import { elapsedAt, bubbleDuration, type Program, type Term, type Timeline } from './episode';
 
 type Tone = [delay: number, fromHz: number, toHz: number, duration: number, peak: number, wave?: OscillatorType];
 
@@ -29,25 +28,7 @@ const coin: Tone[] = [
 const pressure: Tone[] = [[0, 294, 147, 0.34, 0.046, 'triangle'], [0.4, 220, 110, 0.45, 0.04, 'triangle']];
 
 // Seconds on the SVG shot clock, shared by both cuts.
-const cues: Record<string, [number, Tone[]][]> = {
-  '01.1': [[1.2, tap]],
-  '01.2': [[1.2, tap]],
-  '02.2': [[timing.menuTap, tap], [timing.menuOpen, received]],
-  '04.2': [[1, tap]],
-  '05.1': [[1.5, server]],
-  '06.1': [[timing.send, send]],
-  '06.3': [[2, server]],
-  '07.2': [[timing.lookup, send], [timing.lookup + 2, read]],
-  '07.3': [[timing.result, reply], [timing.result + 2, server]],
-  '08.2': [[0, reply]],
-  '08.3': [[2, received]],
-  '09.2': [[timing.price, received]],
-  '10.2': [[0, send], [3, server], [6, read], [6.22, reply], [9, server], [9.1, reply], [11.5, received]],
-  '11.1': [[0.2, pop], [5, send], [8, server], [11.5, read]],
-  '11.2': [[0, reply], [3, reply], [6, received]],
-  '12.1': [[3, send], [timing.pause, pressure]],
-};
-
+const effects = { tap, send, server, read, reply, received, pop, pressure };
 
 function play(ctx: AudioContext, tones: Tone[], at: number) {
   return tones.map(([delay, from, to, duration, peak, wave]) => {
@@ -67,7 +48,7 @@ function play(ctx: AudioContext, tones: Tone[], at: number) {
   });
 }
 
-export function useSoundtrack(shot: string, timeline: Timeline, offset: number, running: boolean, short: boolean) {
+export function useSoundtrack(program: Program, term: Term | undefined, shot: string, timeline: Timeline, offset: number, running: boolean, short: boolean) {
   const audio = useRef<AudioContext | null>(null);
   const [soundOn, setSoundOn] = useState(true);
 
@@ -107,9 +88,8 @@ export function useSoundtrack(shot: string, timeline: Timeline, offset: number, 
     // Schedule once per shot, independent of the presenter's UI refresh rate.
     const elapsed = elapsedAt(timeline, Date.now()) - offset;
     const now = ctx.currentTime;
-    const events = [...(cues[shot] ?? [])];
-    if (shot === '10.1') events.push([short ? timing.reloadShort : timing.reload, tap]);
-    const term = terms.find((item) => item.shot === shot);
+    const cues = (short && program.shortSounds?.[shot]) || program.sounds[shot] || [];
+    const events: [number, Tone[]][] = cues.map(([at, effect]) => [at, effects[effect]]);
     if (term) {
       const at = term.at;
       events.push([at, coin], [at + bubbleDuration, tap]);
@@ -120,7 +100,7 @@ export function useSoundtrack(shot: string, timeline: Timeline, offset: number, 
     return () => {
       if (ctx.state !== 'closed') sources.forEach((source) => source.stop());
     };
-  }, [shot, timeline, offset, running, soundOn, short]);
+  }, [program, term, shot, timeline, offset, running, soundOn, short]);
 
   return { soundOn, toggleSound, prepareSound };
 }

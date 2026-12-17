@@ -1,0 +1,39 @@
+# Kurikulum channel Scale Lab
+
+Awali dengan perjalanan satu klik di JajanYuk. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 02 masih usulan produksi.
+
+## Musim pembuka · Di balik pesanan Budi
+
+| Episode | Pertanyaan penonton | Demonstrasi dan target pemahaman |
+|---|---|---|
+| [01 · Satu klik](episodes/01-kamu-klik-website.md) | Kok harga di dua HP beda? | Ikuti satu request dan response. Penonton bisa menjelaskan kenapa layar yang sudah terbuka masih menampilkan harga lama. |
+| [02 · Kapasitas](episodes/02-satu-server.md) | Satu server cukup nggak? | Ulangi enam pesanan dengan satu dan dua server. Bedakan waktu menunggu dan waktu memproses. |
+| 03 · Load balancer | Siapa yang milih server buat pesanan Budi? | Kirim enam request bergiliran ke A dan B. Perlambat B, lalu bandingkan jumlah request dengan pekerjaan yang masih aktif. |
+| 04 · State | Kok isi keranjang Budi hilang pas refresh? | Tulis di memori A, baca dari B, lalu ulangi dengan penyimpanan bersama. Jelaskan biaya akses tambahan. |
+| 05 · Database | Kenapa dua orang bisa dapat porsi terakhir? | Selang-selingkan dua pembacaan stok dan dua perubahan. Ulangi dengan pengurangan bersyarat yang atomik. |
+| 06 · Backend | Tombolnya kepencet dua kali, pesanannya dobel? | Hilangkan balasan pertama. Kirim ulang dengan ID operasi yang sama dan perlihatkan penyimpanan hasil untuk mencegah duplikasi. |
+| 07 · Frontend | Kenapa hasil pencarian malah mundur? | Balik urutan datangnya dua response. Terapkan hanya hasil pencarian terbaru. |
+| 08 · Cache | Harga lama masih muncul setelah refresh? | Bandingkan salinan layar di 01 dengan cache di server. Simpan promo, lalu hapus entri lama dan ulangi request. |
+
+## Jalur lanjutan
+
+| Playlist | Urutan materi | Kasus pembuka dan bukti di layar |
+|---|---|---|
+| Dasar programming | Variabel → kondisi → perulangan → fungsi → struktur data | Hitung ongkir gratis dari isi keranjang. Tunjukkan nilai setiap langkah, termasuk batas tepat Rp50.000. |
+| Algoritma | Pencarian linear → pengurutan → binary search → hash map → kompleksitas | Cari warung nomor 17. Hitung perbandingan pada daftar acak dan terurut, termasuk syarat pengurutan. |
+| Jaringan dan web | IP → DNS → paket → TCP → TLS → HTTP | Ketik alamat JajanYuk. Pisahkan waktu mencari alamat, membuka koneksi, dan menerima data pada contoh HTTPS melalui TCP. |
+| Frontend | DOM → event loop → render → state → aksesibilitas → performa | Tombol tambah terasa macet. Lihat tugas panjang menahan pembaruan layar, lalu pecah pekerjaannya. |
+| Backend | API → validasi → autentikasi → otorisasi → retry → worker | Budi bisa lihat pesanan siapa? Perlihatkan beda pemeriksaan identitas dan izin akses. |
+| Database | Relasi → indeks → query plan → transaksi → isolasi → replikasi | Temukan riwayat Budi. Bandingkan baris yang dibaca sebelum dan sesudah indeks serta biaya saat menulis. |
+| System design | Estimasi beban → cache → antrean → backpressure → konsistensi → sharding | Promo viral. Ubah satu batas layanan tiap putaran dan tunjukkan ke mana antrean berpindah. |
+| DevOps dan Kubernetes | Image → container → Pod → Deployment → Service → readiness → autoscaling | Matikan satu replika saat jam makan siang. Bedakan penggantian Pod dari pengalihan trafik. |
+| AI | Token → konteks → embedding → retrieval → RAG → evaluasi | Asisten salah menyebut harga. Tampilkan sumber menu yang diambil dan ukur jawaban dengan kumpulan pertanyaan yang sama. |
+| Agent orchestration | Tool calling → alur kerja → routing → state → persetujuan → evaluasi biaya dan hasil | Asisten menyusun pesanan. Bandingkan satu alur sederhana dengan beberapa agen. Pisahkan usulan dari aksi yang perlu persetujuan. |
+
+## Cara belajar sambil mengajar
+
+1. Tulis jawaban awal dari ingatan. Tandai bagian yang belum bisa dijelaskan tanpa jargon.
+2. Periksa mekanisme lewat dokumentasi primer atau percobaan kecil. Simpan sumber dan asumsi di catatan produksi.
+3. Buat satu prediksi yang bisa keliru. Tunjukkan bukti sebelum menyebut istilahnya.
+4. Setelah rekaman, jelaskan kembali tanpa naskah. Catat satu kondisi yang membuat kesimpulan berubah.
+5. Setelah tayang, pakai pertanyaan dan retensi penonton untuk memilih pengulangan atau topik berikutnya.
