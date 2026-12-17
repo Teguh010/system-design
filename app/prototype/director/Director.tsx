@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { initial, position, terms, type Beat, type Timeline } from './episode';
+import { phrasesFor, timing } from './narration';
 import { Film } from './Film';
 import { useSoundtrack } from './soundtrack';
 
@@ -12,7 +13,7 @@ const duration = (beats: Beat[]) => {
   return last.start + last.seconds;
 };
 type Mode = 'presenter' | 'output';
-type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number;
+type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number | { seek: number } | { rate: number };
 
 type Playback = Timeline & { short: boolean };
 const start: Playback = { ...initial, short: false };
@@ -32,9 +33,12 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
   const beats = timeline.short ? short : full;
   const { beat, index, elapsed, ended, running } = position(beats, timeline, now);
   const offset = beat.start - beats[timeline.index]!.start;
-  const { soundOn, toggleSound, prepareSound } = useSoundtrack(beat.shot, timeline, offset, running);
+  const { soundOn, toggleSound, prepareSound } = useSoundtrack(beat.shot, timeline, offset, running, timeline.short);
   const next = beats[index + 1];
   const term = terms.find((item) => item.shot === beat.id);
+  const phrases = useMemo(() => phrasesFor(beat, timeline.short), [beat, timeline.short]);
+  const waiting = (beat.shot === '12.1' && elapsed >= timing.pause) ||
+    (beat.shot === '10.1' && elapsed >= beat.seconds - 3);
   const group = beats.filter((b) => b.scene === beat.scene);
 
   useEffect(() => {
@@ -87,11 +91,13 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
       };
       if (command === 'short' || command === 'full') {
         const isShort = command === 'short';
-        Object.assign(state, start, { short: isShort, portrait: isShort, auto: previous.auto });
+        Object.assign(state, start, { short: isShort, portrait: isShort, auto: previous.auto, rate: previous.rate });
         const url = new URL(location.href);
         if (isShort) url.searchParams.set('cut', 'short');
         else url.searchParams.delete('cut');
         history.replaceState(null, '', url);
+      } else if (typeof command === 'object' && 'rate' in command) {
+        state.rate = command.rate;
       } else if (command === 'auto') {
         state.auto = !state.auto;
         if (current.ended && state.auto && state.index < beats.length - 1) {
@@ -108,7 +114,9 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
         if (command === 'next' || command === 'toggle') target++;
         if (target < 0 || target >= beats.length) return;
         state.index = target;
-        state.elapsed = command === 'bubble' && term ? term.at - 0.5 : 0;
+        state.elapsed = 0;
+        if (typeof command === 'object' && 'seek' in command) state.elapsed = command.seek;
+        if (command === 'bubble' && term) state.elapsed = term.at - 0.5;
         state.since = command === 'reset' ? null : at;
       }
       latest.current = state;
@@ -179,6 +187,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
   const film = (
     <Film
       beat={beat}
+      short={timeline.short}
       offset={offset}
       running={running}
       portrait={timeline.portrait}
@@ -269,6 +278,19 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
             <span>
               {format(beat.start + elapsed)} <i>/ {format(duration(beats))}</i>
             </span>
+            <select
+              aria-label="Tempo narasi dan animasi"
+              title="Tempo narasi dan animasi"
+              value={timeline.rate}
+              onChange={(event) => {
+                action({ rate: Number(event.target.value) });
+                event.target.blur();
+              }}
+            >
+              {[0.85, 1, 1.15].map((rate) => (
+                <option key={rate} value={rate}>Tempo {rate}×</option>
+              ))}
+            </select>
             <button
               aria-pressed={timeline.auto}
               onClick={() => action('auto')}
@@ -296,7 +318,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
               Beat {group.indexOf(beat) + 1} / {group.length}
             </span>
             <span>
-              {ended ? 'Selesai · ' : ''}
+              {ended ? 'Selesai · ' : waiting ? 'Jeda narasi · ' : ''}
               {format(elapsed)} / {format(beat.seconds)}
             </span>
           </div>
@@ -304,7 +326,31 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
             <div style={{ width: (100 * elapsed) / beat.seconds + '%' }} />
           </div>
           <blockquote key={beat.id} style={{ fontSize: size }}>
-            {beat.speech}
+            {phrases.map(({ words, start }, i) => {
+              const active = !waiting && !ended && elapsed >= start && elapsed < (phrases[i + 1]?.start ?? beat.seconds);
+              return (
+                <Fragment key={start}>
+                  {i > 0 && ' '}
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        action({ seek: start });
+                      }
+                    }}
+                    className="dr-phrase"
+                    aria-current={active ? 'step' : undefined}
+                    title={`Putar dari ${format(beat.start + start)}`}
+                    onClick={(event) => { event.currentTarget.blur(); action({ seek: start }); }}
+                  >
+                    {words.trim()}
+                  </span>
+                </Fragment>
+              );
+            })}
           </blockquote>
           <div className="dr-cue">
             <strong>ARAHAN VISUAL</strong>
@@ -361,7 +407,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
       <footer>
         {timeline.auto ? 'Otomatis · lanjut saat waktu habis' : 'Manual · menunggu di akhir beat'}
         <br />
-        Spasi · mulai / jeda / lanjut　 ← → · pindah beat　 R · ulangi　 S · suara　 H · panggung　 Esc · keluar panggung
+        Klik frasa · putar dari sini　 Spasi · mulai / jeda / lanjut　 ← → · pindah beat　 R · ulangi　 S · suara　 H · panggung　 Esc · keluar panggung
       </footer>
     </main>
   );

@@ -1,3 +1,4 @@
+import { timing } from './narration';
 import { Ground, Rack } from '../Art';
 import { amber, cyan, Database, mint, Phone, white } from './Objects';
 import { bubbleDuration, terms } from './episode';
@@ -229,13 +230,13 @@ export function NextEpisode({ portrait: v, closing }: { portrait: boolean; closi
         ))}
       </g>
       <g className="dr-surge" color={closing ? warning : cyan} transform={v ? 'translate(338 940)' : 'translate(968 418) scale(1.22)'}>
-        {!closing && <animate attributeName="color" from={cyan} to={warning} begin="8s" dur=".4s" fill="freeze" />}
+        {!closing && <animate attributeName="color" from={cyan} to={warning} begin={timing.pause + 's'} dur=".4s" fill="freeze" />}
         <Ground radius={114} active={false} />
         <ellipse cy="4" rx="142" ry="71" fill="currentColor" fillOpacity=".1" stroke="currentColor" strokeWidth="2" />
         {!closing && (
           <ellipse rx="142" ry="71" fill="none" stroke={warning} strokeWidth="3" opacity="0">
-            <animateTransform attributeName="transform" type="scale" from="1" to="1.45" begin="8s" dur="1s" repeatCount="2" />
-            <animate attributeName="opacity" values="0;1;0" begin="8s" dur="1s" repeatCount="2" />
+            <animateTransform attributeName="transform" type="scale" from="1" to="1.45" begin={timing.pause + 's'} dur="1s" repeatCount="2" />
+            <animate attributeName="opacity" values="0;1;0" begin={timing.pause + 's'} dur="1s" repeatCount="2" />
           </ellipse>
         )}
         <Rack busy={false} />
@@ -247,7 +248,7 @@ export function NextEpisode({ portrait: v, closing }: { portrait: boolean; closi
         </text>
       )}
       <text x={x} y={v ? 1148 : 649} fontSize={v ? 42 : 49} fontWeight="650" opacity={closing ? 1 : 0}>
-        {!closing && <animate attributeName="opacity" from="0" to="1" begin="5s" dur=".5s" fill="freeze" />}
+        {!closing && <animate attributeName="opacity" from="0" to="1" begin={timing.question + 's'} dur=".5s" fill="freeze" />}
         Satu server cukup?
       </text>
     </>

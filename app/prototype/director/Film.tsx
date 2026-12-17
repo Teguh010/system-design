@@ -1,7 +1,8 @@
-import { createContext, useContext, memo, useLayoutEffect, useRef } from 'react';
+import { timing } from './narration';
+import { createContext, useContext, memo, useState, useLayoutEffect, useRef } from 'react';
 import { DrawingDefs, Ground, Rack } from '../Art';
 import { amber, cyan, mint, white, Database, Phone } from './Objects';
-import { bubbleDuration, terms, type Beat, type Timeline } from './episode';
+import { elapsedAt, bubbleDuration, terms, type Beat, type Timeline } from './episode';
 import { bindBubble, NextEpisode, Recap, Takeaways } from './Takeaways';
 
 type Point = [number, number];
@@ -136,7 +137,10 @@ function Route({
   );
 }
 
+const ShortCut = createContext(false);
+
 function Comparison({ id, portrait }: { id: string; portrait: boolean }) {
+  const short = useContext(ShortCut);
   const same = id === '10.3',
     early = id === '03.1',
     changing = id === '09.2';
@@ -160,10 +164,10 @@ function Comparison({ id, portrait }: { id: string; portrait: boolean }) {
               numbered={false}
               highlight={false}
             />
-            {focus && <Highlight y={id === '10.1' ? 128 : 69} start={changing ? 5 : 1.2} />}
+            {focus && <Highlight y={id === '10.1' ? 128 : 69} start={changing ? timing.price : id === '10.1' && !short ? timing.reload : 1.2} />}
             {changing && owner && (
               <g>
-                <set attributeName="visibility" to="hidden" begin="5s" fill="freeze" />
+                <set attributeName="visibility" to="hidden" begin={timing.price + 's'} fill="freeze" />
                 <rect x="-116" y="46" width="232" height="110" fill="#06131b" />
                 <text y="83" fontSize="39" fill={amber} fontWeight="700">
                   {price}
@@ -210,9 +214,9 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
         {id === '02.3' && <ellipse cy="69" rx="115" ry="28" stroke={amber} strokeWidth="2" fill="none" />}
         {id === '02.2' && (
           <g>
-            <set attributeName="visibility" to="hidden" begin="3s" fill="freeze" />
+            <set attributeName="visibility" to="hidden" begin={timing.menuOpen + 's'} fill="freeze" />
             <Phone display="button" price={price} owner={false} focus={false} numbered={false} highlight={false} />
-            <Highlight y={128} start={1} />
+            <Highlight y={128} start={timing.menuTap - 0.8} />
           </g>
         )}
       </g>
@@ -251,6 +255,9 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
             type="translate"
             from={mid.join(' ')}
             to={device.join(' ')}
+            calcMode="spline"
+            keyTimes="0;1"
+            keySplines=".25 0 .2 1"
             dur="1.3s"
             fill="freeze"
           />
@@ -310,7 +317,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           {id === '07.1' && <animate attributeName="opacity" from=".05" to="1" dur="1.8s" fill="freeze" />}
           <Ground radius={104} active={lookup} />
           <Database open={id !== '07.1'} price={latest} />
-          {id === '07.2' && <Highlight y={-75} width={260} start={2} />}
+          {id === '07.2' && <Highlight y={-75} width={260} start={timing.lookup + 1.3} />}
           {id === '07.3' && <Highlight y={-15} height={75} start={0.2} />}
           <text fontSize="28" y="127">
             {id === '07.1' && <RevealLabel id={id} />}
@@ -323,6 +330,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
       {requesting && id !== '06.4' && (
         <Route
           {...path1}
+          begin={id === '06.1' ? timing.send : 0}
           part={id === '06.1' ? 'start' : id === '06.2' ? 'hold' : 'end'}
           introduce={id}
           caption={id === '06.3' ? 'Request' : id === '06.2' ? 'Minta menu · 17' : 'Pesan'}
@@ -333,7 +341,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           {...path2}
           caption={id === '07.2' ? 'Cari 17' : id === '07.3' ? 'Menu 17' : ''}
           back={id === '07.3'}
-          begin={id === '07.3' ? 5 : 0}
+          begin={id === '07.3' ? timing.result : id === '07.2' ? timing.lookup : 0}
         />
       )}
       {response && (
@@ -397,17 +405,26 @@ function Scene({ beat, portrait }: { beat: Beat; portrait: boolean }) {
 
 export const Film = memo(function Film({
   beat,
+  short,
   portrait,
   timeline,
   offset,
   running,
 }: {
   beat: Beat;
+  short: boolean;
   portrait: boolean;
   timeline: Timeline;
   offset: number;
   running: boolean;
 }) {
+  // Retain the outgoing SVG at its last paused frame, even on a manual cut.
+  const [layers, setLayers] = useState({ current: beat, previous: null as Beat | null, short, portrait });
+  if (layers.current !== beat || layers.short !== short || layers.portrait !== portrait) {
+    const blend = running && layers.short === short && layers.portrait === portrait && layers.current !== beat;
+    setLayers({ current: beat, previous: blend ? layers.current : null, short, portrait });
+  }
+  const previous = layers.previous;
   const ref = useRef<SVGSVGElement>(null);
   useLayoutEffect(() => {
     const svg = ref.current!;
@@ -416,31 +433,47 @@ export const Film = memo(function Film({
 
     let frame: number;
     function render() {
-      const t = timeline.elapsed + (timeline.since === null ? 0 : (Date.now() - timeline.since) / 1000) - offset;
+      const t = elapsedAt(timeline, Date.now()) - offset;
       const seconds = Math.min(beat.seconds, Math.max(0, t));
       svg.setCurrentTime(seconds);
       drawBubble?.(seconds);
+      const duration = previous?.scene === beat.scene ? 0.24 : 0.44;
+      const blend = previous ? Math.min(1, seconds / duration) : 1;
+      svg.style.opacity = String(blend * blend * (3 - 2 * blend));
+      if (previous && blend === 1) setLayers((state) => ({ ...state, previous: null }));
       if (timeline.since !== null && t < beat.seconds) frame = requestAnimationFrame(render);
     }
     render();
     return () => cancelAnimationFrame(frame);
-  }, [timeline, beat, portrait, offset]);
+  }, [timeline, beat, portrait, offset, previous]);
+
+  function layer(item: Beat, outgoing: boolean) {
+    return (
+      <svg
+        key={item.id}
+        ref={outgoing ? null : ref}
+        className={`dr-film ${outgoing ? 'dr-outgoing' : ''} ${running ? '' : 'is-paused'} ${portrait ? 'tall' : 'wide'}`}
+        viewBox={portrait ? '0 0 720 1280' : '0 0 1280 720'}
+        fill={white}
+        textAnchor="middle"
+        aria-hidden={outgoing}
+        aria-label="Simulasi JajanYuk"
+      >
+        {!outgoing && <DrawingDefs />}
+        <rect width="100%" height="100%" fill="url(#blueprint-grid)" />
+        <rect width="100%" height="100%" fill="url(#fade)" />
+        <ShortCut.Provider value={short}>
+          <InstantBubble.Provider value={timeline.instantShot === item.shot}>
+            <Scene beat={item} portrait={portrait} />
+          </InstantBubble.Provider>
+        </ShortCut.Provider>
+      </svg>
+    );
+  }
   return (
-    <svg
-      ref={ref}
-      key={beat.id}
-      className={'dr-film ' + (running ? '' : 'is-paused ') + (portrait ? 'tall' : 'wide')}
-      viewBox={portrait ? '0 0 720 1280' : '0 0 1280 720'}
-      fill={white}
-      textAnchor="middle"
-      aria-label="Simulasi JajanYuk"
-    >
-      <DrawingDefs />
-      <rect width="100%" height="100%" fill="url(#blueprint-grid)" />
-      <rect width="100%" height="100%" fill="url(#fade)" />
-      <InstantBubble.Provider value={timeline.instantShot === beat.shot}>
-        <Scene beat={beat} portrait={portrait} />
-      </InstantBubble.Provider>
-    </svg>
+    <>
+      {previous && layer(previous, true)}
+      {layer(beat, false)}
+    </>
   );
 });

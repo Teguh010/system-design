@@ -60,16 +60,23 @@ export interface Timeline {
   elapsed: number;
   since: number | null;
   auto: boolean;
+  rate: number;
   // Keep the entry timing stable if auto mode changes mid-shot.
   instantShot: string | null;
   portrait: boolean;
 }
-export const initial: Timeline = { index: 0, elapsed: 0, since: null, auto: false, instantShot: null, portrait: false };
+export const initial: Timeline = { index: 0, elapsed: 0, since: null, auto: false, rate: 1, instantShot: null, portrait: false };
+
+export function elapsedAt(timeline: Timeline, now: number) {
+  const { since, elapsed, rate } = timeline;
+  return since === null ? elapsed : elapsed + Math.max(0, now - since) * rate / 1000;
+}
 
 // Both windows use the same wall clock. A late frame or a background tab won't slow the recording.
 export function position(beats: Beat[], timeline: Timeline, now: number) {
-  let { index, elapsed, since, auto } = timeline;
-  if (since !== null) elapsed += Math.max(0, now - since) / 1000;
+  const { since, auto } = timeline;
+  let { index } = timeline;
+  let elapsed = elapsedAt(timeline, now);
   while (auto && index < beats.length - 1 && elapsed >= beats[index]!.seconds) {
     elapsed -= beats[index]!.seconds;
     index++;

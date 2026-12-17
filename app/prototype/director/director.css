@@ -380,3 +380,26 @@ body:has(.dr, .dr-output) {
     font-size: 11px;
   }
 }
+
+.dr-preview,
+.dr-film {
+  position: relative;
+}
+.dr-film.dr-outgoing {
+  position: absolute;
+  pointer-events: none;
+  opacity: 1 !important;
+}
+.dr .dr-phrase {
+  cursor: pointer;
+  color: #afc2ca;
+  transition: color 120ms;
+}
+.dr .dr-phrase[aria-current] {
+  color: #85f4ff;
+}
+.dr .dr-phrase:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}

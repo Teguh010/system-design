@@ -1,5 +1,6 @@
+import { timing } from './narration';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { bubbleDuration, terms, type Timeline } from './episode';
+import { elapsedAt, bubbleDuration, terms, type Timeline } from './episode';
 
 type Tone = [delay: number, fromHz: number, toHz: number, duration: number, peak: number, wave?: OscillatorType];
 
@@ -31,21 +32,20 @@ const pressure: Tone[] = [[0, 294, 147, 0.34, 0.046, 'triangle'], [0.4, 220, 110
 const cues: Record<string, [number, Tone[]][]> = {
   '01.1': [[1.2, tap]],
   '01.2': [[1.2, tap]],
-  '02.2': [[1, tap], [3, received]],
+  '02.2': [[timing.menuTap, tap], [timing.menuOpen, received]],
   '04.2': [[1, tap]],
   '05.1': [[1.5, server]],
-  '06.1': [[0, send]],
+  '06.1': [[timing.send, send]],
   '06.3': [[2, server]],
-  '07.2': [[0, send], [2, read]],
-  '07.3': [[5, reply], [7, server]],
+  '07.2': [[timing.lookup, send], [timing.lookup + 2, read]],
+  '07.3': [[timing.result, reply], [timing.result + 2, server]],
   '08.2': [[0, reply]],
   '08.3': [[2, received]],
-  '09.2': [[5, received]],
-  '10.1': [[1.2, tap]],
+  '09.2': [[timing.price, received]],
   '10.2': [[0, send], [3, server], [6, read], [6.22, reply], [9, server], [9.1, reply], [11.5, received]],
   '11.1': [[0.2, pop], [5, send], [8, server], [11.5, read]],
   '11.2': [[0, reply], [3, reply], [6, received]],
-  '12.1': [[3, send], [8, pressure]],
+  '12.1': [[3, send], [timing.pause, pressure]],
 };
 
 
@@ -67,7 +67,7 @@ function play(ctx: AudioContext, tones: Tone[], at: number) {
   });
 }
 
-export function useSoundtrack(shot: string, timeline: Timeline, offset: number, running: boolean) {
+export function useSoundtrack(shot: string, timeline: Timeline, offset: number, running: boolean, short: boolean) {
   const audio = useRef<AudioContext | null>(null);
   const [soundOn, setSoundOn] = useState(true);
 
@@ -105,21 +105,22 @@ export function useSoundtrack(shot: string, timeline: Timeline, offset: number, 
     const ctx = audio.current;
     if (!soundOn || !running || !ctx || timeline.since === null) return;
     // Schedule once per shot, independent of the presenter's UI refresh rate.
-    const elapsed = timeline.elapsed + (Date.now() - timeline.since) / 1000 - offset;
+    const elapsed = elapsedAt(timeline, Date.now()) - offset;
     const now = ctx.currentTime;
     const events = [...(cues[shot] ?? [])];
+    if (shot === '10.1') events.push([short ? timing.reloadShort : timing.reload, tap]);
     const term = terms.find((item) => item.shot === shot);
     if (term) {
       const at = term.at;
       events.push([at, coin], [at + bubbleDuration, tap]);
     }
     const sources = events.flatMap(([at, tones]) =>
-      at < elapsed - 0.1 ? [] : play(ctx, tones, now + Math.max(0, at - elapsed)),
+      at < elapsed - 0.1 ? [] : play(ctx, tones, now + Math.max(0, at - elapsed) / timeline.rate),
     );
     return () => {
       if (ctx.state !== 'closed') sources.forEach((source) => source.stop());
     };
-  }, [shot, timeline, offset, running, soundOn]);
+  }, [shot, timeline, offset, running, soundOn, short]);
 
   return { soundOn, toggleSound, prepareSound };
 }
