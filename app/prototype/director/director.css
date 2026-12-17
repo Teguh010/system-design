@@ -72,6 +72,27 @@ body:has(.dr, .dr-output) {
   background: #163342;
   color: var(--accent);
 }
+.dr .dr-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 132px;
+  font-weight: 700;
+}
+.dr .dr-sound[aria-pressed='true'] {
+  background: #0b382e;
+  border-color: #44d79b;
+  color: #88ffca;
+}
+.dr .dr-sound[aria-pressed='false'] {
+  background: #401d28;
+  border-color: #f07480;
+  color: #ffabb1;
+}
+.dr .dr-sound:hover {
+  filter: brightness(1.2);
+}
 .dr button:disabled {
   opacity: 0.4;
   cursor: default;

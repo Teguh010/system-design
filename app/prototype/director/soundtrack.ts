@@ -69,22 +69,36 @@ function play(ctx: AudioContext, tones: Tone[], at: number) {
 
 export function useSoundtrack(shot: string, timeline: Timeline, offset: number, running: boolean) {
   const audio = useRef<AudioContext | null>(null);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
 
   // Only the presenter receives the user gesture. Keep the OBS mirror silent.
+  const prepareSound = useCallback(() => {
+    try {
+      const ctx = (audio.current ??= new AudioContext());
+      if (ctx.state !== 'running') {
+        void ctx.resume().catch(() => {
+          if (audio.current === ctx) setSoundOn(false);
+        });
+      }
+      return ctx;
+    } catch {
+      setSoundOn(false);
+      return null;
+    }
+  }, []);
+
   const toggleSound = useCallback(() => {
-    if (audio.current) {
-      void audio.current.close();
+    if (soundOn) {
+      void audio.current?.close();
       audio.current = null;
       setSoundOn(false);
-    } else if (typeof AudioContext !== 'undefined') {
-      const ctx = new AudioContext();
-      audio.current = ctx;
-      void ctx.resume();
+    } else {
+      const ctx = prepareSound();
+      if (!ctx) return;
       play(ctx, tap, ctx.currentTime);
       setSoundOn(true);
     }
-  }, []);
+  }, [soundOn, prepareSound]);
 
   useEffect(() => () => { void audio.current?.close(); }, []);
   useEffect(() => {
@@ -96,7 +110,7 @@ export function useSoundtrack(shot: string, timeline: Timeline, offset: number, 
     const events = [...(cues[shot] ?? [])];
     const term = terms.find((item) => item.shot === shot);
     if (term) {
-      const at = timeline.instantShot === shot ? 0 : term.at;
+      const at = term.at;
       events.push([at, coin], [at + bubbleDuration, tap]);
     }
     const sources = events.flatMap(([at, tones]) =>
@@ -107,5 +121,5 @@ export function useSoundtrack(shot: string, timeline: Timeline, offset: number, 
     };
   }, [shot, timeline, offset, running, soundOn]);
 
-  return { soundOn, toggleSound };
+  return { soundOn, toggleSound, prepareSound };
 }

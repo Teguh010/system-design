@@ -32,7 +32,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
   const beats = timeline.short ? short : full;
   const { beat, index, elapsed, ended, running } = position(beats, timeline, now);
   const offset = beat.start - beats[timeline.index]!.start;
-  const { soundOn, toggleSound } = useSoundtrack(beat.shot, timeline, offset, running);
+  const { soundOn, toggleSound, prepareSound } = useSoundtrack(beat.shot, timeline, offset, running);
   const next = beats[index + 1];
   const term = terms.find((item) => item.shot === beat.id);
   const group = beats.filter((b) => b.scene === beat.scene);
@@ -108,16 +108,16 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
         if (command === 'next' || command === 'toggle') target++;
         if (target < 0 || target >= beats.length) return;
         state.index = target;
-        state.instantShot = state.auto || state.short ? null : beats[target]!.shot;
-        state.elapsed = command === 'bubble' && term && !state.instantShot ? term.at - 0.5 : 0;
+        state.elapsed = command === 'bubble' && term ? term.at - 0.5 : 0;
         state.since = command === 'reset' ? null : at;
       }
       latest.current = state;
       setTimeline(state);
       setNow(at);
       channel.current?.postMessage({ type: 'sync', timeline: state });
+      if (soundOn && state.since !== null) prepareSound();
     },
-    [beats, term],
+    [beats, term, soundOn, prepareSound],
   );
 
   useEffect(() => {
@@ -220,8 +220,17 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
               </button>
             ))}
           </div>
-          <button aria-pressed={soundOn} onClick={toggleSound} title="Efek suara di jendela presenter (S)">
-            ♪ Suara {soundOn ? 'aktif' : 'mati'}
+          <button
+            className="dr-sound"
+            aria-pressed={soundOn}
+            onClick={toggleSound}
+            title={soundOn ? 'Matikan suara (S)' : 'Aktifkan suara (S)'}
+          >
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" />
+              <path d={soundOn ? 'M16 9q3 3 0 6M19 5q6 7 0 14' : 'M16 9l6 6m0-6-6 6'} />
+            </svg>
+            Suara {soundOn ? 'aktif' : 'mati'}
           </button>
           <button onClick={() => setClean(true)} title="Tampilkan panggung saja (H)">
             ⛶ Panggung
@@ -299,9 +308,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
           </blockquote>
           <div className="dr-cue">
             <strong>ARAHAN VISUAL</strong>
-            <p>{term && timeline.instantShot === beat.shot
-              ? `Bubble ${term.name} muncul saat beat dimulai. Tekan R untuk mengulang.`
-              : beat.cue}</p>
+            <p>{beat.cue}</p>
             {term && <button onClick={() => action('bubble')}>▶ Lihat bubble {term.name}</button>}
           </div>
           {next && (
