@@ -48,43 +48,51 @@ function play(ctx: AudioContext, tones: Tone[], at: number) {
   });
 }
 
-export function useSoundtrack(program: Program, term: Term | undefined, shot: string, timeline: Timeline, offset: number, running: boolean, short: boolean) {
+export function useSoundtrack(
+  program: Program, term: Term | undefined, shot: string, timeline: Timeline,
+  offset: number, running: boolean, short: boolean, enabled: boolean,
+) {
   const audio = useRef<AudioContext | null>(null);
-  const [soundOn, setSoundOn] = useState(true);
+  const [ready, setReady] = useState(false);
 
-  // Only the presenter receives the user gesture. Keep the OBS mirror silent.
   const prepareSound = useCallback(() => {
     try {
       const ctx = (audio.current ??= new AudioContext());
-      if (ctx.state !== 'running') {
-        void ctx.resume().catch(() => {
-          if (audio.current === ctx) setSoundOn(false);
-        });
-      }
+      const sync = () => {
+        if (audio.current === ctx) setReady(ctx.state === 'running');
+      };
+      ctx.onstatechange = sync;
+      sync();
+      if (ctx.state !== 'running') void ctx.resume().then(sync, sync);
       return ctx;
     } catch {
-      setSoundOn(false);
+      setReady(false);
       return null;
     }
   }, []);
 
-  const toggleSound = useCallback(() => {
-    if (soundOn) {
-      void audio.current?.close();
+  // OBS can start Web Audio without a presenter click. If the embedded browser
+  // suspends it, a click via Interact unlocks it and reschedules from the clock.
+  useEffect(() => {
+    if (!enabled) return;
+    const unlock = () => { prepareSound(); };
+    if (location.hash.startsWith('#source=')) unlock();
+    window.addEventListener('pointerdown', unlock);
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      const ctx = audio.current;
       audio.current = null;
-      setSoundOn(false);
-    } else {
-      const ctx = prepareSound();
-      if (!ctx) return;
-      play(ctx, tap, ctx.currentTime);
-      setSoundOn(true);
-    }
-  }, [soundOn, prepareSound]);
+      if (ctx) {
+        ctx.onstatechange = null;
+        void ctx.close();
+      }
+      setReady(false);
+    };
+  }, [enabled, prepareSound]);
 
-  useEffect(() => () => { void audio.current?.close(); }, []);
   useEffect(() => {
     const ctx = audio.current;
-    if (!soundOn || !running || !ctx || timeline.since === null) return;
+    if (!enabled || !ready || !running || !ctx || timeline.since === null) return;
     // Schedule once per shot, independent of the presenter's UI refresh rate.
     const elapsed = elapsedAt(timeline, Date.now()) - offset;
     const now = ctx.currentTime;
@@ -100,7 +108,7 @@ export function useSoundtrack(program: Program, term: Term | undefined, shot: st
     return () => {
       if (ctx.state !== 'closed') sources.forEach((source) => source.stop());
     };
-  }, [program, term, shot, timeline, offset, running, soundOn, short]);
+  }, [program, term, shot, timeline, offset, running, enabled, ready, short]);
 
-  return { soundOn, toggleSound, prepareSound };
+  return prepareSound;
 }

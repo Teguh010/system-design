@@ -16,13 +16,36 @@ const duration = (beats: Beat[]) => {
   const last = beats.at(-1)!;
   return last.start + last.seconds;
 };
-type Mode = 'presenter' | 'output';
+type Mode = 'presenter' | 'output' | 'browser';
 type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number | { seek: number } | { rate: number };
 
 type Playback = Timeline & { short: boolean };
 const start: Playback = { ...initial, short: false };
 const relayURL = (key: string) => 'http://127.0.0.1:3217/' + key;
 const relayKey = 'scale-lab-obs-source';
+
+function SoundButton({ label, enabled, shortcut, toggle }: {
+  label: string;
+  enabled: boolean;
+  shortcut: string;
+  toggle: () => void;
+}) {
+  return (
+    <button
+      className="dr-sound"
+      aria-label={label}
+      aria-pressed={enabled}
+      onClick={toggle}
+      title={`${enabled ? 'Matikan' : 'Aktifkan'} ${label.toLowerCase()} (${shortcut})`}
+    >
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" />
+        <path d={enabled ? 'M16 9q3 3 0 6M19 5q6 7 0 14' : 'M16 9l6 6m0-6-6 6'} />
+      </svg>
+      {label} {enabled ? 'aktif' : 'mati'}
+    </button>
+  );
+}
 
 export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; short: Beat[] }) {
   const [mode, setMode] = useState<Mode>();
@@ -32,6 +55,8 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const [size, setSize] = useState(26);
   const [connected, setConnected] = useState(false);
   const [warning, setWarning] = useState('');
+  const [monitor, setMonitor] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [sourceKey, setSourceKey] = useState('');
   const [relayStatus, setRelayStatus] = useState('');
   const pending = useRef(Promise.resolve());
@@ -46,8 +71,19 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const cut = timeline.short ? program.short : program.full;
   const terms = timeline.short ? noTerms : program.terms;
   const term = terms.find((item) => item.shot === beat.id);
-  const { soundOn, toggleSound, prepareSound } =
-    useSoundtrack(program, term, beat.shot, timeline, offset, running, timeline.short);
+  const localAudio = mode === 'presenter' && (sourceKey ? monitor : soundOn);
+  const prepareSound = useSoundtrack(
+    program, term, beat.shot, timeline, offset, running, timeline.short,
+    localAudio || (mode === 'browser' && connected && soundOn),
+  );
+  const toggleSound = useCallback(() => {
+    if (!sourceKey && !soundOn) prepareSound();
+    setSoundOn(!soundOn);
+  }, [sourceKey, soundOn, prepareSound]);
+  const toggleMonitor = useCallback(() => {
+    if (!monitor) prepareSound();
+    setMonitor(!monitor);
+  }, [monitor, prepareSound]);
   const next = beats[index + 1];
   const phrases = useMemo(() => phrasesFor(beat, cut, term), [beat, cut, term]);
   const waiting = elapsed >= beat.seconds - (cut.pauses?.[beat.id] ?? 0);
@@ -57,10 +93,11 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     const hash = new URLSearchParams(location.hash.slice(1));
     const source = hash.get('source');
     if (source) {
-      setMode('output');
+      setMode('browser');
       const stream = new EventSource(relayURL(source));
+      stream.onerror = () => setSoundOn(false);
       stream.onmessage = (event) => {
-        const data = JSON.parse(event.data) as { id: EpisodeId; timeline: Playback };
+        const data = JSON.parse(event.data) as { id: EpisodeId; timeline: Playback; soundOn?: boolean };
         if (!episodeIds.includes(data.id)) return;
         if (data.id !== id) {
           stream.close();
@@ -71,6 +108,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         if (!(playback.short ? short : full)[playback.index]) return;
         flushSync(() => {
           setNow(Date.now());
+          setSoundOn(data.soundOn === true);
           setTimeline(playback);
           setConnected(true);
         });
@@ -128,7 +166,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         if (!active) return;
         try {
           const response = await fetch(relayURL(sourceKey), {
-            method: 'POST', body: JSON.stringify({ id, timeline }), signal: controller.signal,
+            method: 'POST', body: JSON.stringify({ id, timeline, soundOn }), signal: controller.signal,
           });
           if (!response.ok) throw new Error('OBS relay');
           if (active) setRelayStatus('Relay siap');
@@ -145,7 +183,22 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       controller.abort();
       window.clearTimeout(retry);
     };
-  }, [mode, sourceKey, timeline, id]);
+  }, [mode, sourceKey, timeline, id, soundOn]);
+
+  function disconnectSource() {
+    const current = position(beats, timeline, Date.now());
+    const paused = { ...timeline, index: current.index, elapsed: current.elapsed, since: null };
+    // Replace the relay's cached command too, so reconnecting cannot replay old cues.
+    void fetch(relayURL(sourceKey), {
+      method: 'POST', body: JSON.stringify({ id, timeline: paused, soundOn: false }), keepalive: true,
+    }).catch(() => {});
+    sessionStorage.removeItem(relayKey);
+    setSourceKey('');
+    setMonitor(false);
+    setRelayStatus('');
+    setWarning('');
+    if (soundOn) prepareSound();
+  }
 
   async function copySource() {
     const key = sourceKey || crypto.randomUUID();
@@ -205,9 +258,9 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       channel.current?.postMessage({ type: 'sync', timeline: state });
       setTimeline(state);
       setNow(at);
-      if (soundOn && state.since !== null) prepareSound();
+      if (localAudio && state.since !== null) prepareSound();
     },
-    [beats, term, soundOn, prepareSound],
+    [beats, term, localAudio, prepareSound],
   );
 
   useEffect(() => {
@@ -254,6 +307,10 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         case 's':
           toggleSound();
           break;
+        case 'l':
+          if (!sourceKey) return;
+          toggleMonitor();
+          break;
         case 'h':
           setClean((v) => !v);
           break;
@@ -267,7 +324,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [action, mode, toggleSound]);
+  }, [action, mode, toggleSound, sourceKey, toggleMonitor]);
 
   function openOutput() {
     if (output.current && !output.current.closed) {
@@ -283,7 +340,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     );
     setWarning(output.current ? '' : 'Izinkan pop-up atau tekan H untuk merekam di satu layar.');
   }
-  if (!mode || (mode === 'output' && !connected)) return null;
+  if (!mode || (mode !== 'presenter' && !connected)) return null;
   const film = (
     <Film
       Stage={stages[id]}
@@ -296,7 +353,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       timeline={timeline}
     />
   );
-  if (clean || mode === 'output')
+  if (clean || mode !== 'presenter')
     return (
       <div className="dr-output" onDoubleClick={() => setClean(false)}>
         {film}
@@ -338,18 +395,8 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               </button>
             ))}
           </div>
-          <button
-            className="dr-sound"
-            aria-pressed={soundOn}
-            onClick={toggleSound}
-            title={soundOn ? 'Matikan suara (S)' : 'Aktifkan suara (S)'}
-          >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" />
-              <path d={soundOn ? 'M16 9q3 3 0 6M19 5q6 7 0 14' : 'M16 9l6 6m0-6-6 6'} />
-            </svg>
-            Suara {soundOn ? 'aktif' : 'mati'}
-          </button>
+          <SoundButton label={sourceKey ? 'Suara OBS' : 'Suara lokal'} enabled={soundOn} shortcut="S" toggle={toggleSound} />
+          {sourceKey && <SoundButton label="Suara lokal" enabled={monitor} shortcut="L" toggle={toggleMonitor} />}
           <button onClick={() => setClean(true)} title="Tampilkan panggung saja (H)">
             ⛶ Panggung
           </button>
@@ -360,12 +407,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
             Salin URL OBS
           </button>
           {sourceKey && (
-            <button onClick={() => {
-              sessionStorage.removeItem(relayKey);
-              setSourceKey('');
-              setRelayStatus('');
-              setWarning('');
-            }} title="Hentikan pengiriman ke Browser Source">
+            <button onClick={disconnectSource} title="Kembalikan suara ke Director dan hentikan pengiriman ke Browser Source">
               {relayStatus || 'Menghubungkan…'} · Putus
             </button>
           )}
@@ -529,7 +571,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       <footer>
         {timeline.auto ? 'Otomatis · lanjut saat waktu habis' : 'Manual · menunggu di akhir beat'}
         <br />
-        Klik frasa · putar dari sini　 Spasi · mulai / jeda / lanjut　 ← → · pindah beat　 R · ulangi　 S · suara　 H · panggung　 Esc · keluar panggung
+        Klik frasa · putar dari sini　 Spasi · mulai / jeda / lanjut　 ← → · pindah beat　 R · ulangi　 {sourceKey ? 'S · suara OBS　 L · suara lokal' : 'S · suara lokal'}　 H · panggung　 Esc · keluar panggung
       </footer>
     </main>
   );
