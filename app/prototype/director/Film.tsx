@@ -94,6 +94,17 @@ function Route({
                 {(part === 'all' || part === 'end') && (
                   <set attributeName="opacity" to="0" begin={begin + seconds + 's'} fill="freeze" />
                 )}
+                {part !== 'hold' && (
+                  <path d="M-19 -5h-24M-19 5h-14" stroke={ink} strokeWidth="3" strokeLinecap="round" opacity="0">
+                    <animate
+                      attributeName="opacity"
+                      values="0;0.7;0.7;0"
+                      keyTimes="0;0.12;0.88;1"
+                      begin={begin + 's'}
+                      dur={seconds + 's'}
+                    />
+                  </path>
+                )}
                 <g
                   transform={`rotate(${-flip - (vertical ? 90 : 0)})`}
                   stroke={back ? mint : amber}
@@ -401,7 +412,7 @@ export const Film = memo(function Film({
       <DrawingDefs />
       <rect width="100%" height="100%" fill="url(#blueprint-grid)" />
       <rect width="100%" height="100%" fill="url(#fade)" />
-      <Shot id={beat.id} portrait={portrait} />
+      <Shot id={beat.shot} portrait={portrait} />
     </svg>
   );
 });

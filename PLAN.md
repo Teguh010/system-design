@@ -10,6 +10,8 @@ Penonton dapat membuka kembali kasus yang sama di website, mengulang kejadian, d
 aset dan kapasitas. [Director Mode](http://localhost:3000/prototype/director/) memutar
 [Episode 01](docs/episodes/01-kamu-klik-website.md) dengan 11 scene, 35 beat dan durasi otomatis 05:50.
 Naskah pilot ini menggantikan estimasi awal di bagian 5.2. Sinkronisasi dua jendela sudah diuji di Chrome.
+Untuk latihan, buka [versi singkat](http://localhost:3000/prototype/director/?cut=short) dengan
+[naskah 41 detik](docs/episodes/01-harga-promo.md). Enam beat memakai ulang visual episode lengkap.
 Langkah berikutnya adalah uji baca dengan rekaman OBS dan evaluasi hasil di HP sebelum menerapkan desain
 ke seluruh katalog. Lihat [urutan kerja dan kriteria penerimaan](#7-urutan-kerja).
 

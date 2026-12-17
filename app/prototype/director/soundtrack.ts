@@ -1,0 +1,86 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Timeline } from './episode';
+
+type Tone = [delay: number, fromHz: number, toHz: number, duration: number, peak: number, wave?: OscillatorType];
+
+// Short envelopes leave room for narration. Opposite sweeps mark travel direction.
+const tap: Tone[] = [[0, 1250, 420, 0.055, 0.05, 'triangle']];
+const send: Tone[] = [[0, 294, 740, 0.24, 0.037], [0.045, 440, 1100, 0.21, 0.012]];
+const server: Tone[] = [[0, 340, 147, 0.15, 0.07, 'triangle'], [0, 880, 440, 0.04, 0.022]];
+const read: Tone[] = [[0, 392, 392, 0.09, 0.043, 'triangle'], [0.105, 587, 587, 0.12, 0.038, 'triangle']];
+const reply: Tone[] = [[0, 880, 392, 0.25, 0.034], [0.04, 1320, 587, 0.2, 0.011]];
+const received: Tone[] = [[0, 587, 587, 0.26, 0.037], [0.09, 880, 880, 0.39, 0.027]];
+
+// Seconds on the SVG shot clock, shared by both cuts.
+const cues: Record<string, [number, Tone[]][]> = {
+  '01.1': [[1.2, tap]],
+  '01.2': [[1.2, tap]],
+  '02.2': [[1, tap], [3, received]],
+  '04.2': [[1, tap]],
+  '05.1': [[1.5, server]],
+  '06.1': [[0, send]],
+  '06.3': [[2, server]],
+  '07.2': [[0, send], [2, read]],
+  '07.3': [[5, reply], [7, server]],
+  '08.2': [[0, reply]],
+  '08.3': [[2, received]],
+  '09.2': [[5, received]],
+  '10.1': [[1.2, tap]],
+  '10.2': [[0, send], [3, server], [6, read], [6.22, reply], [9, server], [9.1, reply], [11.5, received]],
+  '11.1': [[0, send], [2.5, server], [5, reply], [7.5, received]],
+};
+
+function play(ctx: AudioContext, tones: Tone[], at: number) {
+  return tones.map(([delay, from, to, duration, peak, wave]) => {
+    const source = ctx.createOscillator();
+    const amp = ctx.createGain();
+    const start = at + delay;
+    source.type = wave ?? 'sine';
+    source.frequency.setValueAtTime(from, start);
+    source.frequency.exponentialRampToValueAtTime(to, start + duration);
+    amp.gain.setValueAtTime(0, start);
+    amp.gain.linearRampToValueAtTime(peak, start + duration * 0.12);
+    amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    source.connect(amp).connect(ctx.destination);
+    source.start(start);
+    source.stop(start + duration);
+    return source;
+  });
+}
+
+export function useSoundtrack(shot: string, timeline: Timeline, offset: number, running: boolean) {
+  const audio = useRef<AudioContext | null>(null);
+  const [soundOn, setSoundOn] = useState(false);
+
+  // Only the presenter receives the user gesture. Keep the OBS mirror silent.
+  const toggleSound = useCallback(() => {
+    if (audio.current) {
+      void audio.current.close();
+      audio.current = null;
+      setSoundOn(false);
+    } else if (typeof AudioContext !== 'undefined') {
+      const ctx = new AudioContext();
+      audio.current = ctx;
+      void ctx.resume();
+      play(ctx, tap, ctx.currentTime);
+      setSoundOn(true);
+    }
+  }, []);
+
+  useEffect(() => () => { void audio.current?.close(); }, []);
+  useEffect(() => {
+    const ctx = audio.current;
+    if (!soundOn || !running || !ctx || timeline.since === null) return;
+    // Schedule once per shot, independent of the presenter's UI refresh rate.
+    const elapsed = timeline.elapsed + (Date.now() - timeline.since) / 1000 - offset;
+    const now = ctx.currentTime;
+    const sources = (cues[shot] ?? []).flatMap(([at, tones]) =>
+      at < elapsed - 0.1 ? [] : play(ctx, tones, now + Math.max(0, at - elapsed)),
+    );
+    return () => {
+      if (ctx.state !== 'closed') sources.forEach((source) => source.stop());
+    };
+  }, [shot, timeline, offset, running, soundOn]);
+
+  return { soundOn, toggleSound };
+}

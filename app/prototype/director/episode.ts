@@ -1,5 +1,6 @@
 export interface Beat {
   id: string;
+  shot: string;
   scene: string;
   title: string;
   start: number;
@@ -9,7 +10,7 @@ export interface Beat {
 }
 
 // Parse the shooting script at build time so the presenter always reads the reviewed draft.
-export function parseEpisode(script: string) {
+export function parseEpisode(script: string, pilot?: Beat[]) {
   const beats: Beat[] = [];
   let start = 0;
   for (const section of script.split(/^## /m)) {
@@ -18,13 +19,15 @@ export function parseEpisode(script: string) {
     const [, scene, title] = heading;
     let n = 0;
     for (const match of section.matchAll(
-      /^\*\*(\d+\.\d+) · (\d+):(\d+) · (\d+) detik\*\* — (.+)\r?\n\r?\n> (.+)$/gm,
+      /^\*\*(\d+\.\d+) · (\d+):(\d+) · (\d+) detik\*\*(?: \[(\d+\.\d+)\])? — (.+)\r?\n\r?\n> (.+)$/gm,
     )) {
-      const [, id, mm, ss, seconds, cue, speech] = match;
+      const [, id, mm, ss, seconds, shot, cue, speech] = match;
       if (id !== scene + '.' + ++n || Number(mm) * 60 + Number(ss) !== start || !Number(seconds))
         throw new Error('Periksa urutan dan waktu beat ' + id);
+      if (pilot ? !pilot.some((b) => b.id === shot) : shot) throw new Error('Periksa referensi visual beat ' + id);
       beats.push({
         id,
+        shot: shot ?? id,
         scene: scene!,
         title: title!,
         start,
@@ -36,7 +39,8 @@ export function parseEpisode(script: string) {
     }
     if (!n) throw new Error('Scene kosong ' + scene);
   }
-  if (beats.length !== 35 || start !== 350) throw new Error('Periksa storyboard Episode 01 dan naskah sumber.');
+  if (pilot ? beats.length !== 6 || start !== 41 : beats.length !== 35 || start !== 350)
+    throw new Error('Periksa storyboard Episode 01 dan naskah sumber.');
   return beats;
 }
 

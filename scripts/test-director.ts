@@ -34,3 +34,18 @@ test('automatic mode advances on exact boundaries and stops at 05:50', () => {
   assert.equal(end.beat.id, '11.2');
   assert.equal(end.ended, true);
 });
+
+const shortScript = readFileSync(new URL('../docs/episodes/01-harga-promo.md', import.meta.url), 'utf8');
+test('the short uses the pilot visuals in its own sequence with time for the response', () => {
+  const short = parseEpisode(shortScript, beats);
+  assert.deepEqual(
+    short.map((b) => b.shot),
+    ['01.1', '01.2', '02.3', '10.1', '10.2', '10.3'],
+  );
+  const timeline = { ...initial, since: 0, auto: true };
+  assert.equal(position(short, timeline, 23000).beat.shot, '10.2');
+  assert.equal(position(short, timeline, 34999).beat.shot, '10.2');
+  assert.equal(position(short, timeline, 35000).beat.shot, '10.3');
+  assert.equal(position(short, timeline, 41000).ended, true);
+  assert.throws(() => parseEpisode(shortScript.replace('[10.2]', '[15.7]'), beats));
+});
