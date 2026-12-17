@@ -8,7 +8,7 @@ Penonton dapat membuka kembali kasus yang sama di website, mengulang kejadian, d
 
 **Status prototipe di `version-2`** · [Simpan satu pesanan](http://localhost:3000/prototype/) menguji
 aset dan kapasitas. [Director Mode](http://localhost:3000/prototype/director/) memutar
-[Episode 01](docs/episodes/01-kamu-klik-website.md) dengan 11 scene, 35 beat dan durasi otomatis 05:50.
+[Episode 01](docs/episodes/01-kamu-klik-website.md) dengan 12 scene, 37 beat dan durasi otomatis 06:10.
 Naskah pilot ini menggantikan estimasi awal di bagian 5.2. Sinkronisasi dua jendela sudah diuji di Chrome.
 Untuk latihan, buka [versi singkat](http://localhost:3000/prototype/director/?cut=short) dengan
 [naskah 41 detik](docs/episodes/01-harga-promo.md). Enam beat memakai ulang visual episode lengkap.
@@ -168,7 +168,13 @@ boleh memilih rangkaian beat tersendiri agar pertanyaan dan jawabannya lengkap.
 5. **Eksperimen.** Jalankan kasus awal, ubah satu variabel, ulangi dengan masukan yang sama.
 6. **Perbaikan.** Perlihatkan hasil sebelum dan sesudah dalam satuan yang sama.
 7. **Konsekuensi.** Jelaskan biaya, risiko, atau ketergantungan baru.
-8. **Penutup.** Jawab pertanyaan awal, beri kesempatan mencoba di website, lalu ajukan kasus berikutnya.
+8. **Penutup.** Jawab pertanyaan awal, rangkum alurnya, lalu ajukan kasus berikutnya.
+
+Saat narator pertama kali menyebut istilah kunci, munculkan gelembung hologram dengan bunyi pendek
+dan arti sederhana. Tahan dua detik, lalu kecilkan ke pojok kanan atas. Saat merangkum, tarik istilah
+yang sudah terkumpul ke diagram kasus yang sama. Akhiri dengan pertanyaan konkret untuk episode
+berikutnya, beri jeda dua detik, lalu ucapkan “Nah, itu yang akan kita bahas di episode berikutnya.”
+Versi singkat hanya memakai istilah yang diperkenalkan dalam potongan tersebut.
 
 Narasi utama berbahasa Indonesia dengan sapaan “kamu” dan “kita”. Mulai dari tindakan, kemudian
 perkenalkan istilah teknis Inggris. Contoh: “HP kamu meminta daftar menu. Permintaan ini disebut
@@ -178,7 +184,7 @@ Pisahkan catatan operator, naskah yang dibaca, dan teks pembaca website.
 Target awal episode reguler 5–8 menit, fleksibel sesuai materi. Uji tempo dengan pembacaan nyata.
 Sebagai titik awal, gunakan 5–12 detik untuk pembuka, 3–6 detik untuk mengenalkan objek,
 10–25 detik per mekanisme, 1–3 detik untuk memperlihatkan perjalanan paket, 3–5 detik untuk
-prediksi, dan 10–20 detik untuk rangkuman. Bedakan waktu animasi dengan waktu sistem dalam milidetik.
+prediksi, dan 20–30 detik untuk rangkuman. Bedakan waktu animasi dengan waktu sistem dalam milidetik.
 
 Setiap storyboard mencatat ID scene dan beat, rentang waktu, kalimat narasi, kondisi awal,
 pemicu operator, perubahan visual, metrik akhir, serta penyesuaian vertikal. Sinkronkan perubahan
@@ -342,7 +348,7 @@ episode terpisah. Target pembacaan pertama sekitar 5 menit 15 detik.
 | 02:10–02:55 | Balasan kembali. Sorot data menu dan kenalkan response. |
 | 02:55–03:50 | Browser menyusun data menjadi gambar, nama, dan harga. |
 | 03:50–04:45 | Ulangi satu klik. Jeda sebelum balasan dan minta penonton menebak arah paket berikutnya. |
-| 04:45–05:15 | Ringkas perjalanan. “Kalau ada begitu banyak server, bagaimana HP kamu menemukan alamatnya?” |
+| 04:45–05:15 | Ringkas perjalanan. “Tapi bagaimana kalau satu juta orang memesan makanan secara bersamaan? Apakah satu server cukup?” |
 
 ### 5.3 Urutan belajar berikutnya
 

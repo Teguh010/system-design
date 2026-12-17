@@ -134,6 +134,9 @@ body:has(.dr, .dr-output) {
   background: #04131a;
   display: block;
 }
+.dr-surge .bp-drawing {
+  color: inherit;
+}
 .dr-film.wide {
   width: 100%;
   height: auto;

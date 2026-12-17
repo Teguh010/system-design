@@ -1,7 +1,8 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import { DrawingDefs, Ground, Rack } from '../Art';
 import { amber, cyan, mint, white, Database, Phone } from './Objects';
-import type { Beat, Timeline } from './episode';
+import { bubbleDuration, terms, type Beat, type Timeline } from './episode';
+import { bindBubble, NextEpisode, Recap, Takeaways } from './Takeaways';
 
 type Point = [number, number];
 const place = ([x, y]: Point, scale = 1) => `translate(${x} ${y}) scale(${scale})`;
@@ -36,6 +37,12 @@ function Highlight({
 const price = 'Rp25.000',
   promo = 'Rp20.000';
 
+// Let the bubble introduce a term before leaving a label on the object.
+function RevealLabel({ id }: { id: string }) {
+  const term = terms.find((item) => item.shot === id);
+  return term && <set attributeName="opacity" to="0" begin="0s" dur={term.at + bubbleDuration + 's'} />;
+}
+
 function Route({
   a,
   b,
@@ -45,6 +52,7 @@ function Route({
   begin = 0,
   seconds = 2,
   part = 'all',
+  introduce,
 }: {
   a: Point;
   b: Point;
@@ -54,6 +62,7 @@ function Route({
   begin?: number;
   seconds?: number;
   part?: 'all' | 'start' | 'end' | 'hold';
+  introduce?: string;
 }) {
   const [x, y] = a;
   const length = vertical ? b[1] - y : b[0] - x;
@@ -74,6 +83,7 @@ function Route({
             fontSize={vertical ? 23 : 25}
             fill={ink}
           >
+            {introduce && <RevealLabel id={introduce} />}
             {caption}
           </text>
           <g transform={`translate(${x} ${y}) rotate(${vertical ? 90 : 0})`}>
@@ -207,8 +217,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
   }
   const repeat = id === '10.2';
   const lookup = id.startsWith('07.');
-  const summary = id === '11.1';
-  const target = id < '05.1' || id === '11.2';
+  const target = id < '05.1';
   const requesting = id.startsWith('06.');
   const returning = id.startsWith('08.');
   const three = repeat || lookup;
@@ -225,9 +234,9 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
     a: (v ? [cx, server[1] + 96] : [server[0] + 134, cy]) as Point,
     b: (v ? [cx, 816] : [database[0] - 156, cy]) as Point,
   };
-  const focusClient = id < '05.1' || id === '11.2' || id === '08.3' || id === '06.1';
+  const focusClient = id < '05.1' || id === '08.3' || id === '06.1';
   const phoneScale = three ? (v ? 0.62 : 0.73) : 1;
-  const clientLabel = id >= '04.3' ? 'Client' : id === '04.1' ? 'Browser' : 'HP Budi';
+  const clientLabel = id >= '04.3' ? 'Client' : id >= '04.1' ? 'Browser' : 'HP Budi';
   const latest = repeat ? promo : price;
   const response = id === '08.2' || id === '08.3';
   return (
@@ -244,18 +253,19 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           />
         )}
         <Phone
-          display={repeat || id >= '11.1' ? 'menu' : id >= '06.1' ? 'waiting' : 'button'}
-          price={id >= '11.1' ? promo : price}
+          display={repeat ? 'menu' : id >= '06.1' ? 'waiting' : 'button'}
+          price={price}
           owner={false}
           numbered={id >= '05.3'}
-          highlight={id === '11.2' || id === '04.1'}
+          highlight={id === '04.1'}
           focus={focusClient}
         />
         <text y="249" fontSize={three ? 34 : 29} fill={cyan}>
+          {(id === '04.1' || id === '04.3') && <RevealLabel id={id} />}
           {clientLabel}
         </text>
         {id === '04.2' && <Highlight y={128} start={1} />}
-        {id === '04.3' && <Highlight y={240} width={146} start={5.5} />}
+        {id === '04.3' && <Highlight y={240} width={146} start={7.6} />}
         {id === '06.4' && <Highlight y={48} start={3} />}
         {repeat && (
           <g opacity="0">
@@ -286,6 +296,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           <>
             <Rack busy={requesting || returning || three} />
             <text y="111" fontSize={v && three ? 37 : 29}>
+              {id === '05.1' && <RevealLabel id={id} />}
               Server
             </text>
           </>
@@ -299,16 +310,18 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           {id === '07.2' && <Highlight y={-75} width={260} start={2} />}
           {id === '07.3' && <Highlight y={-15} height={75} start={0.2} />}
           <text fontSize="28" y="127">
+            {id === '07.1' && <RevealLabel id={id} />}
             Database
           </text>
         </g>
       )}
       {id === '04.2' && <circle cx={path1.a[0]} cy={path1.a[1]} r="8" fill={cyan} />}
-      {id === '05.4' || id === '06.4' || lookup || id === '08.1' || id === '11.2' ? <Route {...path1} /> : null}
+      {id === '05.4' || id === '06.4' || lookup || id === '08.1' ? <Route {...path1} /> : null}
       {requesting && id !== '06.4' && (
         <Route
           {...path1}
           part={id === '06.1' ? 'start' : id === '06.2' ? 'hold' : 'end'}
+          introduce={id}
           caption={id === '06.3' ? 'Request' : id === '06.2' ? 'Minta menu · 17' : 'Pesan'}
         />
       )}
@@ -325,6 +338,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           {...path1}
           back
           part={id === '08.2' ? 'start' : 'end'}
+          introduce={id}
           caption={id === '08.2' ? 'Rp25.000' : 'Response'}
         />
       )}
@@ -341,33 +355,39 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           Nasi goreng · {price}
         </text>
       )}
-      {(repeat || summary) && (
+      {repeat && (
         <>
           <g>
-            <set attributeName="visibility" to="hidden" begin={repeat ? '3s' : '5s'} fill="freeze" />
-            <Route {...path1} caption={repeat ? 'Menu 17' : 'Request'} seconds={repeat ? 3 : 2.5} />
+            <set attributeName="visibility" to="hidden" begin="3s" fill="freeze" />
+            <Route {...path1} caption="Menu 17" seconds={3} />
           </g>
-          {repeat && (
-            <>
-              <g>
-                <set attributeName="visibility" to="hidden" begin="6s" fill="freeze" />
-                <Route {...path2} caption="Cari 17" begin={3} seconds={3} />
-              </g>
-              <g>
-                <set attributeName="visibility" to="hidden" begin="9s" fill="freeze" />
-                <Route {...path2} back caption="Rp20.000" begin={6} seconds={3} />
-              </g>
-            </>
-          )}
-          <Route
-            {...path1}
-            back
-            caption={repeat ? 'Rp20.000' : 'Response'}
-            begin={repeat ? 9 : 5}
-            seconds={2.5}
-          />
+          <g>
+            <set attributeName="visibility" to="hidden" begin="6s" fill="freeze" />
+            <Route {...path2} caption="Cari 17" begin={3} seconds={3} />
+          </g>
+          <g>
+            <set attributeName="visibility" to="hidden" begin="9s" fill="freeze" />
+            <Route {...path2} back caption="Rp20.000" begin={6} seconds={3} />
+          </g>
+          <Route {...path1} back caption={promo} begin={9} seconds={2.5} />
         </>
       )}
+    </>
+  );
+}
+
+function Scene({ beat, portrait }: { beat: Beat; portrait: boolean }) {
+  if (beat.scene === '11') return <Recap portrait={portrait} returning={beat.id === '11.2'} />;
+  if (beat.scene === '12') return <NextEpisode portrait={portrait} closing={beat.id === '12.2'} />;
+  // A short can reuse a later shot without inheriting the full episode's vocabulary.
+  if (beat.id < terms[0].shot) return <Shot id={beat.shot} portrait={portrait} />;
+  const shift = portrait ? 'translate(34 116) scale(.9)' : beat.scene === '09' || beat.scene === '10' ? 'translate(0 48)' : undefined;
+  return (
+    <>
+      <g transform={shift}>
+        <Shot id={beat.shot} portrait={portrait} />
+      </g>
+      <Takeaways id={beat.id} portrait={portrait} />
     </>
   );
 }
@@ -389,11 +409,14 @@ export const Film = memo(function Film({
   useLayoutEffect(() => {
     const svg = ref.current!;
     svg.pauseAnimations();
+    const drawBubble = bindBubble(svg, beat.id, portrait);
 
     let frame: number;
     function render() {
       const t = timeline.elapsed + (timeline.since === null ? 0 : (Date.now() - timeline.since) / 1000) - offset;
-      svg.setCurrentTime(Math.min(beat.seconds, Math.max(0, t)));
+      const seconds = Math.min(beat.seconds, Math.max(0, t));
+      svg.setCurrentTime(seconds);
+      drawBubble?.(seconds);
       if (timeline.since !== null && t < beat.seconds) frame = requestAnimationFrame(render);
     }
     render();
@@ -412,7 +435,7 @@ export const Film = memo(function Film({
       <DrawingDefs />
       <rect width="100%" height="100%" fill="url(#blueprint-grid)" />
       <rect width="100%" height="100%" fill="url(#fade)" />
-      <Shot id={beat.shot} portrait={portrait} />
+      <Scene beat={beat} portrait={portrait} />
     </svg>
   );
 });

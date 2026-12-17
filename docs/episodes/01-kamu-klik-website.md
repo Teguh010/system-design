@@ -1,6 +1,6 @@
 # Episode 01 — Kamu klik website, lalu apa yang terjadi?
 
-**Naskah uji baca v1 · JajanYuk · 11 scene · 05:50**
+**Naskah uji baca v2 · JajanYuk · 12 scene · 06:10**
 
 Baca hanya paragraf kutipan (bertanda > di file Markdown). Baris bernomor adalah arahan operator.
 Majukan satu beat saat mulai membaca paragraf berikutnya. Gerakkan objek tepat ketika kata kerjanya diucapkan.
@@ -49,7 +49,7 @@ harga pada layar yang sudah terbuka bisa tertinggal. Gunakan HP Budi sepanjang e
 
 ## 04 · Siapa yang bertanya? · 01:10–01:40
 
-**04.1 · 01:10 · 10 detik** — Sorot bingkai browser beserta tab dan bilah alamat.
+**04.1 · 01:10 · 10 detik** — Sorot bilah alamat. Sebut “browser” pada detik ke-3 saat gelembung muncul.
 
 > Di HP, Budi membuka JajanYuk lewat browser. Kalau kamu pernah pakai Chrome atau Safari untuk membuka website, itu contoh browser.
 
@@ -57,15 +57,15 @@ harga pada layar yang sudah terbuka bisa tertinggal. Gunakan HP Budi sepanjang e
 
 > Begitu tombol ini diketuk, browser menjalankan instruksi dari halaman JajanYuk. Salah satunya, minta daftar makanan yang dijual di warung Bu Siti.
 
-**04.3 · 01:30 · 10 detik** — Tempel label “Client” pada browser di layar HP. Pertahankan label untuk adegan berikutnya.
+**04.3 · 01:30 · 10 detik** — Sebut “client” pada detik ke-5. Sorot peran browser di HP Budi.
 
 > Dalam percakapan ini, pihak yang meminta sesuatu kita sebut client. Di sini, yang berperan sebagai client adalah browser Budi.
 
 ## 05 · Siapa yang menjawab? · 01:40–02:20
 
-**05.1 · 01:40 · 10 detik** — Bentuk rak server dari titik tujuan. Nyalakan LED saat kata “server” diucapkan.
+**05.1 · 01:40 · 10 detik** — Bentuk rak dari titik tujuan. Sebut “server” pada detik ke-6, lalu beri jeda.
 
-> Nah, di ujung sana ada komputer yang menjalankan program untuk melayani permintaan dari browser. Kita sebut komputer ini server.
+> Di ujung sana ada komputer yang melayani permintaan dari browser. Komputer ini kita sebut server.
 
 **05.2 · 01:50 · 10 detik** — Sejenak tampilkan dua warung dengan nama berbeda. Sorot hanya warung Siti.
 
@@ -89,7 +89,7 @@ harga pada layar yang sudah terbuka bisa tertinggal. Gunakan HP Budi sepanjang e
 
 > Kalau kita baca dalam bahasa sehari-hari, isinya kira-kira begini. “Tolong kirim daftar menu untuk warung nomor tujuh belas.” Nah, sekarang jelas, kan?
 
-**06.3 · 02:40 · 10 detik** — Munculkan “Request” di atas garis. Kirim kubus sampai ke server, lalu beri satu denyut.
+**06.3 · 02:40 · 10 detik** — Ikuti kubus sampai ke server. Sebut “request” pada detik ke-3.
 
 > Pesan yang berisi permintaan ini namanya request. Coba lihat arah panahnya. Dari browser Budi, menuju server JajanYuk.
 
@@ -99,7 +99,7 @@ harga pada layar yang sudah terbuka bisa tertinggal. Gunakan HP Budi sepanjang e
 
 ## 07 · Mencari menu yang tepat · 03:00–03:40
 
-**07.1 · 03:00 · 10 detik** — Geser fokus ke server. Munculkan database di sebelahnya. Sembunyikan persentase kapasitas.
+**07.1 · 03:00 · 10 detik** — Perlihatkan tempat penyimpanan menu. Sebut “database” pada detik ke-6.
 
 > Ingat harga yang Bu Siti masukkan tadi pagi? JajanYuk menyimpannya di tempat yang disebut database. Di sinilah catatan menu dikumpulkan.
 
@@ -125,7 +125,7 @@ harga pada layar yang sudah terbuka bisa tertinggal. Gunakan HP Budi sepanjang e
 
 > Balik ke browser Budi. Kali ini isi pesannya berbeda. Di dalamnya sudah ada nama makanan dan harga masing-masing.
 
-**08.3 · 04:00 · 10 detik** — Munculkan “Response”. Saat kubus tiba, hentikan indikator tunggu.
+**08.3 · 04:00 · 10 detik** — Saat kubus tiba, hentikan indikator tunggu. Sebut “response” pada detik ke-3.
 
 > Balasan dari server ini disebut response. Jadi, request tadi meminta daftar menu. Response yang kita terima membawa daftar menu itu.
 
@@ -161,15 +161,25 @@ harga pada layar yang sudah terbuka bisa tertinggal. Gunakan HP Budi sepanjang e
 
 > Dua puluh ribu! Ternyata Budi tadi masih melihat salinan menu sebelum promo. Begitu browser mendapat balasan terbaru, harga di kedua layar sama.
 
-## 11 · Satu percakapan · 05:30–05:50
+## 11 · Rangkuman satu klik · 05:30–05:54
 
-**11.1 · 05:30 · 11 detik** — Sisakan browser dan server. Nyalakan arah pergi dan pulang bergantian, lalu tahan untuk rangkuman.
+**11.1 · 05:30 · 12 detik** — Biarkan enam istilah membentuk diagram. Ikuti panah pergi dari HP ke server, lalu ke database.
 
-> Jadi, browser Budi berperan sebagai client. Dia mengirim permintaan yang disebut request. Server menjawab dengan response, lalu browser menampilkan hasilnya.
+> Kita rangkum, yuk. Browser di HP Budi berperan sebagai client. Saat Budi minta menu, browser mengirim request ke server. Server mencari harga di database.
 
-**11.2 · 05:41 · 9 detik** — Sorot nama website di bilah alamat. Redupkan server menjadi tanda tanya. Akhiri tanpa panel tambahan.
+**11.2 · 05:42 · 12 detik** — Ikuti harga promo saat kembali ke server dan HP. Tahan diagram setelah harga muncul.
 
-> Tapi tunggu dulu. Kalau Budi cuma mengetik nama website, bagaimana browser tahu alamat server yang dituju?
+> Ketemu, dua puluh ribu. Server mengirim balasan yang disebut response. Baru setelah balasan itu sampai, browser Budi bisa menampilkan harga promo yang tadi kita cari.
+
+## 12 · Satu server cukup? · 05:54–06:10
+
+**12.1 · 05:54 · 10 detik** — Selesaikan pertanyaan pada detik ke-8. Jeda dua detik saat pesanan menumpuk dan server memerah.
+
+> Tapi bagaimana kalau satu juta orang memesan makanan secara bersamaan? Apakah satu server cukup?
+
+**12.2 · 06:04 · 6 detik** — Tampilkan “Episode berikutnya”. Tahan pertanyaan di layar saat menutup narasi.
+
+> Nah, itu yang akan kita bahas di episode berikutnya.
 
 ---
 

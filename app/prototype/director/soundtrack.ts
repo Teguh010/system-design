@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Timeline } from './episode';
+import { bubbleDuration, terms, type Timeline } from './episode';
 
 type Tone = [delay: number, fromHz: number, toHz: number, duration: number, peak: number, wave?: OscillatorType];
 
@@ -10,6 +10,8 @@ const server: Tone[] = [[0, 340, 147, 0.15, 0.07, 'triangle'], [0, 880, 440, 0.0
 const read: Tone[] = [[0, 392, 392, 0.09, 0.043, 'triangle'], [0.105, 587, 587, 0.12, 0.038, 'triangle']];
 const reply: Tone[] = [[0, 880, 392, 0.25, 0.034], [0.04, 1320, 587, 0.2, 0.011]];
 const received: Tone[] = [[0, 587, 587, 0.26, 0.037], [0.09, 880, 880, 0.39, 0.027]];
+const pop: Tone[] = [[0, 320, 960, 0.12, 0.052], [0.055, 740, 1175, 0.16, 0.019]];
+const pressure: Tone[] = [[0, 294, 147, 0.34, 0.046, 'triangle'], [0.4, 220, 110, 0.45, 0.04, 'triangle']];
 
 // Seconds on the SVG shot clock, shared by both cuts.
 const cues: Record<string, [number, Tone[]][]> = {
@@ -27,8 +29,13 @@ const cues: Record<string, [number, Tone[]][]> = {
   '09.2': [[5, received]],
   '10.1': [[1.2, tap]],
   '10.2': [[0, send], [3, server], [6, read], [6.22, reply], [9, server], [9.1, reply], [11.5, received]],
-  '11.1': [[0, send], [2.5, server], [5, reply], [7.5, received]],
+  '11.1': [[0.2, pop], [5, send], [8, server], [11.5, read]],
+  '11.2': [[0, reply], [3, reply], [6, received]],
+  '12.1': [[3, send], [8, pressure]],
 };
+for (const { shot, at } of terms) {
+  (cues[shot] ??= []).push([at, pop], [at + bubbleDuration, tap]);
+}
 
 function play(ctx: AudioContext, tones: Tone[], at: number) {
   return tones.map(([delay, from, to, duration, peak, wave]) => {

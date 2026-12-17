@@ -1,14 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { initial, position, type Beat, type Timeline } from './episode';
+import { initial, position, terms, type Beat, type Timeline } from './episode';
 import { Film } from './Film';
 import { useSoundtrack } from './soundtrack';
 
 const format = (s: number) =>
   String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const duration = (beats: Beat[]) => {
+  const last = beats.at(-1)!;
+  return last.start + last.seconds;
+};
 type Mode = 'presenter' | 'output';
-type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number;
+type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number;
 
 type Playback = Timeline & { short: boolean };
 const start: Playback = { ...initial, short: false };
@@ -30,8 +34,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
   const offset = beat.start - beats[timeline.index]!.start;
   const { soundOn, toggleSound } = useSoundtrack(beat.shot, timeline, offset, running);
   const next = beats[index + 1];
-  const last = beats.at(-1)!;
-  const total = last.start + last.seconds;
+  const term = terms.find((item) => item.shot === beat.id);
   const group = beats.filter((b) => b.scene === beat.scene);
 
   useEffect(() => {
@@ -105,7 +108,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
         if (command === 'next' || command === 'toggle') target++;
         if (target < 0 || target >= beats.length) return;
         state.index = target;
-        state.elapsed = 0;
+        state.elapsed = command === 'bubble' && term ? term.at - 0.5 : 0;
         state.since = command === 'reset' ? null : at;
       }
       latest.current = state;
@@ -113,7 +116,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
       setNow(at);
       channel.current?.postMessage({ type: 'sync', timeline: state });
     },
-    [beats],
+    [beats, term],
   );
 
   useEffect(() => {
@@ -199,10 +202,10 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
         <div className="dr-actions">
           <div className="dr-switch" role="group" aria-label="Versi episode">
             <button aria-pressed={!timeline.short} onClick={() => timeline.short && action('full')}>
-              Lengkap · 5:50
+              Lengkap · {format(duration(full))}
             </button>
             <button aria-pressed={timeline.short} onClick={() => !timeline.short && action('short')}>
-              Singkat · 0:41
+              Singkat · {format(duration(short))}
             </button>
           </div>
           <div className="dr-switch">
@@ -254,7 +257,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
               ↻
             </button>
             <span>
-              {format(beat.start + elapsed)} <i>/ {format(total)}</i>
+              {format(beat.start + elapsed)} <i>/ {format(duration(beats))}</i>
             </span>
             <button
               aria-pressed={timeline.auto}
@@ -296,6 +299,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
           <div className="dr-cue">
             <strong>ARAHAN VISUAL</strong>
             <p>{beat.cue}</p>
+            {term && <button onClick={() => action('bubble')}>▶ Lihat bubble {term.name}</button>}
           </div>
           {next && (
             <button className="dr-next" onClick={() => action('next')}>
@@ -308,7 +312,7 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
       <nav aria-label="Timeline">
         <div className="dr-bar">
           <strong>
-            SCENE {beat.scene} / {last.scene}
+            SCENE {beat.scene} / {beats.at(-1)!.scene}
           </strong>
           <select
             value={index}
@@ -318,11 +322,14 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
               e.target.blur();
             }}
           >
-            {beats.map((b, i) => (
-              <option key={b.id} value={i}>
-                {b.id} · {b.title}
-              </option>
-            ))}
+            {beats.map((b, i) => {
+              const intro = terms.find((item) => item.shot === b.id);
+              return (
+                <option key={b.id} value={i}>
+                  {b.id} · {b.title}{intro ? ' · Bubble ' + intro.name : ''}
+                </option>
+              );
+            })}
           </select>
         </div>
         <div className="dr-track">

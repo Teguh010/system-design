@@ -6,9 +6,9 @@ import { initial, parseEpisode, position } from '../app/prototype/director/episo
 const script = readFileSync(new URL('../docs/episodes/01-kamu-klik-website.md', import.meta.url), 'utf8');
 const beats = parseEpisode(script);
 test('the pilot contains only timed narration and separate operator cues', () => {
-  assert.equal(new Set(beats.map((b) => b.scene)).size, 11);
-  assert.equal(beats.length, 35);
-  assert.equal(beats.at(-1)?.id, '11.2');
+  assert.equal(new Set(beats.map((b) => b.scene)).size, 12);
+  assert.equal(beats.length, 37);
+  assert.equal(beats.at(-1)?.id, '12.2');
   assert.ok(beats.every((b) => b.speech && b.cue && !b.speech.includes('**')));
   assert.throws(() => parseEpisode(script.replace('00:07', '00:08')));
 });
@@ -27,11 +27,11 @@ test('late output windows seek from the same clock, including after pause and re
   assert.deepEqual(position(beats, paused, 30000), position(beats, paused, 60000));
   assert.equal(position(beats, { ...paused, elapsed: 0, since: 50000 }, 50000).elapsed, 0);
 });
-test('automatic mode advances on exact boundaries and stops at 05:50', () => {
+test('automatic mode advances on exact boundaries and stops at 06:10', () => {
   const timeline = { ...initial, since: 1000, auto: true };
   for (const b of beats) assert.equal(position(beats, timeline, 1000 + b.start * 1000).beat.id, b.id);
-  const end = position(beats, timeline, 351000);
-  assert.equal(end.beat.id, '11.2');
+  const end = position(beats, timeline, 371000);
+  assert.equal(end.beat.id, '12.2');
   assert.equal(end.ended, true);
 });
 
