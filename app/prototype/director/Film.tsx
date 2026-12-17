@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef } from 'react';
+import { createContext, useContext, memo, useLayoutEffect, useRef } from 'react';
 import { DrawingDefs, Ground, Rack } from '../Art';
 import { amber, cyan, mint, white, Database, Phone } from './Objects';
 import { bubbleDuration, terms, type Beat, type Timeline } from './episode';
@@ -37,10 +37,13 @@ function Highlight({
 const price = 'Rp25.000',
   promo = 'Rp20.000';
 
+const InstantBubble = createContext(false);
+
 // Let the bubble introduce a term before leaving a label on the object.
 function RevealLabel({ id }: { id: string }) {
+  const instant = useContext(InstantBubble);
   const term = terms.find((item) => item.shot === id);
-  return term && <set attributeName="opacity" to="0" begin="0s" dur={term.at + bubbleDuration + 's'} />;
+  return term && <set attributeName="opacity" to="0" begin="0s" dur={(instant ? 0 : term.at) + bubbleDuration + 's'} />;
 }
 
 function Route({
@@ -409,7 +412,7 @@ export const Film = memo(function Film({
   useLayoutEffect(() => {
     const svg = ref.current!;
     svg.pauseAnimations();
-    const drawBubble = bindBubble(svg, beat.id, portrait);
+    const drawBubble = bindBubble(svg, beat.id, portrait, timeline.instantShot === beat.shot);
 
     let frame: number;
     function render() {
@@ -435,7 +438,9 @@ export const Film = memo(function Film({
       <DrawingDefs />
       <rect width="100%" height="100%" fill="url(#blueprint-grid)" />
       <rect width="100%" height="100%" fill="url(#fade)" />
-      <Scene beat={beat} portrait={portrait} />
+      <InstantBubble.Provider value={timeline.instantShot === beat.shot}>
+        <Scene beat={beat} portrait={portrait} />
+      </InstantBubble.Provider>
     </svg>
   );
 });

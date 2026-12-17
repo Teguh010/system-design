@@ -33,9 +33,7 @@ const cues: Record<string, [number, Tone[]][]> = {
   '11.2': [[0, reply], [3, reply], [6, received]],
   '12.1': [[3, send], [8, pressure]],
 };
-for (const { shot, at } of terms) {
-  (cues[shot] ??= []).push([at, pop], [at + bubbleDuration, tap]);
-}
+
 
 function play(ctx: AudioContext, tones: Tone[], at: number) {
   return tones.map(([delay, from, to, duration, peak, wave]) => {
@@ -81,7 +79,13 @@ export function useSoundtrack(shot: string, timeline: Timeline, offset: number, 
     // Schedule once per shot, independent of the presenter's UI refresh rate.
     const elapsed = timeline.elapsed + (Date.now() - timeline.since) / 1000 - offset;
     const now = ctx.currentTime;
-    const sources = (cues[shot] ?? []).flatMap(([at, tones]) =>
+    const events = [...(cues[shot] ?? [])];
+    const term = terms.find((item) => item.shot === shot);
+    if (term) {
+      const at = timeline.instantShot === shot ? 0 : term.at;
+      events.push([at, pop], [at + bubbleDuration, tap]);
+    }
+    const sources = events.flatMap(([at, tones]) =>
       at < elapsed - 0.1 ? [] : play(ctx, tones, now + Math.max(0, at - elapsed)),
     );
     return () => {

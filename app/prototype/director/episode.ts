@@ -60,9 +60,11 @@ export interface Timeline {
   elapsed: number;
   since: number | null;
   auto: boolean;
+  // Keep the entry timing stable if auto mode changes mid-shot.
+  instantShot: string | null;
   portrait: boolean;
 }
-export const initial: Timeline = { index: 0, elapsed: 0, since: null, auto: false, portrait: false };
+export const initial: Timeline = { index: 0, elapsed: 0, since: null, auto: false, instantShot: null, portrait: false };
 
 // Both windows use the same wall clock. A late frame or a background tab won't slow the recording.
 export function position(beats: Beat[], timeline: Timeline, now: number) {

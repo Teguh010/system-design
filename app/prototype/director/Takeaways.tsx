@@ -22,7 +22,7 @@ function slot(i: number, portrait: boolean): Point {
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 // Drive the whole bubble from the film clock, including seeks in the OBS window.
-export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean) {
+export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, instant: boolean) {
   const i = terms.findIndex((term) => term.shot === id);
   const term = terms[i];
   const bubble = svg.querySelector<SVGGElement>('[data-bubble]');
@@ -34,7 +34,7 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean) {
   const y = term.name === 'Database' ? (portrait ? 485 : 162) : (portrait ? 573 : 222);
 
   return (seconds: number) => {
-    const t = seconds - term.at;
+    const t = seconds - (instant ? 0 : term.at);
     bubble.setAttribute('opacity', t < 0 ? '0' : '1');
     if (t < 0) return;
     const pop = clamp(t / 0.4);
@@ -48,6 +48,28 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean) {
     burst.setAttribute('opacity', String(1 - clamp(t / 0.55)));
     meaning.setAttribute('opacity', String(clamp(t * 5) * (1 - clamp(flight * 5))));
   };
+}
+
+function TermIcon({ name }: { name: Term }) {
+  if (name === 'Server') return <g transform="translate(0 9) scale(.15)"><Rack busy={false} /></g>;
+  if (name === 'Database') return <g transform="translate(0 7) scale(.15)"><Database open={false} price="" /></g>;
+  if (name === 'Browser') return (
+    <>
+      <rect x="-15" y="-12" width="30" height="24" rx="4" />
+      <path d="M-15 -4H15M-10 -8h1m4 0h1M-8 3H8M-8 8H2" />
+    </>
+  );
+  if (name === 'Client') return (
+    <>
+      <rect x="-10" y="-16" width="20" height="32" rx="4" />
+      <path d="M-4 -11H4M-3 11H3M-5 -4H5V4H-5Z" />
+    </>
+  );
+  return (
+    <g transform={name === 'Response' ? 'scale(-1 1)' : undefined}>
+      <path d="M-16 -6l8 -4 8 4V5l-8 4 -8 -4ZM-16 -6l8 4 8 -4M-8 -2V9M3 0H16M10 -6l6 6 -6 6" />
+    </g>
+  );
 }
 
 export function Takeaways({ id, portrait }: { id: string; portrait: boolean }) {
@@ -94,8 +116,10 @@ export function Takeaways({ id, portrait }: { id: string; portrait: boolean }) {
             <g transform={pop || (recap && !gather) ? undefined : 'scale(.71)'}>
               {gather && <animateTransform attributeName="transform" type="scale" from=".71" to="1" begin={move + 's'} dur=".65s" fill="freeze" />}
               <rect x="-103" y="-26" width="206" height="52" rx="26" stroke={ink} strokeWidth="2" fill="#07232e" />
-              <path d="M-84 0l6 6 11 -13" stroke={mint} strokeWidth="4" strokeLinecap="round" fill="none" />
-              <text x="12" y="9" fontWeight="650" fontSize="28" fill={ink}>{name}</text>
+              <g className="dr-term-icon" transform="translate(-75 0)" stroke={ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                <TermIcon name={name} />
+              </g>
+              <text x="17" y="9" fontWeight="650" fontSize="28" fill={ink}>{name}</text>
             </g>
           </g>
         );

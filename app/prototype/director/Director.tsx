@@ -108,7 +108,8 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
         if (command === 'next' || command === 'toggle') target++;
         if (target < 0 || target >= beats.length) return;
         state.index = target;
-        state.elapsed = command === 'bubble' && term ? term.at - 0.5 : 0;
+        state.instantShot = state.auto || state.short ? null : beats[target]!.shot;
+        state.elapsed = command === 'bubble' && term && !state.instantShot ? term.at - 0.5 : 0;
         state.since = command === 'reset' ? null : at;
       }
       latest.current = state;
@@ -298,7 +299,9 @@ export function Director({ full, short }: { full: Beat[]; short: Beat[] }) {
           </blockquote>
           <div className="dr-cue">
             <strong>ARAHAN VISUAL</strong>
-            <p>{beat.cue}</p>
+            <p>{term && timeline.instantShot === beat.shot
+              ? `Bubble ${term.name} muncul saat beat dimulai. Tekan R untuk mengulang.`
+              : beat.cue}</p>
             {term && <button onClick={() => action('bubble')}>▶ Lihat bubble {term.name}</button>}
           </div>
           {next && (
