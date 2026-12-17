@@ -11,6 +11,20 @@ const read: Tone[] = [[0, 392, 392, 0.09, 0.043, 'triangle'], [0.105, 587, 587, 
 const reply: Tone[] = [[0, 880, 392, 0.25, 0.034], [0.04, 1320, 587, 0.2, 0.011]];
 const received: Tone[] = [[0, 587, 587, 0.26, 0.037], [0.09, 880, 880, 0.39, 0.027]];
 const pop: Tone[] = [[0, 320, 960, 0.12, 0.052], [0.055, 740, 1175, 0.16, 0.019]];
+// One metallic strike. Closely spaced partials shimmer as the higher ones fade.
+const coin: Tone[] = [
+  // "ck" - klik metalik pendek di awal
+  [0,  2400, 1800, 0.012, 0.015, 'triangle'],
+
+  // "cring" - nada pertama (B5 ≈ 988 Hz), pendek
+  [0,  988,  988,  0.09,  0.12, 'square'],
+  [0,  1976, 1976, 0.09,  0.03, 'sine'],  // oktaf atas (kilau)
+
+  // "nggg" - nada kedua (E6 ≈ 1319 Hz), lebih panjang & meluruh
+  [0.085, 1319, 1319, 0.55,  0.12, 'square'],
+  [0.085, 2638, 2638, 0.45,  0.04, 'sine'],  // oktaf atas
+  [0.085, 3951, 3951, 0.25,  0.015, 'sine'],  // harmonik shimmer
+];
 const pressure: Tone[] = [[0, 294, 147, 0.34, 0.046, 'triangle'], [0.4, 220, 110, 0.45, 0.04, 'triangle']];
 
 // Seconds on the SVG shot clock, shared by both cuts.
@@ -44,7 +58,7 @@ function play(ctx: AudioContext, tones: Tone[], at: number) {
     source.frequency.setValueAtTime(from, start);
     source.frequency.exponentialRampToValueAtTime(to, start + duration);
     amp.gain.setValueAtTime(0, start);
-    amp.gain.linearRampToValueAtTime(peak, start + duration * 0.12);
+    amp.gain.linearRampToValueAtTime(peak, start + (tones === coin ? 0.002 : duration * 0.12));
     amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     source.connect(amp).connect(ctx.destination);
     source.start(start);
@@ -83,7 +97,7 @@ export function useSoundtrack(shot: string, timeline: Timeline, offset: number, 
     const term = terms.find((item) => item.shot === shot);
     if (term) {
       const at = timeline.instantShot === shot ? 0 : term.at;
-      events.push([at, pop], [at + bubbleDuration, tap]);
+      events.push([at, coin], [at + bubbleDuration, tap]);
     }
     const sources = events.flatMap(([at, tones]) =>
       at < elapsed - 0.1 ? [] : play(ctx, tones, now + Math.max(0, at - elapsed)),
