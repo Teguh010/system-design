@@ -130,7 +130,14 @@ aksi, misalnya “Simpan”, “Cari artikel”, atau “Kirim hasil”. Pastika
 
 ### 3.2 Rekaman
 
-Pilih episode sebelum membuka layar OBS. Ganti episode akan menutup jendela keluaran lama. Rekam hanya panggung, tanpa sidebar, navigasi atau teks operator. Ambil audio dari presenter sekali agar suara tidak rangkap. Musik latar ditunda. Utamakan suara narator dan efek pendek untuk tindakan penting.
+Untuk rekaman satu monitor, gunakan **Browser Source** agar OBS merender animasi sendiri saat Director menutupi jendela lain.
+
+1. Jalankan aplikasi di localhost seperti biasa. Di terminal kedua, jalankan `npm run obs` dan biarkan proses aktif. Relay lokal menggunakan 127.0.0.1 port 3217.
+2. Di Director klik **Salin URL OBS**. Status **Relay siap** berarti perintah berhasil dikirim ke relay, belum memastikan OBS sudah menampilkan gambar.
+3. Di OBS Studio buat sumber **Browser**, matikan **Local file**, tempel URL tadi dan pilih 1920 × 1080 atau 1080 × 1920 sesuai rasio. Biarkan sumber aktif di scene rekaman. Tidak perlu membuka popup atau merekam Window Capture sekaligus.
+4. Gunakan Director seperti biasa. URL mengikuti episode dalam tab presenter yang sama. Jika pindah ke tab presenter baru, salin ulang URL. Jika relay dimulai ulang, tekan Play atau pindah beat untuk mengirim posisi terbaru. Setelah selesai, klik **Putus** dan hentikan relay dengan Ctrl+C.
+
+Alternatif dua monitor memakai **Buka layar OBS** dan Window Capture. Jaga popup tetap terlihat karena browser bisa menghentikan penggambaran jendela yang tertutup. Ganti episode akan menutup popup lama. Ambil audio dari presenter sekali agar suara tidak rangkap. Musik latar ditunda.
 
 Gunakan 16:9 untuk YouTube dan susun ulang objek untuk 9:16. Bedakan pilihan rasio dari pilihan naskah singkat. Hindari menaruh kesimpulan di tepi kanan atau bawah yang tertutup kontrol platform.
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { initial, position, type Program, type Beat, type Timeline } from './episode';
 import { phrasesFor } from './narration';
 import { Film } from './Film';
@@ -20,6 +21,8 @@ type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portr
 
 type Playback = Timeline & { short: boolean };
 const start: Playback = { ...initial, short: false };
+const relayURL = (key: string) => 'http://127.0.0.1:3217/' + key;
+const relayKey = 'scale-lab-obs-source';
 
 export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; short: Beat[] }) {
   const [mode, setMode] = useState<Mode>();
@@ -29,6 +32,9 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const [size, setSize] = useState(26);
   const [connected, setConnected] = useState(false);
   const [warning, setWarning] = useState('');
+  const [sourceKey, setSourceKey] = useState('');
+  const [relayStatus, setRelayStatus] = useState('');
+  const pending = useRef(Promise.resolve());
   const channel = useRef<BroadcastChannel | null>(null);
   const session = useRef('');
   const output = useRef<Window | null>(null);
@@ -48,7 +54,31 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const group = beats.filter((b) => b.scene === beat.scene);
 
   useEffect(() => {
-    const token = new URLSearchParams(location.hash.slice(1)).get('obs');
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const source = hash.get('source');
+    if (source) {
+      setMode('output');
+      const stream = new EventSource(relayURL(source));
+      stream.onmessage = (event) => {
+        const data = JSON.parse(event.data) as { id: EpisodeId; timeline: Playback };
+        if (!episodeIds.includes(data.id)) return;
+        if (data.id !== id) {
+          stream.close();
+          location.replace(episodeURL(data.id) + location.hash);
+          return;
+        }
+        const playback = data.timeline;
+        if (!(playback.short ? short : full)[playback.index]) return;
+        flushSync(() => {
+          setNow(Date.now());
+          setTimeline(playback);
+          setConnected(true);
+        });
+      };
+      return () => stream.close();
+    }
+    const token = hash.get('obs');
+    if (!token) setSourceKey(sessionStorage.getItem(relayKey) ?? '');
     session.current = token || crypto.getRandomValues(new Uint32Array(4)).join('-');
     if (!token && new URLSearchParams(location.search).get('cut') === 'short') {
       latest.current = { ...start, short: true, portrait: true };
@@ -63,9 +93,12 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     channel.current = bus;
     bus.onmessage = ({ data }) => {
       if (token && data.type === 'sync') {
-        setNow(Date.now());
-        setTimeline(data.timeline);
-        setConnected(true);
+        // Commit the incoming command before the output window's next paint.
+        flushSync(() => {
+          setNow(Date.now());
+          setTimeline(data.timeline);
+          setConnected(true);
+        });
       } else if (!token && data.type === 'ready') {
         setConnected(true);
         bus.postMessage({ type: 'sync', timeline: latest.current });
@@ -82,7 +115,50 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       clearInterval(poll);
       bus.close();
     };
-  }, [id]);
+  }, [id, full, short]);
+
+  useEffect(() => {
+    if (mode !== 'presenter' || !sourceKey) return;
+    // Send only playback commands. OBS animates locally from the timestamp.
+    let active = true;
+    const controller = new AbortController();
+    let retry: number;
+    function publish() {
+      pending.current = pending.current.then(async () => {
+        if (!active) return;
+        try {
+          const response = await fetch(relayURL(sourceKey), {
+            method: 'POST', body: JSON.stringify({ id, timeline }), signal: controller.signal,
+          });
+          if (!response.ok) throw new Error('OBS relay');
+          if (active) setRelayStatus('Relay siap');
+        } catch {
+          if (!active) return;
+          setRelayStatus('Jalankan npm run obs di terminal kedua');
+          retry = window.setTimeout(publish, 3000);
+        }
+      });
+    }
+    publish();
+    return () => {
+      active = false;
+      controller.abort();
+      window.clearTimeout(retry);
+    };
+  }, [mode, sourceKey, timeline, id]);
+
+  async function copySource() {
+    const key = sourceKey || crypto.randomUUID();
+    const url = location.origin + episodeURL(id) + '#source=' + key;
+    sessionStorage.setItem(relayKey, key);
+    setSourceKey(key);
+    try {
+      await navigator.clipboard.writeText(url);
+      setWarning('URL disalin. Tempel di OBS → Browser Source.');
+    } catch {
+      window.prompt('Salin URL ini ke OBS → Browser Source', url);
+    }
+  }
 
   const action = useCallback(
     (command: Action) => {
@@ -126,19 +202,37 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         state.since = command === 'reset' ? null : at;
       }
       latest.current = state;
+      channel.current?.postMessage({ type: 'sync', timeline: state });
       setTimeline(state);
       setNow(at);
-      channel.current?.postMessage({ type: 'sync', timeline: state });
       if (soundOn && state.since !== null) prepareSound();
     },
     [beats, term, soundOn, prepareSound],
   );
 
   useEffect(() => {
-    if (!running) return;
+    // Only the presenter needs periodic progress and narration updates.
+    if (!running || mode !== 'presenter') return;
     const timer = setInterval(() => setNow(Date.now()), 80);
     return () => clearInterval(timer);
-  }, [running]);
+  }, [running, mode]);
+
+  useEffect(() => {
+    if (!running || timeline.since === null) return;
+    // Both windows target the same absolute beat boundary, even after a seek.
+    const deadline = timeline.since + Math.floor((offset + beat.seconds - timeline.elapsed) * 1000 / timeline.rate) + 1;
+    let timer: number;
+    const tick = () => {
+      const remaining = deadline - Date.now();
+      if (remaining > 0) {
+        timer = window.setTimeout(tick, Math.ceil(remaining));
+        return;
+      }
+      flushSync(() => setNow(Date.now()));
+    };
+    timer = window.setTimeout(tick, Math.max(0, Math.ceil(deadline - Date.now())));
+    return () => window.clearTimeout(timer);
+  }, [running, timeline, offset, beat]);
   useEffect(() => {
     if (mode !== 'presenter') return;
     const key = (e: KeyboardEvent) => {
@@ -262,6 +356,19 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           <button className="dr-obs" onClick={openOutput} disabled={!channel.current}>
             {connected ? '● Layar OBS aktif' : 'Buka layar OBS ↗'}
           </button>
+          <button onClick={copySource} title="Untuk Browser Source, jalankan npm run obs di terminal kedua">
+            Salin URL OBS
+          </button>
+          {sourceKey && (
+            <button onClick={() => {
+              sessionStorage.removeItem(relayKey);
+              setSourceKey('');
+              setRelayStatus('');
+              setWarning('');
+            }} title="Hentikan pengiriman ke Browser Source">
+              {relayStatus || 'Menghubungkan…'} · Putus
+            </button>
+          )}
         </div>
       </header>
       {warning && <p role="alert">{warning}</p>}

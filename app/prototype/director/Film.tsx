@@ -36,6 +36,7 @@ export const Film = memo(function Film({
     const drawBubble = bindBubble(svg, beat.id, portrait, terms);
 
     let frame: number;
+    let clock = window;
     function render() {
       const t = elapsedAt(timeline, Date.now()) - offset;
       const seconds = Math.min(beat.seconds, Math.max(0, t));
@@ -45,10 +46,31 @@ export const Film = memo(function Film({
       const blend = previous ? Math.min(1, seconds / duration) : 1;
       svg.style.opacity = String(blend * blend * (3 - 2 * blend));
       if (previous && blend === 1) setLayers((state) => ({ ...state, previous: null }));
-      if (timeline.since !== null && t < beat.seconds) frame = requestAnimationFrame(render);
+      if (timeline.since !== null && t < beat.seconds) {
+        // A covered popup can lose its own animation frames. Use the visible
+        // presenter as its clock, falling back to local frames when restored.
+        clock = window;
+        if (document.hidden && location.hash.startsWith('#obs=')) {
+          try {
+            const presenter = window.opener as Window | null;
+            if (presenter && !presenter.closed && !presenter.document.hidden) clock = presenter;
+          } catch {
+            // The opener may have navigated away.
+          }
+        }
+        frame = clock.requestAnimationFrame(render);
+      }
+    }
+    function refresh() {
+      clock.cancelAnimationFrame(frame);
+      render();
     }
     render();
-    return () => cancelAnimationFrame(frame);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      clock.cancelAnimationFrame(frame);
+    };
   }, [timeline, beat, portrait, offset, previous, terms]);
 
   function layer(item: Beat, outgoing: boolean) {

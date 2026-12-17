@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "dev": "next dev",
+    "obs": "node scripts/obs-relay.mjs",
     "build": "next build",
     "preview": "python3 -m http.server 3000 --directory out",
     "typecheck": "tsc --noEmit",
