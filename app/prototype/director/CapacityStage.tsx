@@ -192,7 +192,7 @@ const cards: Record<string, [string, string, string, number, number, number]> = 
   '07.2': ['Episode berikutnya', 'Load balancer', 'Cara membagi permintaan', 6, 0.7, 7.6],
 };
 
-export function CapacityStage({ beat, portrait: tall }: { beat: Beat; portrait: boolean; short: boolean }) {
+export function CapacityStage({ beat, portrait: tall, short }: { beat: Beat; portrait: boolean; short: boolean }) {
   const id = beat.shot;
   const card = cards[id];
   const x = tall ? 340 : 640;
@@ -260,8 +260,8 @@ export function CapacityStage({ beat, portrait: tall }: { beat: Beat; portrait: 
             </>
           ) : <Run id={id} tall={tall} />}
       </g>
-      <Takeaways id={id} portrait={tall} terms={capacity.terms} stagger={5}
-        targets={recap ? { Capacity: [x, tall ? 343 : 268], Queue: [x, tall ? 761 : 493] } : undefined} />
+      {!short && <Takeaways id={id} portrait={tall} terms={capacity.terms} stagger={5}
+        targets={recap ? { Capacity: [x, tall ? 343 : 268], Queue: [x, tall ? 761 : 493] } : undefined} />}
     </>
   );
 }

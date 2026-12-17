@@ -37,7 +37,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const { beat, index, elapsed, ended, running } = position(beats, timeline, now);
   const offset = beat.start - beats[timeline.index]!.start;
   const program: Program = catalog[id];
-  const cut = timeline.short && program.short ? program.short : program.full;
+  const cut = timeline.short ? program.short : program.full;
   const terms = timeline.short ? noTerms : program.terms;
   const term = terms.find((item) => item.shot === beat.id);
   const { soundOn, toggleSound, prepareSound } =
@@ -50,7 +50,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   useEffect(() => {
     const token = new URLSearchParams(location.hash.slice(1)).get('obs');
     session.current = token || crypto.getRandomValues(new Uint32Array(4)).join('-');
-    if (!token && short.length && new URLSearchParams(location.search).get('cut') === 'short') {
+    if (!token && new URLSearchParams(location.search).get('cut') === 'short') {
       latest.current = { ...start, short: true, portrait: true };
       setTimeline(latest.current);
     }
@@ -82,7 +82,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       clearInterval(poll);
       bus.close();
     };
-  }, [id, short]);
+  }, [id]);
 
   const action = useCallback(
     (command: Action) => {
@@ -224,14 +224,15 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           }}>
             {episodeIds.map((key) => <option key={key} value={key}>Episode {key}</option>)}
           </select>
-          {short.length > 0 && <div className="dr-switch" role="group" aria-label="Versi episode">
+          <span className="dr-duration">Durasi total · {format(duration(beats))}</span>
+          <div className="dr-switch" role="group" aria-label="Versi episode">
             <button aria-pressed={!timeline.short} onClick={() => timeline.short && action('full')}>
               Lengkap · {format(duration(full))}
             </button>
             <button aria-pressed={timeline.short} onClick={() => !timeline.short && action('short')}>
               Singkat · {format(duration(short))}
             </button>
-          </div>}
+          </div>
           <div className="dr-switch">
             {['16:9', '9:16'].map((v, i) => (
               <button

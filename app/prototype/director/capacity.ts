@@ -34,6 +34,16 @@ export const capacity: Program = {
       '05.2': [['Kalau satu', 3], ['pesanan terakhir', cues.result]],
     },
   },
+  short: {
+    title: 'Kenapa Budi harus nunggu tiga detik?', file: '02-waktu-tunggu.md', count: 5, seconds: 41,
+    marks: {
+      '01.1': [['Enam pesanan', cues.tickets], ['Budi', cues.budi]],
+      '01.2': [['Tiga detik', 7]],
+      '02.1': [['Kita tambah', cues.extraServer]],
+      '02.2': [['Satu setengah', 4]],
+      '02.3': [['Pakai dua', cues.second], ['Waktu prosesnya', 7.5]],
+    },
+  },
   terms: [
     { name: 'Capacity', meaning: 'Batas pesanan per detik', shot: '02.2', at: 5, wideY: 166, tallY: 476 },
     { name: 'Queue', meaning: 'Antrean pesanan', shot: '02.3', at: 5, wideY: 166, tallY: 476 },

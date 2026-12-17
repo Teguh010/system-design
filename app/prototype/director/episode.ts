@@ -31,7 +31,7 @@ export interface Cut {
 }
 export interface Program {
   full: Cut;
-  short?: Cut;
+  short: Cut;
   terms: readonly Term[];
   sounds: Record<string, [number, Sound][]>;
   shortSounds?: Record<string, [number, Sound][]>;

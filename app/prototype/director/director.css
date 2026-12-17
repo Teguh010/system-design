@@ -97,6 +97,11 @@ body:has(.dr, .dr-output) {
   opacity: 0.4;
   cursor: default;
 }
+.dr .dr-duration {
+  color: var(--accent);
+  font: 600 14px var(--mono);
+  white-space: nowrap;
+}
 .dr-switch {
   gap: 0;
   padding: 3px;

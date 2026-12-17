@@ -4,7 +4,7 @@ import { loadEpisode } from '../load';
 type Props = { params: Promise<{ episode: EpisodeId }> };
 
 export function generateStaticParams() {
-  return episodeIds.filter((id) => id !== '01').map((episode) => ({ episode }));
+  return episodeIds.map((episode) => ({ episode }));
 }
 
 export async function generateMetadata({ params }: Props) {

@@ -142,7 +142,7 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 
 1. Pilih satu pertanyaan dari [kurikulum](docs/kurikulum.md). Tentukan apa yang bisa dijelaskan penonton setelah menonton.
 2. Tulis Markdown di [docs/episodes](docs/episodes). Ikuti [contoh Episode 02](docs/episodes/02-satu-server.md). Satu beat berisi ID, waktu mulai, durasi, arahan operator dan satu kutipan yang dibaca. ID scene dua digit, nomor beat berurutan.
-3. Buat konfigurasi bertipe `Program` seperti [capacity.ts](app/prototype/director/capacity.ts). Daftarkan durasi dan jumlah beat, waktu kata kunci, jeda, istilah serta suara. Potongan singkat opsional dan merujuk shot dari naskah utama.
+3. Buat konfigurasi bertipe `Program` seperti [capacity.ts](app/prototype/director/capacity.ts). Daftarkan durasi dan jumlah beat, waktu kata kunci, jeda, istilah serta suara. Setiap episode wajib punya versi lengkap dan singkat. Versi singkat merujuk shot naskah utama. Header selalu menampilkan durasi total versi aktif dan kedua pilihan beserta durasinya.
 4. Buat komponen visual jika kasus memerlukan tampilan baru. Gunakan aset bersama, koleksi istilah dan jam SVG. Turunkan angka dari parameter yang sama dengan animasi. Jangan mengubah perilaku lesson lama.
 5. Daftarkan ID di `catalog.ts` dan komponen di `stages.ts`. Halaman statis mengikuti katalog. Episode 01 tetap di /prototype/director/ dan episode lain memakai /prototype/director/ID/.
 6. Baca ulang angka, arah panah, istilah dan pengucapan. Periksa keterbacaan di HP saat kreator merekam. Setelah tayang, simpan tautan video, ringkasan kompetensi, dan catatan yang perlu diperbaiki.
