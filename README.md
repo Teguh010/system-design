@@ -29,6 +29,21 @@ origin, including the port. To reuse data from `http://localhost:5173`, stop the
 
 **Keys:** `←` `→` step · `Space` pause traffic · `R` replay step · `F` fit view · drag to pan · scroll / double-click to zoom.
 
+## Director Mode · Episode 01
+
+Open [the presenter](http://localhost:3000/prototype/director/) for the Indonesian pilot.
+The [recording script](docs/episodes/01-kamu-klik-website.md) supplies the 35 timed beats at build time.
+Keep the beat IDs and timing headings aligned with the SVG scenes when editing the script.
+
+1. Choose 16:9 or 9:16 and click **Buka layar OBS**. Allow the popup and capture its content area in OBS.
+   Keep the output window open and unminimized. Focus the presenter window for keyboard controls.
+2. Press Space to start or pause. Manual mode holds the last frame of each beat until Space or →.
+   Use ← / → to change beats and R to restart the current beat. **Otomatis** advances on the script timer.
+3. For a single window, H hides the presenter controls. Press Esc to restore them.
+
+The popup mirrors the presenter via a session-specific BroadcastChannel. The app does not record audio
+or control OBS. Reopen the output from the presenter after reloading the presenter page.
+
 ## How it works
 
 The engine is written once; lessons are plain data.

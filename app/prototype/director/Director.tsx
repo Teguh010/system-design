@@ -1,0 +1,315 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { initial, position, type Beat, type Timeline } from './episode';
+import { Film } from './Film';
+
+const format = (s: number) =>
+  String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+type Mode = 'presenter' | 'output';
+type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'auto' | 'portrait' | 'reset' | number;
+
+export function Director({ beats }: { beats: Beat[] }) {
+  const [mode, setMode] = useState<Mode>();
+  const [clean, setClean] = useState(false);
+  const [timeline, setTimeline] = useState(initial);
+  const [now, setNow] = useState(0);
+  const [size, setSize] = useState(26);
+  const [connected, setConnected] = useState(false);
+  const [warning, setWarning] = useState('');
+  const channel = useRef<BroadcastChannel | null>(null);
+  const session = useRef('');
+  const output = useRef<Window | null>(null);
+  const latest = useRef(initial);
+  const { beat, index, elapsed, ended, running } = position(beats, timeline, now);
+  const next = beats[index + 1];
+  const last = beats.at(-1)!;
+  const total = last.start + last.seconds;
+  const group = beats.filter((b) => b.scene === beat.scene);
+
+  useEffect(() => {
+    const token = new URLSearchParams(location.hash.slice(1)).get('obs');
+    session.current = token || crypto.getRandomValues(new Uint32Array(4)).join('-');
+    setMode(token ? 'output' : 'presenter');
+    if (!('BroadcastChannel' in window)) {
+      setWarning('Gunakan H untuk merekam di satu layar.');
+      return;
+    }
+    const bus = new BroadcastChannel('scale-lab-' + session.current);
+    channel.current = bus;
+    bus.onmessage = ({ data }) => {
+      if (token && data.type === 'sync') {
+        setNow(Date.now());
+        setTimeline(data.timeline);
+        setConnected(true);
+      } else if (!token && data.type === 'ready') {
+        setConnected(true);
+        bus.postMessage({ type: 'sync', timeline: latest.current });
+      }
+    };
+    if (token) {
+      document.title = 'Scale Lab · OBS 01';
+      bus.postMessage({ type: 'ready' });
+    }
+    const poll = setInterval(() => {
+      if (output.current?.closed) setConnected(false);
+    }, 600);
+    return () => {
+      clearInterval(poll);
+      bus.close();
+    };
+  }, []);
+
+  const action = useCallback(
+    (command: Action) => {
+      const at = Date.now();
+      const previous = latest.current;
+      const current = position(beats, previous, at);
+      const state: Timeline = {
+        ...previous,
+        index: current.index,
+        elapsed: current.elapsed,
+        since: current.running ? at : null,
+      };
+      if (command === 'auto') {
+        state.auto = !state.auto;
+        if (current.ended && state.auto && state.index < beats.length - 1) {
+          state.index++;
+          state.elapsed = 0;
+        }
+      } else if (command === 'portrait') state.portrait = !state.portrait;
+      else if (command === 'toggle' && !current.ended) state.since = current.running ? null : at;
+      else {
+        let target = current.index;
+        if (typeof command === 'number') target = command;
+        if (command === 'reset') target = 0;
+        if (command === 'prev') target--;
+        if (command === 'next' || command === 'toggle') target++;
+        if (target < 0 || target >= beats.length) return;
+        state.index = target;
+        state.elapsed = 0;
+        state.since = command === 'reset' ? null : at;
+      }
+      latest.current = state;
+      setTimeline(state);
+      setNow(at);
+      channel.current?.postMessage({ type: 'sync', timeline: state });
+    },
+    [beats],
+  );
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => setNow(Date.now()), 80);
+    return () => clearInterval(timer);
+  }, [running]);
+  useEffect(() => {
+    if (mode !== 'presenter') return;
+    const key = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (e.target instanceof HTMLSelectElement) return;
+      switch (e.key.toLowerCase()) {
+        case 'arrowleft':
+          action('prev');
+          break;
+        case 'arrowright':
+          action('next');
+          break;
+        case ' ':
+          action('toggle');
+          break;
+        case 'r':
+          action('replay');
+          break;
+        case 'h':
+          setClean((v) => !v);
+          break;
+        case 'escape':
+          setClean(false);
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [action, mode]);
+
+  function openOutput() {
+    if (output.current && !output.current.closed) {
+      output.current.focus();
+      return;
+    }
+    const url = new URL(location.href);
+    url.hash = 'obs=' + session.current;
+    output.current = window.open(
+      url.href,
+      '_blank',
+      timeline.portrait ? 'popup,width=540,height=960' : 'popup,width=1280,height=720',
+    );
+    setWarning(output.current ? '' : 'Izinkan pop-up atau tekan H untuk merekam di satu layar.');
+  }
+  if (!mode || (mode === 'output' && !connected)) return null;
+  const film = (
+    <Film
+      beat={beat}
+      offset={beat.start - beats[timeline.index]!.start}
+      running={running}
+      portrait={timeline.portrait}
+      timeline={timeline}
+    />
+  );
+  if (clean || mode === 'output')
+    return (
+      <div className="dr-output" onDoubleClick={() => setClean(false)}>
+        {film}
+      </div>
+    );
+  return (
+    <main className="dr">
+      <header>
+        <div className="dr-brand">
+          <svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M16 2 30 10 16 18 2 10Z M2 16 16 24 30 16 M2 22 16 30 30 22" />
+          </svg>
+          Scale Lab <span>Director</span>
+        </div>
+        <div className="dr-actions">
+          <div className="dr-switch">
+            {['16:9', '9:16'].map((v, i) => (
+              <button
+                key={v}
+                aria-pressed={timeline.portrait === !!i}
+                onClick={() => timeline.portrait !== !!i && action('portrait')}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+          <button onClick={() => setClean(true)} title="Tampilkan panggung saja (H)">
+            ⛶ Panggung
+          </button>
+          <button className="dr-obs" onClick={openOutput} disabled={!channel.current}>
+            {connected ? '● Layar OBS aktif' : 'Buka layar OBS ↗'}
+          </button>
+        </div>
+      </header>
+      {warning && <p role="alert">{warning}</p>}
+      <div className="dr-body">
+        <section>
+          <div className="dr-head">
+            <b>EP. 01</b>
+            <h1>Kamu klik website, lalu apa yang terjadi?</h1>
+          </div>
+          <div className="dr-preview">{film}</div>
+          <div className="dr-controls">
+            <button onClick={() => action('reset')} title="Kembali ke awal" aria-label="Kembali ke awal">
+              ↤
+            </button>
+            <button onClick={() => action('prev')} disabled={!index} aria-label="Beat sebelumnya">
+              ❮
+            </button>
+            <button className="dr-primary" onClick={() => action(ended && !next ? 'reset' : 'toggle')}>
+              {running ? 'Ⅱ Jeda' : ended ? (next ? 'Lanjut →' : 'Ke awal') : elapsed ? '▶ Lanjut' : '▶ Mulai'}
+            </button>
+            <button onClick={() => action('next')} aria-label="Beat berikutnya" disabled={!next}>
+              ❯
+            </button>
+            <button onClick={() => action('replay')} title="Ulangi beat (R)" aria-label="Ulangi beat">
+              ↻
+            </button>
+            <span>
+              {format(beat.start + elapsed)} <i>/ {format(total)}</i>
+            </span>
+            <button
+              aria-pressed={timeline.auto}
+              onClick={() => action('auto')}
+              title="Lanjut otomatis ke beat berikutnya"
+            >
+              Otomatis
+            </button>
+          </div>
+        </section>
+        <aside>
+          <div className="dr-bar">
+            <strong>NARASI</strong>
+            <button onClick={() => setSize((s) => Math.max(18, s - 2))} aria-label="Perkecil teks">
+              A−
+            </button>
+            <button onClick={() => setSize((s) => Math.min(42, s + 2))} aria-label="Perbesar teks">
+              A+
+            </button>
+          </div>
+          <div className="dr-title">
+            Scene {beat.scene} · {beat.title}
+          </div>
+          <div className="dr-count">
+            <span>
+              Beat {group.indexOf(beat) + 1} / {group.length}
+            </span>
+            <span>
+              {ended ? 'Selesai · ' : ''}
+              {format(elapsed)} / {format(beat.seconds)}
+            </span>
+          </div>
+          <div className="dr-progress">
+            <div style={{ width: (100 * elapsed) / beat.seconds + '%' }} />
+          </div>
+          <blockquote key={beat.id} style={{ fontSize: size }}>
+            {beat.speech}
+          </blockquote>
+          <div className="dr-cue">
+            <strong>ARAHAN VISUAL</strong>
+            <p>{beat.cue}</p>
+          </div>
+          {next && (
+            <button className="dr-next" onClick={() => action('next')}>
+              <strong>BERIKUTNYA · {next.id} →</strong>
+              <span>{next.speech}</span>
+            </button>
+          )}
+        </aside>
+      </div>
+      <nav aria-label="Timeline">
+        <div className="dr-bar">
+          <strong>SCENE {beat.scene} / 11</strong>
+          <select
+            value={index}
+            aria-label="Pilih beat"
+            onChange={(e) => {
+              action(+e.target.value);
+              e.target.blur();
+            }}
+          >
+            {beats.map((b, i) => (
+              <option key={b.id} value={i}>
+                {b.id} · {b.title}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="dr-track">
+          {beats.map((b, i) => (
+            <button
+              key={b.id}
+              title={b.id + ' · ' + b.title}
+              aria-label={'Beat ' + b.id}
+              onClick={() => action(i)}
+              aria-current={index === i}
+              className={i < index ? 'past' : ''}
+              style={{ flex: b.seconds, marginLeft: b.id.endsWith('.1') && i ? 7 : 0 }}
+            >
+              <span>{b.id.endsWith('.1') ? b.scene : ''}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      <footer>
+        {timeline.auto ? 'Otomatis · lanjut saat waktu habis' : 'Manual · menunggu di akhir beat'}
+        <br />
+        Spasi · mulai / jeda / lanjut　 ← → · pindah beat　 R · ulangi　 H · panggung　 Esc · keluar panggung
+      </footer>
+    </main>
+  );
+}

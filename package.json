@@ -10,7 +10,7 @@
     "check:i18n": "node scripts/check-i18n.ts",
     "test:i18n": "node --test scripts/test-i18n.ts",
     "check:export": "node scripts/check-export.ts",
-    "test": "node --test scripts/test-i18n.ts scripts/test-labs.ts scripts/test-glossary.ts scripts/test-legend.ts scripts/test-beats.ts"
+    "test": "node --test scripts/test-i18n.ts scripts/test-labs.ts scripts/test-glossary.ts scripts/test-legend.ts scripts/test-beats.ts scripts/test-prototype.ts scripts/test-director.ts"
   },
   "keywords": [],
   "author": "",

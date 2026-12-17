@@ -6,9 +6,12 @@ Scale Lab adalah alat produksi tutorial system design berbasis kode sekaligus we
 Kreator menjelaskan sambil mengendalikan simulasi. OBS merekam **hanya area visual**.
 Penonton dapat membuka kembali kasus yang sama di website, mengulang kejadian, dan menguji keputusan mereka.
 
-**Pekerjaan berikutnya** adalah prototipe pendek “Simpan satu pesanan” dalam dua rasio layar.
-Gunakan aset SVG yang bisa berubah sesuai keadaan sistem. Uji hasil rekaman di HP sebelum menerapkan
-desain ke seluruh katalog. Lihat [urutan kerja dan kriteria penerimaan](#7-urutan-kerja).
+**Status prototipe di `version-2`** · [Simpan satu pesanan](http://localhost:3000/prototype/) menguji
+aset dan kapasitas. [Director Mode](http://localhost:3000/prototype/director/) memutar
+[Episode 01](docs/episodes/01-kamu-klik-website.md) dengan 11 scene, 35 beat dan durasi otomatis 05:50.
+Naskah pilot ini menggantikan estimasi awal di bagian 5.2. Sinkronisasi dua jendela sudah diuji di Chrome.
+Langkah berikutnya adalah uji baca dengan rekaman OBS dan evaluasi hasil di HP sebelum menerapkan desain
+ke seluruh katalog. Lihat [urutan kerja dan kriteria penerimaan](#7-urutan-kerja).
 
 Dokumen ini membedakan keputusan desain yang sudah disepakati, kemampuan yang tersedia di repositori,
 dan pekerjaan yang masih perlu dibangun. Perbarui status setelah hasilnya diperiksa.
@@ -323,7 +326,7 @@ Jelaskan bahwa angka merupakan simulasi. Perlihatkan penyebab perubahan lewat an
 | 02:40–03:30 | Matikan satu server. Perlihatkan deteksi, pengalihan, dan kapasitas tersisa. Tunjukkan degradasi jika kapasitas kurang. |
 | 03:30–04:00 | Zoom out untuk memperlihatkan keputusan yang terkumpul. Kembali ke satu pelanggan dan pertanyaan episode 1. |
 
-### 5.2 Episode 1 — Kamu klik website, lalu apa yang terjadi?
+### 5.2 Episode 1 — Kamu klik website, lalu apa yang terjadi? (kerangka awal)
 
 Setelah menonton, pemula dapat menceritakan kembali perjalanan meminta daftar menu dan menerima
 balasan. Kenalkan client, server, request, dan response. Simpan rincian DNS, TCP, TLS, dan N+1 untuk
