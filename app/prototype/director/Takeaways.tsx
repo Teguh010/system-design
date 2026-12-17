@@ -41,7 +41,7 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, te
 
 function TermIcon({ name }: { name: string }) {
   if (name === 'Queue') return <path d="M-15 -5h7V5h-7ZM-4 -5h7V5h-7ZM7 -5h7V5H7Z" />;
-  if (name === 'Kapasitas') return <path d="M-15 8a15 15 0 0 1 30 0M0 8l8 -13" />;
+  if (name === 'Capacity') return <path d="M-15 8a15 15 0 0 1 30 0M0 8l8 -13" />;
   if (name === 'Server') return <g transform="translate(0 9) scale(.15)"><Rack busy={false} /></g>;
   if (name === 'Database') return <g transform="translate(0 7) scale(.15)"><Database open={false} price="" /></g>;
   if (name === 'Browser') return (
@@ -63,7 +63,8 @@ function TermIcon({ name }: { name: string }) {
   );
 }
 
-export function Takeaways({ id, portrait, terms, targets }: {
+export function Takeaways({ id, portrait, terms, targets, stagger = 0.12 }: {
+  stagger?: number;
   id: string; portrait: boolean; terms: readonly Entry[]; targets?: Record<string, Point> | undefined;
 }) {
   const recap = Boolean(targets);
@@ -77,7 +78,7 @@ export function Takeaways({ id, portrait, terms, targets }: {
         const target = targets?.[name] ?? dock;
         const origin = gather ? dock : target;
         const ink = name === 'Response' ? mint : name === 'Database' ? amber : cyan;
-        const move = 0.12 * i;
+        const move = stagger * i;
         return (
           <g key={name} data-bubble={pop ? name : undefined} transform={`translate(${origin.join(' ')})`} opacity={pop ? 0 : 1}>
             {gather && (

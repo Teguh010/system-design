@@ -122,6 +122,8 @@ aksi, misalnya “Simpan”, “Cari artikel”, atau “Kirim hasil”. Pastika
 - Buka dengan masalah yang terasa dekat. Ikuti satu tokoh dan satu objek. Minta penonton menebak sebelum memperlihatkan hasil.
 - Pakai kalimat yang nyaman diucapkan, seperti “Coba perhatiin harga di HP Budi.” Gunakan “udah”, “ngirim” atau “nurunin” saat wajar. Pertahankan istilah umum seperti server, request, response dan database.
 - Jelaskan tindakan lebih dulu. Saat istilah dikenalkan, munculkan bubble beserta arti pendek dan ikon, tahan sekitar dua detik lalu pindahkan ke koleksi. Pakai denting koin sekali saat muncul.
+- Gunakan istilah teknis Inggris yang lazim di bubble dan rangkuman, misalnya **Capacity** dan **Queue**. Jelaskan artinya dalam bahasa Indonesia sehari-hari.
+- Munculkan elemen baru satu per satu saat narator membahasnya. Pertahankan objek yang masih relevan. Animasikan batang dan indikator dari nilai awal ke nilai akhir pada skala yang konsisten. Tampilkan kesimpulan setelah perbandingannya terlihat.
 - Beri jeda dua sampai tiga detik setelah pertanyaan. Alokasikan sekitar 20–30 detik untuk merangkai kembali istilah dan menjawab kasus pembuka.
 - Tutup dengan kasus konkret yang dibahas berikutnya. Beri jeda lalu ucapkan “Nah, itu yang akan kita bahas di episode berikutnya.”
 - Potongan singkat punya pembuka dan jawaban sendiri. Hindari istilah yang belum dijelaskan di potongan tersebut.

@@ -18,9 +18,9 @@
 
 > Yang kita hitung di sini cuma waktu server nyatet pesanan. Urusan masak nanti dulu. Anggap server ini ngerjain satu pesanan tiap setengah detik.
 
-**02.2 · 00:30 · 10 detik** — Tunjukkan dua slot berurutan dalam satu detik. Sebut kapasitas pada detik kelima.
+**02.2 · 00:30 · 10 detik** — Tunjukkan dua slot berurutan dalam satu detik. Sebut “capacity” pada detik kelima.
 
-> Berarti dalam satu detik, dua pesanan bisa selesai. Itulah kapasitas server kita di contoh ini. Server lain bisa beda, ya.
+> Berarti dalam satu detik, dua pesanan bisa selesai. Ini yang kita sebut capacity. Server lain bisa beda, ya.
 
 **02.3 · 00:40 · 10 detik** — Pisahkan pesanan yang diproses dari lima yang menunggu.
 
@@ -38,7 +38,7 @@
 
 **03.3 · 01:10 · 10 detik** — Bedah tiga detik tadi menjadi waktu tunggu dan waktu proses.
 
-> Dari tiga detik tadi, server cuma butuh setengah detik buat nyatet pesanan Budi. Dua setengah detik sisanya? Habis buat nunggu giliran.
+> Coba kita bedah tiga detik tadi. Budi nunggu dua setengah detik. Proses nyatet pesanannya sendiri cuma setengah detik.
 
 ## 04 · Tambah satu server · 01:20–02:00
 
@@ -56,7 +56,7 @@
 
 **04.4 · 01:50 · 10 detik** — Sejajarkan dua garis waktu dengan skala yang sama.
 
-> Waktu buat nyatet pesanan Budi tetap setengah detik. Yang berubah waktu nunggunya. Tadi dua setengah detik, sekarang cuma satu detik.
+> Pakai satu server, Budi nunggu dua setengah detik. Pakai dua server, nunggunya cuma satu detik. Waktu prosesnya tetap setengah detik.
 
 ## 05 · Balik ke satu juta · 02:00–02:30
 
@@ -76,7 +76,7 @@
 
 **06.1 · 02:30 · 10 detik** — Kumpulkan dua istilah di diagram. Bedakan kemampuan memproses dan antrean.
 
-> Jadi, kapasitas ngasih tahu berapa banyak pesanan yang bisa diberesin tiap detik. Kalau pesanan terus masuk lebih cepat, antreannya makin panjang.
+> Jadi, capacity itu batas berapa pesanan yang bisa diproses tiap detik. Kalau yang masuk terus melebihi batas itu, queue makin panjang.
 
 **06.2 · 02:40 · 10 detik** — Ulangi hasil untuk Budi dan kaitkan dengan batas database.
 
