@@ -4,11 +4,11 @@
 
 **01.1 · 00:00 · 8 detik** [01.1] — Tunjukkan isi keranjang.
 
-> Budi baru masukin satu nasi goreng ke keranjang. Coba perhatiin angka satu ini.
+> Budi baru masukin sepasang sepatu ke keranjang. Coba perhatiin angka satu ini.
 
 **01.2 · 00:08 · 7 detik** [01.2] — Refresh dan tahan dua detik.
 
-> Sekali Budi refresh, kok nasi gorengnya hilang? Siapa yang ngapus?
+> Sekali Budi refresh, kok sepatunya hilang? Siapa yang ngapus?
 
 **01.3 · 00:15 · 9 detik** [02.2] — Perlihatkan tulisan di A.
 
@@ -16,7 +16,7 @@
 
 **01.4 · 00:24 · 9 detik** [02.5] — B membaca memori sendiri.
 
-> Pas Budi refresh, server B yang jawab. B nggak punya catatannya. Tuh, di A nasi gorengnya masih ada!
+> Pas Budi refresh, server B yang jawab. B nggak punya catatannya. Tuh, di A sepatunya masih ada!
 
 ## 02 · Satu catatan · 00:33–00:51
 
@@ -26,7 +26,7 @@
 
 **02.2 · 00:42 · 9 detik** [03.5] — Perlihatkan B membaca catatan yang sama.
 
-> Sekarang Budi refresh lagi. B yang jawab, tapi nasi gorengnya tetap muncul. Soalnya B bisa baca catatan yang tadi dibuat A.
+> Sekarang Budi refresh lagi. B yang jawab, tapi sepatunya tetap muncul. Soalnya B bisa baca catatan yang tadi dibuat A.
 
 ## Catatan produksi
 

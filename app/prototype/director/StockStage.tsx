@@ -1,5 +1,5 @@
-import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './JajanYukMap';
-import { amber, cyan, mint, PhoneFrame, Rice, white } from './Objects';
+import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './TeguhStoreMap';
+import { amber, cyan, mint, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
 import { Takeaways } from './Takeaways';
 import { bubbleDuration, type Beat } from './episode';
@@ -17,8 +17,8 @@ function Hardware({ lane, tall }: { lane: Lane; tall: boolean }) {
       <g transform={pos.phone}>
         <PhoneFrame focus>
           <text y="-91" fontWeight="700" fontSize="36">{lane === 'A' ? 'Budi' : 'Andi'}</text>
-          <g transform="translate(0 -24) scale(.89)"><Rice /></g>
-          <text y="54" fontSize="30">1 porsi</text>
+          <g transform="translate(0 -24) scale(.89)"><Sneaker /></g>
+          <text y="54" fontSize="30">1 pasang</text>
         </PhoneFrame>
       </g>
       <g transform={pos.rack}>
@@ -32,7 +32,7 @@ function StockDisplay({ tall, frame, teaser }: { tall: boolean; frame: Frame; te
   return (
     <g transform={mapLayout(tall, 2).database}>
       <rect x="-83" y="34" width="166" height="102" rx="12" fill="#05181f" fillOpacity=".94" stroke={cyan} />
-      <text y="65" fontSize="22" fill={cyan}>Stok</text>
+      <text y="65" fontSize="22" fill={cyan}>Stok · EU 42</text>
       <text y="119" fontSize={teaser ? 34 : 55} fontWeight="700" fill={teaser || frame.stock ? mint : amber}>
         {teaser ? 'Banyak' : frame.stock}
       </text>
@@ -192,7 +192,7 @@ function Heading({ shot, id, tall, recap }: { shot: Shot; id: string; tall: bool
   const slow = id.startsWith('02.') || id === '03.1' || id === '03.2';
   const rerun = id === '03.4' || id === '04.6';
   const marker = shot.reverse ? '◀◀  PUTAR BALIK' : id === '01.2' || id === '02.3' || id === '03.3' ? 'Ⅱ  JEDA' :
-    slow ? '▷  GERAK LAMBAT' : rerun ? '↻  ULANG DARI 1 PORSI' : '';
+    slow ? '▷  GERAK LAMBAT' : rerun ? '↻  ULANG DARI 1 PASANG' : '';
   const y = tall ? 121 : 86;
   return (
     <g>
@@ -205,7 +205,7 @@ function Heading({ shot, id, tall, recap }: { shot: Shot; id: string; tall: bool
         {rerun && <set attributeName="opacity" to="0" begin="2s" fill="freeze" />}
         {marker}
       </text>}
-      {shot.reverse && <Reveal at={4.4}><text y={y + 43} fill={mint} fontSize="24">Stok awal · 1 porsi</text></Reveal>}
+      {shot.reverse && <Reveal at={4.4}><text y={y + 43} fill={mint} fontSize="24">Stok awal · 1 pasang</text></Reveal>}
       {id === '04.3' && <Reveal at={3.8}>
         <text y={y + 43} fontSize="24" fill={amber}>Ⅱ  JEDA</text>
       </Reveal>}

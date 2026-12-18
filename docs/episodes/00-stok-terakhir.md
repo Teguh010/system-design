@@ -1,14 +1,14 @@
-# Episode 00 · Satu porsi, kok dua-duanya berhasil?
+# Episode 00 · Sepasang sepatu, kok dua-duanya berhasil?
 
 ## 01 · Dua konfirmasi · 00:00–00:15
 
 **01.1 · 00:00 · 8 detik** [01.1] — Perhatikan dua tombol.
 
-> Nasi goreng Bu Siti tinggal satu porsi. Budi sama Andi pencet tombol pesan barengan.
+> Vision One ukuran 42 tinggal sepasang. Budi sama Andi pencet tombol pesan barengan.
 
 **01.2 · 00:08 · 7 detik** [01.2] — Tahan dua konfirmasi.
 
-> Loh, kok pesanan Budi sama Andi dua-duanya berhasil? Padahal nasi gorengnya tinggal satu porsi. Kok bisa?
+> Loh, kok pesanan Budi sama Andi dua-duanya berhasil? Padahal sepatunya tinggal sepasang. Kok bisa?
 
 ## 02 · Ulangi pesanannya · 00:15–00:30
 
@@ -28,4 +28,4 @@
 
 **03.2 · 00:38 · 7 detik** [06.2] — Arahkan ke Episode 01.
 
-> Pas Budi ngeklik “Lihat menu”, dari mana HP-nya tahu harga nasi goreng?
+> Pas Budi ngeklik “Lihat katalog”, dari mana HP-nya tahu harga Vision One?

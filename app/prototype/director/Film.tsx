@@ -83,7 +83,7 @@ export const Film = memo(function Film({
         fill={white}
         textAnchor="middle"
         aria-hidden={outgoing}
-        aria-label="Simulasi JajanYuk"
+        aria-label="Simulasi TeguhStore"
       >
         {!outgoing && <DrawingDefs />}
         <rect width="100%" height="100%" fill="url(#blueprint-grid)" />

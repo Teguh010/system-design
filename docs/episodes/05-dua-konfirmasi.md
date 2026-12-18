@@ -1,10 +1,10 @@
-# Episode 05 · Satu porsi, kok dua orang berhasil pesan? · Singkat
+# Episode 05 · Sepasang sepatu, kok dua orang berhasil pesan? · Singkat
 
-## 01 · Satu porsi, dua pembeli · 00:00–00:34
+## 01 · Sepasang sepatu, dua pembeli · 00:00–00:34
 
 **01.1 · 00:00 · 9 detik** [01.1] — Bekukan dua konfirmasi.
 
-> Nasi goreng tinggal satu porsi. Budi sama Andi pencet pesan barengan. Kok dua-duanya berhasil?
+> Vision One ukuran 42 tinggal sepasang. Budi sama Andi pencet pesan barengan. Kok dua-duanya berhasil?
 
 **01.2 · 00:09 · 7 detik** [01.3] — Putar balik dan arahkan perhatian ke stok.
 
@@ -12,7 +12,7 @@
 
 **01.3 · 00:16 · 9 detik** [02.4] — Perlambat kedua pembacaan.
 
-> Server A lihat satu porsi. Sebelum A sempat ngurangin stok, server B juga lihat satu porsi yang sama.
+> Server A lihat sepasang sepatu. Sebelum A sempat ngurangin stok, server B juga lihat sepasang sepatu yang sama.
 
 **01.4 · 00:25 · 9 detik** [03.2] — Ikuti dua penulisan nol.
 
@@ -26,7 +26,7 @@
 
 **02.2 · 00:43 · 10 detik** [04.4] — Ulangi dengan Budi mendapat giliran pertama.
 
-> Budi dapat porsi terakhir. Stok langsung jadi nol. Pas giliran Andi, stoknya udah habis. Sekarang cuma satu pesanan yang berhasil.
+> Budi dapat stok terakhir. Stok langsung jadi nol. Pas giliran Andi, stoknya udah habis. Sekarang cuma satu pesanan yang berhasil.
 
 ## Catatan produksi
 
@@ -34,4 +34,4 @@
 
 - Model awal membaca stok tanpa mengunci, menghitung di server, lalu menulis nilai absolut tanpa memeriksa ulang. Kedua server menganggap penulisan tanpa error sebagai keberhasilan, termasuk saat menulis nol ke nol.
 
-- Perbaikan memakai satu pengurangan bersyarat pada baris stok yang sama. Hanya transaksi yang berhasil mengurangi stok dan sudah commit yang boleh dikonfirmasi. Asumsikan tidak ada kegagalan lain. Urutan eksekusi di database menentukan siapa yang mendapat porsi. Pembayaran dan pengiriman ulang request di luar contoh ini.
+- Perbaikan memakai satu pengurangan bersyarat pada baris stok yang sama. Hanya transaksi yang berhasil mengurangi stok dan sudah commit yang boleh dikonfirmasi. Asumsikan tidak ada kegagalan lain. Urutan eksekusi di database menentukan siapa yang mendapat sepatu. Pembayaran dan pengiriman ulang request di luar contoh ini.

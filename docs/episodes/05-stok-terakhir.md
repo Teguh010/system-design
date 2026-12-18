@@ -1,14 +1,14 @@
-# Episode 05 · Satu porsi, kok dua orang berhasil pesan?
+# Episode 05 · Sepasang sepatu, kok dua orang berhasil pesan?
 
-## 01 · Dua HP, satu porsi · 00:00–00:24
+## 01 · Dua HP, sepasang sepatu · 00:00–00:24
 
 **01.1 · 00:00 · 9 detik** — Perlihatkan stok satu. Jalankan kedua pesanan lalu bekukan saat dua HP menyala.
 
-> Nasi goreng Bu Siti tinggal satu porsi. Budi sama Andi pencet pesan barengan. Loh, kok dua-duanya berhasil?
+> Vision One ukuran 42 tinggal sepasang. Budi sama Andi pencet pesan barengan. Loh, kok dua-duanya berhasil?
 
 **01.2 · 00:09 · 8 detik** — Tahan kedua konfirmasi. Sisakan dua detik buat menebak.
 
-> Kalau kamu jadi Bu Siti, satu porsi ini mau dikasih ke siapa?
+> Kalau kamu jadi Bu Siti, sepasang sepatu ini mau dikasih ke siapa?
 
 **01.3 · 00:17 · 7 detik** — Putar balik sampai stok kembali satu dan kedua HP siap memesan.
 
@@ -22,7 +22,7 @@
 
 **02.2 · 00:34 · 9 detik** — Ikuti pembacaan pertama. Angka di A adalah hasil baca, stok belum berubah.
 
-> A ngecek duluan. Masih ada satu porsi. Tapi A baru baca angkanya, belum ngurangin stok.
+> A ngecek duluan. Masih ada sepasang sepatu. Tapi A baru baca angkanya, belum ngurangin stok.
 
 **02.3 · 00:43 · 9 detik** — Berhenti sebelum B membaca. Beri waktu tiga detik buat menebak.
 
@@ -30,7 +30,7 @@
 
 **02.4 · 00:52 · 9 detik** — Perlihatkan hasil baca B. Bekukan kedua angka satu.
 
-> Satu juga! A dan B sama-sama baca angka satu. Dua angka ini nunjuk ke porsi yang sama.
+> Satu juga! A dan B sama-sama baca angka satu. Dua angka ini nunjuk ke sepasang sepatu yang sama.
 
 ## 03 · Kok bisa dua konfirmasi? · 01:01–01:52
 
@@ -44,7 +44,7 @@
 
 **03.3 · 01:22 · 9 detik** — Tahan stok nol dan dua konfirmasi berdampingan.
 
-> Coba lihat. Stoknya nol, kelihatannya wajar, kan? Tapi Bu Siti udah janji ngasih satu porsi ke dua orang.
+> Coba lihat. Stoknya nol, kelihatannya wajar, kan? Tapi ada dua pesanan yang berhasil, padahal sepatunya cuma sepasang.
 
 **03.4 · 01:31 · 11 detik** — Ulangi dengan A selesai sebelum B mengecek. Tunjukkan hasil B yang berbeda.
 
@@ -54,11 +54,11 @@
 
 > Cuma beda urutan, hasilnya bisa beda. Masalah kayak gini namanya race condition. Di sini, celahnya ada di antara baca dan ubah stok.
 
-## 04 · Amankan porsi terakhir · 01:52–02:50
+## 04 · Amankan stok terakhir · 01:52–02:50
 
 **04.1 · 01:52 · 10 detik** — Kembalikan stok ke satu. Satukan langkah cek dan kurangi di database.
 
-> Sekarang kita ubah satu aturan. Kita minta database langsung ngurangin stok satu porsi, tapi cuma kalau stoknya masih ada.
+> Sekarang kita ubah satu aturan. Kita minta database langsung ngurangin stok sepasang sepatu, tapi cuma kalau stoknya masih ada.
 
 **04.2 · 02:02 · 10 detik** — Sorot batas satu operasi. Kenalkan istilah setelah kedua langkah menyatu.
 
@@ -70,15 +70,15 @@
 
 **04.4 · 02:21 · 10 detik** — Proses A lalu B. Perlihatkan hasil di masing-masing HP.
 
-> Budi dapat porsi terakhir. Stoknya langsung jadi nol. Pas giliran Andi, stoknya udah habis. Di HP Andi muncul tulisan “Habis”.
+> Budi dapat stok terakhir. Stoknya langsung jadi nol. Pas giliran Andi, stoknya udah habis. Di HP Andi muncul tulisan “Habis”.
 
 **04.5 · 02:31 · 10 detik** — Sorot hasil operasi. Hanya pengurangan yang berhasil boleh memicu konfirmasi.
 
 > Kok Budi bisa dapat konfirmasi? Karena stoknya berhasil dikurangin buat Budi. Server B nggak berhasil ngurangin stok buat Andi.
 
-**04.6 · 02:41 · 9 detik** — Ulangi dari satu porsi dan dahulukan B. Pertahankan posisi kedua HP.
+**04.6 · 02:41 · 9 detik** — Ulangi dari sepasang sepatu dan dahulukan B. Pertahankan posisi kedua HP.
 
-> Kalau Andi duluan, ya Andi yang dapat. Siapa yang dapat bisa beda, tapi satu porsi tetap cuma buat satu orang.
+> Kalau Andi duluan, ya Andi yang dapat. Siapa yang dapat bisa beda, tapi sepasang sepatu tetap cuma buat satu orang.
 
 ## 05 · Apa yang kita pelajari? · 02:50–03:11
 
@@ -88,13 +88,13 @@
 
 **05.2 · 03:00 · 11 detik** — Ulangi solusi dari kondisi awal yang sama. Tahan satu konfirmasi.
 
-> Dengan atomic operation, database ngecek dan ngurangin stok sekaligus. Sekarang Bu Siti cuma perlu nyiapin satu nasi goreng, sesuai stoknya.
+> Dengan atomic operation, database ngecek dan ngurangin stok sekaligus. Sekarang Bu Siti cuma perlu nyiapin sepasang sepatu, sesuai stoknya.
 
 ## 06 · Kalau tombolnya kepencet dua kali? · 03:11–03:28
 
 **06.1 · 03:11 · 12 detik** — Fokus ke Budi. Perlihatkan dua ketukan tanpa membocorkan hasil. Jeda dua detik.
 
-> Sekarang Bu Siti punya banyak porsi. Budi mau pesan satu, tapi tombol pesannya kepencet dua kali. Apa Budi bakal dapat dua nasi goreng?
+> Sekarang Bu Siti punya banyak stok. Budi mau pesan satu, tapi tombol pesannya kepencet dua kali. Apa Budi bakal dapat dua pasang sepatu?
 
 **06.2 · 03:23 · 5 detik** — Tahan pertanyaan dan tampilkan judul episode berikutnya.
 
@@ -106,4 +106,4 @@
 
 - Model awal membaca stok tanpa mengunci, menghitung di server, lalu menulis nilai absolut tanpa memeriksa ulang. Kedua server menganggap penulisan tanpa error sebagai keberhasilan, termasuk saat menulis nol ke nol.
 
-- Perbaikan memakai satu pengurangan bersyarat pada baris stok yang sama. Hanya transaksi yang berhasil mengurangi stok dan sudah commit yang boleh dikonfirmasi. Asumsikan tidak ada kegagalan lain. Urutan eksekusi di database menentukan siapa yang mendapat porsi. Pembayaran dan pengiriman ulang request di luar contoh ini.
+- Perbaikan memakai satu pengurangan bersyarat pada baris stok yang sama. Hanya transaksi yang berhasil mengurangi stok dan sudah commit yang boleh dikonfirmasi. Asumsikan tidak ada kegagalan lain. Urutan eksekusi di database menentukan siapa yang mendapat sepatu. Pembayaran dan pengiriman ulang request di luar contoh ini.

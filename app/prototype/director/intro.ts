@@ -21,8 +21,8 @@ export const intro: Program = {
     },
   },
   short: {
-    title: 'Satu porsi, kok dua-duanya berhasil?',
-    file: '00-porsi-terakhir.md', count: 6, seconds: 45,
+    title: 'Sepasang sepatu, kok dua-duanya berhasil?',
+    file: '00-stok-terakhir.md', count: 6, seconds: 45,
     pauses: { '01.2': 1, '03.2': 2 },
     marks: {
       '01.1': [['Budi', 3], ['barengan', 6.5]],

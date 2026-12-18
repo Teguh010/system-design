@@ -40,7 +40,7 @@ export const comparison = [round, least].map((requests) => ({
 export const travel = 0.55;
 export const times = {
   gate: 1.6, select: 8, speedA: 3, speedB: 7.4, close: 8.3, prediction: 4.7,
-  checks: [1.1, 3.5, 7.4], redirect: 5.8, menu: 7.1, cartA: 3, cartB: 6.6,
+  checks: [1.1, 3.5, 7.4], redirect: 5.8, katalog: 7.1, cartA: 3, cartB: 6.6,
   bars: [2.6, 5.7] as const, growth: 0.85,
 };
 
@@ -100,7 +100,7 @@ export const balancer: Program = {
       '02.2': [['Yang pertama', 1.7], ['yang kedua', 3.05], ['yang ketiga', 4.4], ['Begitu terus', 7]],
       '03.1': [['Lewat A', t.speedA], ['Lewat B', t.speedB]],
       '03.2': [['Kalau kita', 3.3]],
-      '03.3': [['Menunya', 2.8], ['Nah,', 5.8]],
+      '03.3': [['Katalognya', 2.8], ['Nah,', 5.8]],
       '03.4': [['Di A,', 2.7], ['Padahal', 6.4]],
       '04.1': [['Selama', 6.5], ['Begitu', t.close]],
       '04.2': [['Kalau jumlahnya', 8.6]],
@@ -150,7 +150,7 @@ export const balancer: Program = {
     '04.6': [[0.1, 'asset'], [3.4, 'asset'], [6.1, 'typing']],
     '05.1': [[0.2, 'pressure'], [1.9, 'typing'], [5.7, 'typing']],
     '05.2': t.checks.flatMap((at): SoundCue[] => [[at, 'packet'], [at + travel, 'pressure']]),
-    '05.3': [[0.1, 'typing'], [t.redirect, 'packet'], [t.redirect + travel, 'hit'], [t.menu, 'received']],
+    '05.3': [[0.1, 'typing'], [t.redirect, 'packet'], [t.redirect + travel, 'hit'], [t.katalog, 'received']],
     '06.1': [[0.1, 'asset'], [3.5, 'typing'], [5.2, 'typing']],
     '06.2': [[0.1, 'typing'], [2.8, 'typing'], [7.3, 'received']],
     '07.1': [[0.1, 'asset'], [t.cartA, 'packet'], [t.cartA + travel, 'write'], [t.cartB, 'packet'], [t.cartB + travel, 'hit'], [8.4, 'pop']],

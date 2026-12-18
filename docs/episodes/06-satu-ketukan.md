@@ -26,12 +26,12 @@
 
 **02.3 · 00:44 · 8 detik** [03.6] — Kembalikan hasil lama dan tahan satu catatan.
 
-> B tinggal ngirim nomor pesanan yang tadi. Dua request, tapi Bu Siti cuma perlu bikin satu nasi goreng.
+> Server B balikin nomor pesanan yang sama. Jadi, meski ada dua request, pesanannya tetap satu.
 
 ## Catatan produksi
 
 - Animasi khas berupa dua tiket request yang dicap dengan kode sama. K7 menandai satu niat pesan. #41 adalah nomor yang diberikan server sesudah pesanan dibuat. Angka pendek hanya untuk ilustrasi.
 
-- Bandingkan satu ketukan dengan balasan hilang, sebelum dan sesudah memakai kode. Di percobaan dua ketukan, aplikasi mempertahankan kode yang sama untuk checkout yang masih berlangsung. Pesanan baru mendapat kode baru meskipun menunya sama.
+- Bandingkan satu ketukan dengan balasan hilang, sebelum dan sesudah memakai kode. Di percobaan dua ketukan, aplikasi mempertahankan kode yang sama untuk checkout yang masih berlangsung. Pesanan baru mendapat kode baru meskipun produknya sama.
 
 - Simulasi memakai satu database bersama, batas unik per akun, aksi dan kunci, serta transaksi yang menyimpan pesanan dan hasil secara atomik. Pesaing menunggu commit lalu membaca hasil. Asumsikan isi request sama dan kunci masih berlaku. Pemakaian ulang kunci dengan isi berbeda harus ditolak. Efek eksternal seperti pembayaran di luar contoh.

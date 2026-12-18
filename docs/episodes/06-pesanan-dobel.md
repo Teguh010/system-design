@@ -1,10 +1,10 @@
 # Episode 06 · Tombolnya kepencet dua kali, pesanannya dobel?
 
-## 01 · Satu porsi, dua pesanan · 00:00–00:26
+## 01 · Sepasang sepatu, dua pesanan · 00:00–00:26
 
 **01.1 · 00:00 · 9 detik** — Ikuti dua ketukan dan bekukan dua nomor di database.
 
-> Budi cuma mau satu nasi goreng. Tapi tombol pesannya kepencet dua kali. Loh, kok Bu Siti malah dapat dua pesanan?
+> Budi cuma mau sepasang sepatu. Tapi tombol pesannya kepencet dua kali. Loh, kok Bu Siti malah dapat dua pesanan?
 
 **01.2 · 00:09 · 9 detik** — Tahan nomor 41 dan 42. Sisakan dua detik buat menebak.
 
@@ -94,7 +94,7 @@
 
 **06.1 · 03:21 · 12 detik** — Fokus ke kolom pencarian. Tampilkan hasil lama setelah hasil baru. Sisakan dua detik.
 
-> Sekarang Budi mau cari nasi goreng. Dia ketik nasi, terus lanjut sampai nasi goreng. Kok hasilnya malah balik lagi ke semua menu nasi?
+> Budi mau cari sepatu lari. Dia ketik sepatu, terus lanjut sampai sepatu lari. Kok sepatu futsal malah ikut muncul?
 
 **06.2 · 03:33 · 5 detik** — Tahan hasil yang salah dan judul Episode 07.
 
@@ -104,6 +104,6 @@
 
 - Animasi khas berupa dua tiket request yang dicap dengan kode sama. K7 menandai satu niat pesan. #41 adalah nomor yang diberikan server sesudah pesanan dibuat. Angka pendek hanya untuk ilustrasi.
 
-- Bandingkan satu ketukan dengan balasan hilang, sebelum dan sesudah memakai kode. Di percobaan dua ketukan, aplikasi mempertahankan kode yang sama untuk checkout yang masih berlangsung. Pesanan baru mendapat kode baru meskipun menunya sama.
+- Bandingkan satu ketukan dengan balasan hilang, sebelum dan sesudah memakai kode. Di percobaan dua ketukan, aplikasi mempertahankan kode yang sama untuk checkout yang masih berlangsung. Pesanan baru mendapat kode baru meskipun produknya sama.
 
 - Simulasi memakai satu database bersama, batas unik per akun, aksi dan kunci, serta transaksi yang menyimpan pesanan dan hasil secara atomik. Pesaing menunggu commit lalu membaca hasil. Asumsikan isi request sama dan kunci masih berlaku. Pemakaian ulang kunci dengan isi berbeda harus ditolak. Efek eksternal seperti pembayaran di luar contoh.

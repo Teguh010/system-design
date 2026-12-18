@@ -1,5 +1,5 @@
 import { Ground, Rack } from '../Art';
-import { amber, cyan, mint, white, Phone, Database, Rice } from './Objects';
+import { amber, cyan, mint, white, Phone, Database, Sneaker } from './Objects';
 import { Bar, Reveal } from './Motion';
 import { Architecture, milestones } from './Architecture';
 import { Takeaways } from './Takeaways';
@@ -8,17 +8,17 @@ import type { Beat } from './episode';
 
 const red = '#ff827e';
 const buyers = ['Budi', 'Andi'];
-function LastPortion({ tall, result }: { tall: boolean; result: boolean }) {
+function LastPair({ tall, result }: { tall: boolean; result: boolean }) {
   return (
     <>
-      <text y={tall ? 178 : 92} fontSize="28" fill={cyan}>WARUNG BU SITI</text>
-      <g transform={tall ? 'translate(0 323) scale(1.55)' : 'translate(0 302) scale(1.85)'}><Rice /></g>
-      <text y={tall ? 460 : 454} fontSize="40" fill={amber} fontWeight="700">Sisa 1 porsi</text>
+      <text y={tall ? 178 : 92} fontSize="28" fill={cyan}>VISION ONE · UKURAN 42</text>
+      <g transform={tall ? 'translate(0 323) scale(1.55)' : 'translate(0 302) scale(1.85)'}><Sneaker /></g>
+      <text y={tall ? 460 : 454} fontSize="40" fill={amber} fontWeight="700">Sisa 1 pasang</text>
       {buyers.map((buyer, i) => (
         <g key={buyer} transform={`translate(${(i ? 1 : -1) * (tall ? 159 : 408)} ${tall ? 782 : 363}) scale(${tall ? 0.94 : 1.06})`}>
           <Reveal at={result ? 0 : 2.8 + i * 0.5} rise={result ? 0 : 28}>
             <text y="-221" fontSize="30">{buyer}</text>
-            <Phone display="menu" price="Rp25.000" owner={false} focus numbered={false} highlight={false} />
+            <Phone display="katalog" price="Rp500.000" owner={false} focus numbered={false} highlight={false} />
             <rect x="-114" y="104" width="228" height="48" rx="11" fill="#073344" stroke={cyan} strokeWidth="2" />
             <text y="137" fontSize="26" fill={cyan}>Pesan</text>
             {result ? (
@@ -49,7 +49,7 @@ function Traffic({ tall, phase }: { tall: boolean; phase: number }) {
     : [[surge, '1.000.000 orang']] as const;
   return (
     <>
-      {!frozen && <Reveal at={phase ? 0 : 3}><text y={tall ? 133 : 80} fontSize="30" fill={cyan}>JajanYuk</text></Reveal>}
+      {!frozen && <Reveal at={phase ? 0 : 3}><text y={tall ? 133 : 80} fontSize="30" fill={cyan}>TeguhStore</text></Reveal>}
       {counts.map(([at, label], i) => (
         <g key={label} opacity="0">
           <set attributeName="opacity" to="1" begin={at + 's'} dur={counts[i + 1] ? '3s' : '10s'} />
@@ -131,7 +131,7 @@ function Stock({ tall, fixed }: { tall: boolean; fixed: boolean }) {
         );
       })}
       <Reveal at={fixed ? 6 : 5.5}><text y={tall ? 976 : 593} fontSize="33" fill={fixed ? mint : red}>
-        {fixed ? '1 porsi · 1 konfirmasi' : '1 porsi · 2 konfirmasi'}
+        {fixed ? '1 pasang · 1 konfirmasi' : '1 pasang · 2 konfirmasi'}
       </text></Reveal>
     </>
   );
@@ -146,7 +146,7 @@ export function IntroStage({ beat, portrait, short }: { beat: Beat; portrait: bo
   return (
     <>
       <g transform={`translate(${x} 0)`}>
-        {id.startsWith('01.') && <LastPortion tall={portrait} result={id === '01.2'} />}
+        {id.startsWith('01.') && <LastPair tall={portrait} result={id === '01.2'} />}
         {(id.startsWith('02.') || id === '03.1') && <Traffic tall={portrait} phase={id === '03.1' ? 2 : level - 1} />}
         {id.startsWith('05.') && <Stock tall={portrait} fixed={id === '05.2'} />}
       </g>
@@ -154,7 +154,7 @@ export function IntroStage({ beat, portrait, short }: { beat: Beat; portrait: bo
         <g>
           {!map && <animate attributeName="opacity" from="1" to="0" begin="5s" dur="1s" fill="freeze" />}
           <text x={x} y={portrait ? 125 : 99} fill={cyan} fontSize={portrait ? 31 : 38}>
-            {map ? milestones[level] : 'JajanYuk · System Design'}
+            {map ? milestones[level] : 'TeguhStore · System Design'}
           </text>
           <Architecture level={map ? level : 5} portrait={portrait} overview={!map} />
           {!map && <Reveal at={2}><text x={x} y={portrait ? 1188 : 680} fontSize={portrait ? 25 : 30} fill={mint}>Cari penyebab → Ubah → Coba lagi</text></Reveal>}

@@ -1,5 +1,5 @@
-import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './JajanYukMap';
-import { amber, cyan, mint, PhoneFrame, Rice, white } from './Objects';
+import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './TeguhStoreMap';
+import { amber, cyan, mint, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
 import { Takeaways } from './Takeaways';
 import { bubbleDuration, type Beat } from './episode';
@@ -112,8 +112,8 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
     <>
       <g transform={map.route('A').phone}>
         <text y="-99" fontSize="30" fill={white}>HP Budi</text>
-        <g transform="translate(0 -58) scale(.64)"><Rice /></g>
-        <text y="0" fontSize="27">1 porsi</text>
+        <g transform="translate(0 -58) scale(.64)"><Sneaker /></g>
+        <text y="0" fontSize="27">1 pasang</text>
         {key && <Reveal at={id === '03.1' ? 8 : 0} rise={0}>
           <rect x="-56" y="14" width="112" height="52" rx="9" fill="#312b1a" stroke={amber} strokeWidth="2" />
           <text y="52" fontSize="34" fill={amber} fontWeight="700">{key}</text>
@@ -164,25 +164,25 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
 function Search({ end, tall }: { end: boolean; tall: boolean }) {
   return (
     <g transform={`translate(${tall ? 340 : 640} ${tall ? 572 : 363})`}>
-      <text y={tall ? -370 : -279} fontSize="32" fill={cyan}>{end ? 'Episode 07 · Pencarian' : 'Budi cari nasi goreng'}</text>
+      <text y={tall ? -370 : -279} fontSize="32" fill={cyan}>{end ? 'Episode 07 · Pencarian' : 'Budi cari sepatu lari'}</text>
       <g transform={`scale(${tall ? 1.7 : 1.23})`}>
         <PhoneFrame focus>
           <rect x="-116" y="-112" width="232" height="49" rx="9" stroke={cyan} fill="#0b2c39" />
           <Reveal at={end ? 0 : 3} rise={0}>
-            <text y="-80" fontSize="25">nasi</text>
+            <text y="-80" fontSize="25">sepatu</text>
             <Reveal at={end ? 0 : 5} rise={0}>
               <rect x="-110" y="-108" width="220" height="40" fill="#0b2c39" />
-              <text y="-80" fontSize="25">nasi goreng</text>
+              <text y="-80" fontSize="25">sepatu lari</text>
             </Reveal>
           </Reveal>
-          <Reveal at={end ? 0 : 6.3}><text y="-5" fill={mint} fontSize="25">Nasi goreng</text></Reveal>
+          <Reveal at={end ? 0 : 6.3}><text y="-5" fill={mint} fontSize="25">Sepatu lari</text></Reveal>
           <Reveal at={end ? 0 : 7.4}>
-            <text y="52" fontSize="25" fill={amber}>Nasi uduk</text>
-            <text y="109" fontSize="25" fill={amber}>Nasi kuning</text>
+            <text y="52" fontSize="25" fill={amber}>Sepatu futsal</text>
+            <text y="109" fontSize="25" fill={amber}>Sepatu basket</text>
           </Reveal>
         </PhoneFrame>
       </g>
-      <Reveal at={end ? 0 : 7.4}><text y={tall ? 500 : 310} fontSize="30" fill={amber}>Kok nasi uduk ikut muncul?</text></Reveal>
+      <Reveal at={end ? 0 : 7.4}><text y={tall ? 500 : 310} fontSize="30" fill={amber}>Kok futsal ikut muncul?</text></Reveal>
     </g>
   );
 }

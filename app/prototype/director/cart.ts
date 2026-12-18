@@ -73,7 +73,7 @@ export const cart: Program = {
     },
   },
   short: {
-    title: 'Siapa yang ngapus nasi goreng Budi?', file: '04-keranjang.md', count: 6, seconds: 51,
+    title: 'Siapa yang ngapus sepatu Budi?', file: '04-keranjang.md', count: 6, seconds: 51,
     pauses: { '01.2': 2 },
     marks: { '01.1': [['Coba', 5]], '01.4': [['Tuh,', 5]], '02.1': [['database', 3.5], ['Sekarang A', 5]], '02.2': [['Soalnya', 5.8]] },
   },

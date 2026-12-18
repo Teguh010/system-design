@@ -1,8 +1,8 @@
 import { StockDiagram } from './StockStage';
 import { preview, previewEnd } from './stock';
-import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './JajanYukMap';
+import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './TeguhStoreMap';
 import { cart, actionFor, common, local, hop, scan, type Action } from './cart';
-import { amber, cyan, mint, PhoneFrame, Rice, white } from './Objects';
+import { amber, cyan, mint, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
 import { Takeaways } from './Takeaways';
 import { bubbleDuration, type Beat } from './episode';
@@ -46,19 +46,19 @@ function Panel({ label, value, ink = cyan }: { label: string; value: string; ink
     <g>
       <rect x="-143" y="-57" width="286" height="114" rx="17" stroke={ink} strokeWidth="2" fill="#061c26" />
       <text y="-17" fontSize="22" fill={ink}>{label}</text>
-      {value === '1 porsi' && <g transform="translate(-83 21) scale(.55)"><Rice /></g>}
-      <text x={value === '1 porsi' ? 39 : 0} y="34" fontSize={value.length > 12 ? 23 : 30} fontWeight="650">{value}</text>
+      {value === '1 pasang' && <g transform="translate(-85 21) scale(.44)"><Sneaker /></g>}
+      <text x={value === '1 pasang' ? 43 : 0} y="34" fontSize={value.length > 12 ? 23 : 30} fontWeight="650">{value}</text>
     </g>
   );
 }
 
 function CartScreen({ value }: { value: string }) {
-  const full = value === '1 porsi';
+  const full = value === '1 pasang';
   const ink = full ? mint : value === 'Gagal memuat' ? red : amber;
   return (
     <g>
       <rect x="-125" y="-65" width="250" height="161" fill="#06131b" />
-      {full ? <g transform="translate(0 -20) scale(.85)"><Rice /></g> : (
+      {full ? <g transform="translate(0 -20) scale(.85)"><Sneaker /></g> : (
         <g stroke={ink} strokeWidth="5" strokeLinecap="round" fill="none">
           <path d="M-49 -49h15l15 52h46l12 -39H-30M-12 16h1M21 16h1" />
         </g>
@@ -80,23 +80,23 @@ function CartPhone({ id, action }: { id: string; action?: Action | undefined }) 
         <rect x="-123" y="-96" width="246" height="31" fill="#06131b" />
         <text y="-73" fontSize="26">Keranjang #7</text>
       </Reveal>}
-      <CartScreen value={empty ? 'Kosong' : '1 porsi'} />
+      <CartScreen value={empty ? 'Kosong' : '1 pasang'} />
       {intro && <Reveal at={add ? 4 : id === '01.2' ? 2 : 2.6} rise={0}>
-        <CartScreen value={id === '01.2' ? 'Kosong' : '1 porsi'} />
+        <CartScreen value={id === '01.2' ? 'Kosong' : '1 pasang'} />
       </Reveal>}
       {action && <>
         <Reveal at={Math.max(0, action.start)} rise={0}>
           <CartScreen value={action.op === 'wait' ? 'Apa isinya?' : 'Menunggu…'} />
         </Reveal>
         {action.op !== 'wait' && <Reveal at={action.finish} rise={0}>
-          <CartScreen value={action.op === 'fail' ? 'Gagal memuat' : action.found ? '1 porsi' : 'Kosong'} />
+          <CartScreen value={action.op === 'fail' ? 'Gagal memuat' : action.found ? '1 pasang' : 'Kosong'} />
         </Reveal>}
       </>}
       <rect x="-113" y="104" width="226" height="49" rx="12" fill="#123642">
         {(intro || action) && <set attributeName="fill" to="#167467"
           begin={(action ? Math.max(0, action.start) : add ? 3.5 : 0.3) + 's'} dur=".45s" />}
       </rect>
-      <text y="137" fontSize={add ? 19 : 25}>{add ? '+ Tambah nasi goreng' : '↻ Refresh'}</text>
+      <text y="137" fontSize={add ? 19 : 25}>{add ? '+ Tambah Vision One' : '↻ Refresh'}</text>
     </PhoneFrame>
   );
 }
@@ -114,7 +114,7 @@ function Memory({ label, entry }: { label: string; entry: number | undefined }) 
     <>
       <Panel label={label} value="Belum ada data" ink={amber} />
       {entry !== undefined && <Reveal at={entry} rise={0}>
-        <Panel label={label} value="1 porsi" ink={mint} />
+        <Panel label={label} value="1 pasang" ink={mint} />
       </Reveal>}
     </>
   );
@@ -138,8 +138,8 @@ function CartDatabase({ action, entry }: { action: Action | undefined; entry: nu
           </text>
         )}
         <Reveal at={entry} rise={entry ? 8 : 0}>
-          <text y="60" fontSize="22">Nasi goreng</text>
-          <text y="88" fontSize="24" fill={mint} fontWeight="650">1 porsi</text>
+          <text y="60" fontSize="22">Vision One</text>
+          <text y="88" fontSize="24" fill={mint} fontWeight="650">1 pasang</text>
         </Reveal>
       </g>
       {action && action.op !== 'wait' && (
@@ -170,7 +170,7 @@ function XRay({ id, tall, short }: Shot) {
   const write = action?.op === 'add' ? action.lookup : 0;
   const title = id === '02.1' ? 'Intip memori server' : move ? 'Satu tempat buat berdua' :
     id === '04.1' ? 'Kalau database lambat?' : id === '04.2' ? 'Database nggak bisa diakses' :
-    action?.op === 'add' ? 'Budi tambah nasi goreng' : action ? 'Budi refresh' : shared ? 'Satu catatan bersama' : 'Cuma A yang nyatet';
+    action?.op === 'add' ? 'Budi tambah Vision One' : action ? 'Budi refresh' : shared ? 'Satu catatan bersama' : 'Cuma A yang nyatet';
   return (
     <>
       <g>
@@ -223,7 +223,7 @@ function XRay({ id, tall, short }: Shot) {
         <Travel from={map.route('A').memory} to={map.record} start={3.5} duration={1.5} />
         <g>
           <animateTransform attributeName="transform" type="scale" from=".8" to=".18" begin="3.5s" dur="1.5s" />
-          <Panel label="Keranjang 7" value="1 porsi" ink={mint} />
+          <Panel label="Keranjang 7" value="1 pasang" ink={mint} />
         </g>
       </g>}
       <g transform={map.route('A').phone}>
@@ -254,7 +254,7 @@ function Recap({ id, tall }: Shot) {
               <g key={j} transform={`translate(0 ${(j + 1) * step})`}>
                 <Reveal at={!i && second ? 0 : (i ? .3 : 2) + j * 1.55} rise={!i && second ? 0 : 12}>
                   <rect x="-140" y="-35" width="280" height="70" rx="14" fill="#082631" stroke={found ? mint : amber} strokeWidth="2" />
-                  <text y="9" fontSize="27" fill={found ? mint : amber}>{server} → {found ? '1 porsi' : 'Kosong'}</text>
+                  <text y="9" fontSize="27" fill={found ? mint : amber}>{server} → {found ? '1 pasang' : 'Kosong'}</text>
                 </Reveal>
               </g>
             ))}
@@ -270,13 +270,13 @@ function Recap({ id, tall }: Shot) {
   );
 }
 
-function LastPortion({ id, tall }: Shot) {
+function LastPair({ id, tall }: Shot) {
   const end = id === '06.2';
   return (
     <>
       <StockDiagram shot={end ? previewEnd : preview} tall={tall} />
       <Reveal at={0.1}>
-        <text y={tall ? 129 : 94} fontSize="35" fontWeight="650">{end ? 'Episode 05 · Porsi terakhir' : 'Porsi terakhir'}</text>
+        <text y={tall ? 129 : 94} fontSize="35" fontWeight="650">{end ? 'Episode 05 · Stok terakhir' : 'Stok terakhir'}</text>
       </Reveal>
       <Reveal at={end ? 0 : 7.2}>
         <text y={tall ? 1130 : 660} fontSize="32" fill={amber}>Kok dua-duanya berhasil?</text>
@@ -293,7 +293,7 @@ export function CartStage({ beat, portrait, short }: { beat: Beat; portrait: boo
     <>
       <g transform={`translate(${portrait ? 340 : 640} 0)`}>
         {id.startsWith('01.') ? <Opening {...shot} /> :
-          id.startsWith('06.') ? <LastPortion {...shot} /> : <XRay {...shot} />}
+          id.startsWith('06.') ? <LastPair {...shot} /> : <XRay {...shot} />}
       </g>
       {!short && id < '05.1' && <Takeaways id={id} portrait={portrait} terms={cart.terms} />}
     </>

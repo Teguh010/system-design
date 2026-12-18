@@ -1,12 +1,12 @@
 # Episode 02 — Satu server cukup nggak?
 
-**Draf rekam · JajanYuk · 7 scene · 19 beat · 03:10**
+**Draf rekam · TeguhStore · 7 scene · 19 beat · 03:10**
 
-## 01 · Satu juta orang lapar · 00:00–00:20
+## 01 · Flash sale dimulai · 00:00–00:20
 
-**01.1 · 00:00 · 10 detik** — Buka dengan promo makan siang. Beri jeda setelah pertanyaan.
+**01.1 · 00:00 · 10 detik** — Buka dengan flash sale. Beri jeda setelah pertanyaan.
 
-> Jam dua belas, promo JajanYuk mulai. Satu juta orang langsung pesan barengan. Kalau servernya cuma satu, Budi bakal nunggu berapa lama?
+> Jam dua belas, promo TeguhStore mulai. Satu juta orang langsung pesan barengan. Kalau servernya cuma satu, Budi bakal nunggu berapa lama?
 
 **01.2 · 00:10 · 10 detik** — Kecilkan kasus jadi enam pesanan. Tandai Budi di posisi terakhir.
 
@@ -14,9 +14,9 @@
 
 ## 02 · Seberapa cepat server bekerja? · 00:20–00:50
 
-**02.1 · 00:20 · 10 detik** — Perlihatkan satu slot kerja. Bedakan proses di server dari waktu masak.
+**02.1 · 00:20 · 10 detik** — Perlihatkan satu slot kerja. Bedakan proses di server dari waktu pengemasan.
 
-> Yang kita hitung di sini cuma waktu server nyatet pesanan. Urusan masak nanti dulu. Anggap server ini ngerjain satu pesanan tiap setengah detik.
+> Yang kita hitung di sini cuma waktu server nyatet pesanan. Belum termasuk waktu buat ngepak sepatunya. Anggap server ini ngerjain satu pesanan tiap setengah detik.
 
 **02.2 · 00:30 · 10 detik** — Tunjukkan dua slot berurutan dalam satu detik. Sebut “capacity” pada detik kelima.
 
@@ -86,7 +86,7 @@
 
 **07.1 · 02:50 · 10 detik** — Sorot satu jalur ke dua server. Sisakan dua detik setelah pertanyaan.
 
-> Tapi kalau JajanYuk punya dua server, siapa yang ngatur pesanan Budi masuk ke server yang mana?
+> Tapi kalau TeguhStore punya dua server, siapa yang ngatur pesanan Budi masuk ke server yang mana?
 
 **07.2 · 03:00 · 10 detik** — Tampilkan judul episode berikutnya. Tahan gambar setelah kalimat terakhir.
 

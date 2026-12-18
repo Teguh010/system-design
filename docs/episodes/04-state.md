@@ -4,25 +4,25 @@
 
 **01.1 · 00:00 · 8 detik** — Ikuti tombol tambah sampai jumlahnya berubah.
 
-> Budi baru aja masukin satu nasi goreng ke keranjang. Tuh, udah masuk, kan?
+> Budi baru aja masukin sepasang sepatu ke keranjang. Tuh, udah masuk, kan?
 
 **01.2 · 00:08 · 8 detik** — Refresh dan tahan hasilnya dua detik.
 
-> Sekali Budi refresh, loh, kok kosong? Siapa yang ngapus nasi gorengnya?
+> Sekali Budi refresh, loh, kok kosong? Siapa yang ngapus sepatunya?
 
 **01.3 · 00:16 · 8 detik** — Refresh lagi tanpa menekan tambah.
 
-> Budi coba refresh lagi. Eh, nasi gorengnya muncul lagi! Padahal Budi nggak nambahin apa-apa.
+> Budi coba refresh lagi. Eh, sepatunya muncul lagi! Padahal Budi nggak nambahin apa-apa.
 
 ## 02 · Intip memori server · 00:24–01:23
 
 **02.1 · 00:24 · 10 detik** — Buka kedua server dengan pemindai. Tunjukkan nomor keranjang yang sama.
 
-> Yuk, kita intip isi dua server JajanYuk. Biar gampang diikutin, kita kasih nomor tujuh buat keranjang Budi.
+> Yuk, kita intip isi dua server TeguhStore. Biar gampang diikutin, kita kasih nomor tujuh buat keranjang Budi.
 
 **02.2 · 00:34 · 10 detik** — Ulangi dari keranjang kosong. Ikuti tanda tambah ke A.
 
-> Pas Budi pencet tambah, request-nya masuk ke server A. A nyatet satu nasi goreng di memorinya sendiri.
+> Pas Budi pencet tambah, request-nya masuk ke server A. A nyatet sepasang sepatu di memorinya sendiri.
 
 **02.3 · 00:44 · 10 detik** — Sorot catatan di A, lalu kenalkan istilahnya.
 
@@ -34,7 +34,7 @@
 
 **02.5 · 01:04 · 10 detik** — Tampilkan jawaban B sambil mempertahankan isi A.
 
-> Kosong! B nggak nemu catatan buat keranjang nomor tujuh. Tapi coba lihat A. Nasi goreng Budi masih ada di sana.
+> Kosong! B nggak nemu catatan buat keranjang nomor tujuh. Tapi coba lihat A. Sepatu Budi masih ada di sana.
 
 **02.6 · 01:14 · 9 detik** — Balik ke A. Sorot angka satu di HP.
 
@@ -52,7 +52,7 @@
 
 **03.3 · 01:48 · 9 detik** — Mulai percobaan baru. Tulis lewat A ke database.
 
-> Kita ulang dari awal. Budi tambah satu nasi goreng lewat A. Kali ini A nyatetnya di database.
+> Kita ulang dari awal. Budi tambah sepasang sepatu lewat A. Kali ini A nyatetnya di database.
 
 **03.4 · 01:57 · 9 detik** — Berhenti sebelum B menjawab. Sisakan dua detik.
 
@@ -60,11 +60,11 @@
 
 **03.5 · 02:06 · 9 detik** — B membaca nomor tujuh. Tunggu jawaban sampai ke HP.
 
-> B cari keranjang nomor tujuh di database. Ketemu! Di HP Budi tetap muncul satu porsi nasi goreng.
+> B cari keranjang nomor tujuh di database. Ketemu! Di HP Budi tetap muncul sepasang Vision One.
 
 **03.6 · 02:15 · 8 detik** — Baca ulang lewat A. Pertahankan nomor yang sama.
 
-> Budi refresh sekali lagi. Sekarang A yang jawab. Isinya tetap sama, satu nasi goreng.
+> Budi refresh sekali lagi. Sekarang A yang jawab. Isinya tetap sama, sepasang sepatu.
 
 ## 04 · Ada konsekuensinya · 02:23–02:44
 
@@ -86,11 +86,11 @@
 
 > Begitu pakai shared state, A sama B bisa baca catatan yang sama. Servernya tetap dua. Yang kita ubah cuma tempat nyimpen isi keranjangnya.
 
-## 06 · Porsi terakhir · 03:05–03:22
+## 06 · Stok terakhir · 03:05–03:22
 
 **06.1 · 03:05 · 12 detik** — Munculkan Budi dan Andi lalu sisakan dua detik.
 
-> Sekarang Budi sama Andi sama-sama lihat nasi gorengnya tinggal satu porsi. Mereka pencet pesan barengan. Kok dua-duanya bisa dapat konfirmasi?
+> Sekarang Budi sama Andi sama-sama lihat sepatunya tinggal sepasang. Mereka pencet pesan barengan. Kok dua-duanya bisa dapat konfirmasi?
 
 **06.2 · 03:17 · 5 detik** — Tahan gambar dua konfirmasi.
 

@@ -11,17 +11,17 @@ export const terms = [
 
 // Seconds from the start of each beat. The film, sound cues and presenter share these marks.
 export const timing = {
-  menuTap: 2.5, menuOpen: 4, send: 2.5, lookup: 6, result: 7,
+  catalogTap: 2.5, catalogOpen: 4, send: 2.5, lookup: 6, result: 7,
   price: 5, reload: 5, reloadShort: 1.2, question: 5, pause: 8,
 };
 const marks: Record<string, [string, number][]> = {
   '01.1': [['Di HP Budi', 3]],
-  '02.2': [['ketuk', timing.menuTap], ['Langsung', timing.menuOpen]],
+  '02.2': [['ketuk', timing.catalogTap], ['Langsung', timing.catalogOpen]],
   '03.3': [['Kita lihat', 5]],
   '06.1': [['browser ngirim', timing.send], ['Biar', 5]],
-  '07.2': [['Tiap warung', 3], ['Server', timing.lookup]],
-  '07.3': [['Harga nasi', 3], ['Daftar menu', timing.result]],
-  '09.1': [['Nama makanannya', 4], ['harganya', 7], ['Terus', 9]],
+  '07.2': [['Tiap kategori', 3], ['Server', timing.lookup]],
+  '07.3': [['Harga Vision One', 3], ['Katalog', timing.result]],
+  '09.1': [['Nama sepatunya', 4], ['harganya', 7], ['Terus', 9]],
   '09.2': [['Dia nurunin', timing.price]],
   '10.1': [['ketuk', timing.reload], ['kira-kira', 7]],
   '10.2': [['Server ambil', 3], ['terus ngirim', 8], ['Coba lihat', 10]],
@@ -34,7 +34,7 @@ const cues: Program['sounds'] = {
   '01.1': [[0.12, 'asset'], [0.55, 'typing'], [1.2, 'tap']],
   '01.2': [[0.12, 'typing'], [1.2, 'tap']],
   '02.1': [[0.15, 'asset'], [0.62, 'typing'], [2, 'slot']],
-  '02.2': [[timing.menuTap, 'tap'], [timing.menuOpen, 'received'], [timing.menuOpen + 0.2, 'typing']],
+  '02.2': [[timing.catalogTap, 'tap'], [timing.catalogOpen, 'received'], [timing.catalogOpen + 0.2, 'typing']],
   '02.3': [[0.15, 'typing'], [0.52, 'slot']],
   '03.1': [[0.1, 'asset'], [0.55, 'typing'], [1.2, 'tap']],
   '03.2': [[0.15, 'packet'], [2, 'slot']],

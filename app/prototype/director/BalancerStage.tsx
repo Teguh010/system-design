@@ -6,7 +6,7 @@ import {
 } from './balancer';
 import { bubbleDuration, type Beat } from './episode';
 import { Bar, Reveal } from './Motion';
-import { amber, cyan, mint, Phone, Rice, white } from './Objects';
+import { amber, cyan, mint, Phone, Sneaker, white } from './Objects';
 import { Takeaways } from './Takeaways';
 
 const red = '#ff897b';
@@ -157,13 +157,13 @@ function ForkNote({ id, tall, short }: Shot) {
     '01.1': [5.7, 'Budi · nomor 6'],
     '01.2': [5.1, 'Gimana biar B ikut kebagian?'],
     '02.1': [t.select + travel, 'Budi → server A'],
-    '03.3': [0.2, '✓ Menu udah muncul'],
+    '03.3': [0.2, '✓ Katalog udah muncul'],
     '03.4': short ? [4.5, 'Ganti aturannya?'] : [6.4, '3 request per server'],
     '04.2': [8.6, 'Kalau seri, pilih A'],
     '04.3': [t.prediction, 'A atau B?'],
-    '04.4': [0.2, '✓ Menu udah muncul'],
+    '04.4': [0.2, '✓ Katalog udah muncul'],
     '05.1': [5.7, 'Kirim ke A?'],
-    '05.3': [t.menu, 'Menu Budi muncul'],
+    '05.3': [t.katalog, 'Katalog Budi muncul'],
     '07.1': [8.4, 'Kok kosong?'],
     '07.2': [0, 'Kok kosong?'],
   };
@@ -207,9 +207,9 @@ function Basket({ id, server }: { id: string; server: Server }) {
       <Reveal at={id === '07.2' ? 0 : (full ? t.cartA : t.cartB) + travel}>
         <g transform="translate(-75 146)" fill="none" stroke={full ? mint : amber} strokeWidth="3" strokeLinejoin="round">
           <path d="M-29 -17H-21L-14 11H16L23 -9H-18M-10 19h1M13 19h1" strokeLinecap="round" />
-          {full && <g transform="translate(0 -19) scale(.31)"><Rice /></g>}
+          {full && <g transform="translate(0 -19) scale(.31)"><Sneaker /></g>}
         </g>
-        <text x="40" y="156" fontSize="27" fill={full ? mint : amber}>{full ? '1 porsi' : 'Kosong'}</text>
+        <text x="40" y="156" fontSize="27" fill={full ? mint : amber}>{full ? '1 pasang' : 'Kosong'}</text>
       </Reveal>
     </>
   );
@@ -247,7 +247,7 @@ function Fork({ id, tall, short }: Shot) {
         {direct ? (
           <g>
             <rect x="-66" y="-31" width="132" height="62" rx="17" fill="#06242e" stroke={cyan} strokeWidth="2" />
-            <text y="9" fill={cyan} fontSize="26">Menu</text>
+            <text y="9" fill={cyan} fontSize="26">Katalog</text>
           </g>
         ) : (
           <Reveal at={intro ? t.gate : 0} rise={intro ? 16 : 0}>
@@ -307,7 +307,7 @@ function Speeds({ tall, short, id }: Shot) {
   const spread = tall ? 158 : 292;
   return (
     <>
-      <Heading tall={tall} title={asking ? '1 orang tiap detik' : 'Contoh waktu buka menu'} />
+      <Heading tall={tall} title={asking ? '1 orang tiap detik' : 'Contoh waktu buka katalog'} />
       {servers.map((server, i) => {
         const at = asking ? 0 : short ? (i ? 5 : 2) : (i ? t.speedB : t.speedA);
         const ink = i ? mint : amber;
@@ -356,7 +356,7 @@ function OneConnection({ tall }: { tall: boolean }) {
         <g transform={`translate(${-x} 0) scale(${tall ? 0.7 : 0.85})`}>
           <Phone display="waiting" price="" focus numbered={false} owner={false} highlight={false} />
           <Reveal at={t.close} rise={0}>
-            <Phone display="menu" price="Rp20.000" focus numbered={false} owner={false} highlight={false} />
+            <Phone display="katalog" price="Rp250.000" focus numbered={false} owner={false} highlight={false} />
           </Reveal>
         </g>
         <g transform={`translate(${x} 40)`}><ServerRack /><text y="100" fontSize="30">Server</text></g>
@@ -374,7 +374,7 @@ function OneConnection({ tall }: { tall: boolean }) {
           <Reveal at={6.5}><text y="-43" fontSize="31" fill={amber}>Aktif</text></Reveal>
         </g>
         <Reveal at={t.close}>
-          <text y={tall ? 319 : 245} fontSize="30" fill={mint}>Menu muncul · koneksi ditutup</text>
+          <text y={tall ? 319 : 245} fontSize="30" fill={mint}>Katalog muncul · koneksi ditutup</text>
         </Reveal>
       </g>
     </>
@@ -414,7 +414,7 @@ function Workloads({ tall }: { tall: boolean }) {
   return (
     <>
       <Heading tall={tall} title="Sama-sama 1 koneksi" />
-      {['Lihat menu', 'Kirim video'].map((label, i) => (
+      {['Lihat katalog', 'Kirim video'].map((label, i) => (
         <g key={label} transform={`translate(${(i ? 1 : -1) * (tall ? 156 : 259)} ${tall ? 590 : 380})`}>
           <Reveal at={i ? 3.4 : 0}>
             <rect x="-115" y="-98" width="230" height="196" rx="28" fill="#08242d" stroke={cyan} strokeWidth="2" />
@@ -424,7 +424,7 @@ function Workloads({ tall }: { tall: boolean }) {
                 <path d="M-15 -24 24 0 -15 24Z" fill={amber} />
                 <path d="M-57 -54V54M57 -54V54" strokeDasharray="8 7" />
               </g>
-            ) : <Rice />}
+            ) : <Sneaker />}
             <text y="163" fontSize="31">{label}</text>
           </Reveal>
         </g>

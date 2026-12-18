@@ -2,13 +2,13 @@
 
 ## 01 · Sama banyak, sama sibuk? · 00:00–00:26
 
-**01.1 · 00:00 · 8 detik** [03.1] — Perlihatkan dua waktu tunggu di JajanYuk.
+**01.1 · 00:00 · 8 detik** [03.1] — Perlihatkan dua waktu tunggu di TeguhStore.
 
-> Enam orang buka menu. Lewat server A, butuh enam detik. Lewat B, cuma setengah detik.
+> Enam orang buka katalog. Lewat server A, butuh enam detik. Lewat B, cuma setengah detik.
 
 **01.2 · 00:08 · 10 detik** [03.3] — Ikuti nomor dua dan satu, lalu tunggu sampai nomor enam selesai.
 
-> Tiap detik, satu orang buka menu. Kita bagi gantian ke A dan B. Eh, nomor enam udah dapat menu!
+> Tiap detik, satu orang buka katalog. Kita bagi gantian ke A dan B. Eh, nomor enam udah dapat katalog!
 
 **01.3 · 00:18 · 8 detik** [03.4] — Sorot tiga nomor di A dan tahan sebentar.
 
@@ -22,8 +22,8 @@
 
 **02.2 · 00:38 · 10 detik** [04.5] — Bandingkan di saat yang sama. Tahan angka terakhir.
 
-> Pas orang keenam dapat menu, tadinya masih ada tiga orang yang nunggu. Sekarang tinggal satu. Kita cuma ganti aturannya.
+> Pas orang keenam dapat katalog, tadinya masih ada tiga orang yang nunggu. Sekarang tinggal satu. Kita cuma ganti aturannya.
 
 ## Catatan produksi
 
-- Satu orang membuka satu koneksi sampai menu muncul. Pakai percobaan dan waktu pembanding yang sama dengan naskah lengkap. Di versi ini, putar ulang keenam nomor pada shot 04.4.
+- Satu orang membuka satu koneksi sampai katalog muncul. Pakai percobaan dan waktu pembanding yang sama dengan naskah lengkap. Di versi ini, putar ulang keenam nomor pada shot 04.4.

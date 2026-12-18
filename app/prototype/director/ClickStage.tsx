@@ -35,8 +35,8 @@ function Highlight({
   );
 }
 
-const price = 'Rp25.000',
-  promo = 'Rp20.000';
+const price = 'Rp500.000',
+  promo = 'Rp250.000';
 
 // Let the bubble introduce a term before leaving a label on the object.
 function RevealLabel({ id }: { id: string }) {
@@ -154,7 +154,7 @@ function Comparison({ id, portrait }: { id: string; portrait: boolean }) {
               {owner ? 'Bu Siti' : 'HP Budi'}
             </text>
             <Phone
-              display={id === '10.1' && !owner ? 'reload' : 'menu'}
+              display={id === '10.1' && !owner ? 'reload' : 'katalog'}
               owner={owner}
               focus={focus}
               price={amount}
@@ -166,7 +166,7 @@ function Comparison({ id, portrait }: { id: string; portrait: boolean }) {
               <g>
                 <set attributeName="visibility" to="hidden" begin={timing.price + 's'} fill="freeze" />
                 <rect x="-116" y="46" width="232" height="110" fill="#06131b" />
-                <text y="83" fontSize="39" fill={amber} fontWeight="700">
+                <text y="83" fontSize="35" fill={amber} fontWeight="700">
                   {price}
                 </text>
                 <text y="136" fontSize="21">
@@ -201,7 +201,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
             ? 'raw'
             : id === '03.2' || id === '02.1' || id === '05.3'
               ? 'button'
-              : 'menu';
+              : 'katalog';
     return (
       <g transform={place(mid, v ? 1.7 : 1.31)}>
         <Phone display={view} price={price} owner={false} numbered={id === '05.3'} highlight={false} focus />
@@ -211,9 +211,9 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
         {id === '02.3' && <ellipse cy="69" rx="115" ry="28" stroke={amber} strokeWidth="2" fill="none" />}
         {id === '02.2' && (
           <g>
-            <set attributeName="visibility" to="hidden" begin={timing.menuOpen + 's'} fill="freeze" />
+            <set attributeName="visibility" to="hidden" begin={timing.catalogOpen + 's'} fill="freeze" />
             <Phone display="button" price={price} owner={false} focus={false} numbered={false} highlight={false} />
-            <Highlight y={128} start={timing.menuTap - 0.8} />
+            <Highlight y={128} start={timing.catalogTap - 0.8} />
           </g>
         )}
       </g>
@@ -260,7 +260,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           />
         )}
         <Phone
-          display={repeat ? 'menu' : id >= '06.1' ? 'waiting' : 'button'}
+          display={repeat ? 'katalog' : id >= '06.1' ? 'waiting' : 'button'}
           price={price}
           owner={false}
           numbered={id >= '05.3'}
@@ -330,13 +330,13 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           begin={id === '06.1' ? timing.send : 0}
           part={id === '06.1' ? 'start' : id === '06.2' ? 'hold' : 'end'}
           introduce={id}
-          caption={id === '06.3' ? 'Request' : id === '06.2' ? 'Minta menu · 17' : 'Pesan'}
+          caption={id === '06.3' ? 'Request' : id === '06.2' ? 'Katalog · 17' : 'Pesan'}
         />
       )}
       {lookup && (
         <Route
           {...path2}
-          caption={id === '07.2' ? 'Cari 17' : id === '07.3' ? 'Menu 17' : ''}
+          caption={id === '07.2' ? 'Cari 17' : id === '07.3' ? 'Katalog 17' : ''}
           back={id === '07.3'}
           begin={id === '07.3' ? timing.result : id === '07.2' ? timing.lookup : 0}
         />
@@ -347,7 +347,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           back
           part={id === '08.2' ? 'start' : 'end'}
           introduce={id}
-          caption={id === '08.2' ? 'Rp25.000' : 'Response'}
+          caption={id === '08.2' ? 'Rp500.000' : 'Response'}
         />
       )}
       {(id === '07.4' || id === '08.1' || id === '08.2') && (
@@ -360,14 +360,14 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           paintOrder="stroke"
           fontSize="24"
         >
-          Nasi goreng · {price}
+          Vision One · {price}
         </text>
       )}
       {repeat && (
         <>
           <g>
             <set attributeName="visibility" to="hidden" begin="3s" fill="freeze" />
-            <Route {...path1} caption="Menu 17" seconds={3} />
+            <Route {...path1} caption="Katalog 17" seconds={3} />
           </g>
           <g>
             <set attributeName="visibility" to="hidden" begin="6s" fill="freeze" />
@@ -375,7 +375,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           </g>
           <g>
             <set attributeName="visibility" to="hidden" begin="9s" fill="freeze" />
-            <Route {...path2} back caption="Rp20.000" begin={6} seconds={3} />
+            <Route {...path2} back caption="Rp250.000" begin={6} seconds={3} />
           </g>
           <Route {...path1} back caption={promo} begin={9} seconds={2.5} />
         </>
@@ -442,7 +442,7 @@ function Arrow({ x, y, length, angle, begin, back, active }: {
 }
 
 export function Recap({ portrait: v, returning }: { portrait: boolean; returning: boolean }) {
-  const price = 'Rp20.000';
+  const price = 'Rp250.000';
   return (
     <>
       <g opacity={returning ? 1 : 0}>
@@ -455,7 +455,7 @@ export function Recap({ portrait: v, returning }: { portrait: boolean; returning
           {returning && (
             <g opacity="0">
               <set attributeName="opacity" to="1" begin="6s" fill="freeze" />
-              <Phone display="menu" price={price} owner={false} numbered highlight={false} focus />
+              <Phone display="katalog" price={price} owner={false} numbered highlight={false} focus />
             </g>
           )}
         </g>
@@ -468,7 +468,7 @@ export function Recap({ portrait: v, returning }: { portrait: boolean; returning
           <Database open price={price} />
         </g>
         <g fontSize="24">
-          <text x={v ? 115 : 870} y={v ? 828 : 267} fill={cyan}>Cari menu</text>
+          <text x={v ? 115 : 870} y={v ? 828 : 267} fill={cyan}>Cari katalog</text>
           <text x={v ? 488 : 870} y={v ? 828 : 471} fill={mint}>{price}</text>
         </g>
         <Arrow x={v ? 243 : 294} y={v ? 389 : 321} length={v ? 136 : 216} angle={v ? 90 : 0} begin={5} back={false} active={!returning} />

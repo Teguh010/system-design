@@ -68,7 +68,7 @@ function scene(title: string, run: ReturnType<typeof trial>, offset: number, tim
 
 export type Scene = ReturnType<typeof scene>;
 const scenes: Record<string, Scene> = {
-  '01.1': scene('Cuma mau satu porsi', double, 0, [3, 3.55, 4.4, 4.95, 5.9, 6.45], .67),
+  '01.1': scene('Cuma mau sepasang sepatu', double, 0, [3, 3.55, 4.4, 4.95, 5.9, 6.45], .67),
   '01.2': scene('Dua pesanan buat Budi?', double, 6, []),
   '01.3': scene('Putar balik', double, 6, [1.1, 1.65, 2.35, 2.9, 3.5, 4.05], .5, true),
   '02.1': scene('Coba sekali pencet', lost, 0, [2.2, 6.2], 2),

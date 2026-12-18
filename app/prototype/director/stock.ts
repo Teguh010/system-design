@@ -66,8 +66,8 @@ function shot(title: string, events: Event[], offset: number, times: number[], t
 export type Shot = ReturnType<typeof shot>;
 const fast = [3.75, 4.18, 4.61, 5.04, 5.47, 5.9, 6.33];
 const shots: Record<string, Shot> = {
-  '01.1': shot('Porsi terakhir', race, 0, fast, .38),
-  '01.2': shot('Satu porsi buat siapa?', race, 7, []),
+  '01.1': shot('Stok terakhir', race, 0, fast, .38),
+  '01.2': shot('Sepasang sepatu buat siapa?', race, 7, []),
   '01.3': shot('Perhatiin angka stok', race, 7, [1, 1.55, 2.1, 2.65, 3.2, 3.75, 4.3], .5, true),
   '02.1': shot('Dua pesanan masuk', race, 0, [2.2], 1.65),
   '02.2': shot('A baru baca stok', race, 1, [2.6], 1.65),
@@ -82,17 +82,17 @@ const shots: Record<string, Shot> = {
   '04.2': shot('Satu langkah di database', safe, 0, []),
   '04.3': shot('Budi duluan. Andi gimana?', safe, 0, [2.5], 1.65),
   '04.4': shot('Cek dan kurangi sekaligus', safe, 1, [1.3, 3, 5.7, 7.8], 1.2),
-  '04.5': shot('Siapa yang dapat porsi?', safe, 5, []),
+  '04.5': shot('Siapa yang dapat sepatu?', safe, 5, []),
   '04.6': shot('Kalau Andi duluan?', swapped, 0, [1, 2, 3.4, 5, 6.5]),
   '05.1': shot('Dua konfirmasi', race, 0, [1.1, 2.6, 4, 6, 7, 8, 9]),
-  '05.2': shot('Satu porsi, satu konfirmasi', safe, 0, [1, 3, 4.3, 6.3, 7.6]),
+  '05.2': shot('1 pasang, 1 konfirmasi', safe, 0, [1, 3, 4.3, 6.3, 7.6]),
   '06.1': shot('Budi cuma mau satu', race, 0, []),
   '06.2': shot('Episode 06 · Pesanan dobel?', race, 0, []),
 };
 const clips: Record<string, Shot> = {
   '02.4': shot('Perhatiin stoknya', race, 0, [1, 2.6, 6.7], .95),
   '03.2': shot('Dua kali nulis nol', race, 3, [1.15, 2.4, 4.2, 6.6], .9),
-  '04.4': shot('Satu porsi, satu konfirmasi', safe, 0, [0.85, 1.7, 2.7, 4.8, 6.1]),
+  '04.4': shot('1 pasang, 1 konfirmasi', safe, 0, [0.85, 1.7, 2.7, 4.8, 6.1]),
 };
 export const shotFor = (id: string, short: boolean) => (short && clips[id]) || shots[id]!;
 export const joinAt = 4;
@@ -118,13 +118,13 @@ function track(source: Record<string, Shot>) {
 }
 
 // Same race as 05, compressed to fit the closing question in 04.
-export const preview = shot('Porsi terakhir', race, 0, [5.46, 5.75, 6.04, 6.33, 6.62, 6.91, 7.2], .26);
+export const preview = shot('Stok terakhir', race, 0, [5.46, 5.75, 6.04, 6.33, 6.62, 6.91, 7.2], .26);
 export const previewEnd = shots['01.2']!;
 export const previewSounds = foley(preview);
 
 export const stock: Program = {
   full: {
-    title: 'Satu porsi, kok dua orang berhasil pesan?', file: '05-porsi-terakhir.md', count: 22, seconds: 208,
+    title: 'Sepasang sepatu, kok dua orang berhasil pesan?', file: '05-stok-terakhir.md', count: 22, seconds: 208,
     pauses: { '01.2': 2, '02.3': 3, '04.3': 2, '06.1': 2 },
     marks: {
       '01.1': [['Budi sama', 3.35], ['Loh,', 6.5]],
@@ -142,7 +142,7 @@ export const stock: Program = {
     },
   },
   short: {
-    title: 'Satu porsi, dua konfirmasi?', file: '05-dua-konfirmasi.md', count: 6, seconds: 53,
+    title: 'Sepasang sepatu, dua konfirmasi?', file: '05-dua-konfirmasi.md', count: 6, seconds: 53,
     marks: {
       '01.1': [['Budi sama', 3.35], ['Kok', 6.5]], '01.2': [['Coba', 3.4]],
       '01.3': [['Sebelum', 3], ['server B', 5.9]], '01.4': [['B juga', 3], ['Akhirnya', 6.4]],
