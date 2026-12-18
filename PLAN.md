@@ -35,7 +35,7 @@ Kalimat penghubung yang bisa dipakai lintas episode:
 | P2 · Episode 01 | Siap direkam menurut kreator | [Lengkap 06:10](http://localhost:3000/prototype/director/) dan [versi 00:41](http://localhost:3000/prototype/director/?cut=short). |
 | P3 · Arsitektur produksi | Implementasi awal | Katalog dan pemutar bersama. Tampilan khusus per episode. |
 | P4 · Kurikulum | Draf | [Delapan episode pembuka dan sepuluh jalur materi](docs/kurikulum.md). |
-| P5 · Produksi rutin | Draf di Director | [Episode 02](http://localhost:3000/prototype/director/02/) sampai [Episode 05](http://localhost:3000/prototype/director/05/) tersedia dalam versi lengkap dan singkat. Berikutnya, Budi menekan tombol pesan dua kali. |
+| P5 · Produksi rutin | Draf di Director | [Episode 02](http://localhost:3000/prototype/director/02/) sampai [Episode 06](http://localhost:3000/prototype/director/06/) tersedia dalam versi lengkap dan singkat. Berikutnya, hasil pencarian yang datang tidak berurutan. |
 
 ## 2. Standar visual yang sudah disepakati
 
@@ -169,6 +169,7 @@ Di Episode 05, posisi Budi dan Andi tetap sama meskipun giliran mereka dibalik. 
 | 03 · Load Balancer | Enam nomor bercabang ke A atau B. Nomor yang sudah dapat menu mendapat centang. Putar ulang dengan aturan berbeda. | Saat nomor enam selesai, siapa yang masih nunggu di setiap percobaan? |
 | 04 · State | Buka isi memori A dan B berdampingan, lalu pindahkan keranjang yang sama ke penyimpanan bersama. | Di mana keranjang Budi disimpan dan server mana yang bisa membacanya? |
 | 05 · Porsi terakhir | Bekukan dua konfirmasi, putar balik lalu perlambat pembacaan stok. Satukan cek dan kurangi dalam satu operasi. | Kapan kedua server membaca satu? Kenapa setelah perbaikan hanya satu pesanan yang berhasil? |
+| 06 · Pesanan dobel | Ikuti tiket K7 saat konfirmasi hilang. Cap tiket kedua dengan nomor pesanan yang sudah tersimpan. Ulangi dengan K8 untuk pesanan baru. | Berapa ketukan, berapa request, dan berapa pesanan yang benar-benar tercatat? |
 
 ### 3.2 Rekaman
 
@@ -229,5 +230,6 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 - **03 · Udah punya dua server, kok masih lemot?** [Lengkap 03:46](http://localhost:3000/prototype/director/03/) dan [singkat 00:48](http://localhost:3000/prototype/director/03/?cut=short). Bandingkan Round Robin dan Least Connections saat A butuh 6 detik dan B butuh 0,5 detik. Pada detik 5,5 ada tiga orang yang masih menunggu di percobaan pertama dan satu di percobaan kedua. Ini hasil simulasi satu koneksi per orang. Perlihatkan Health Check saat A berhenti menjawab. Lihat [simulasi](app/prototype/director/balancer.ts) dan [animasi](app/prototype/director/BalancerStage.tsx).
 - **04 · Kok keranjang Budi hilang pas refresh?** [Lengkap 03:22](http://localhost:3000/prototype/director/04/) dan [singkat 00:51](http://localhost:3000/prototype/director/04/?cut=short). X-Ray memperlihatkan Local State dan Shared State pada keranjang nomor 7. Rute A → B → A tetap sama. Bedakan keranjang kosong dan data yang gagal dimuat. Lihat [naskah](docs/episodes/04-state.md) dan [potongan vertikal](docs/episodes/04-keranjang.md).
 - **05 · Satu porsi, kok dua orang berhasil pesan?** [Lengkap 03:28](http://localhost:3000/prototype/director/05/) dan [singkat 00:53](http://localhost:3000/prototype/director/05/?cut=short). Ulangi konflik Budi dan Andi dari trailer. Tunjukkan Race Condition, lalu gunakan Atomic Operation untuk mengurangi stok hanya jika tersedia. Lihat [naskah](docs/episodes/05-porsi-terakhir.md), [versi singkat](docs/episodes/05-dua-konfirmasi.md), [simulasi](app/prototype/director/stock.ts) dan [visual](app/prototype/director/StockStage.tsx).
-- **06 · Pesanan dobel.** Kali ini stok cukup. Budi hanya mau satu porsi. Selidiki apa yang terjadi saat dua request mewakili satu pesanan yang sama.
+- **06 · Tombolnya kepencet dua kali, pesanannya dobel?** [Lengkap 03:38](http://localhost:3000/prototype/director/06/) dan [singkat 00:52](http://localhost:3000/prototype/director/06/?cut=short). Bedakan ketukan, pengiriman ulang dan pesanan yang tercatat. Bahas Retry, Idempotency Key dan Idempotency. A dan B membaca hasil dari database yang sama. Lihat [naskah](docs/episodes/06-pesanan-dobel.md), [versi singkat](docs/episodes/06-satu-ketukan.md), [simulasi](app/prototype/director/retry.ts) dan [visual](app/prototype/director/RetryStage.tsx).
+- **07 · Kok hasil pencarian malah mundur?** Budi mengetik “nasi”, lalu “nasi goreng”. Perlihatkan respons pencarian lama yang datang belakangan dan cara menjaga hasil terbaru di layar.
 - **Setelah publikasi.** Lihat retensi awal dan bagian yang sering diulang. Gunakan pertanyaan pemula sebagai masukan untuk materi berikutnya. Pilih tautan terbaik sesuai posisi pekerjaan yang dituju.
