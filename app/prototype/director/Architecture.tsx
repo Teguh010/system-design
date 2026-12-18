@@ -21,18 +21,23 @@ export const milestones = ['Satu pesanan', 'Scaling', 'Load Balancer', 'Caching'
 const introduced: Record<Part, number> = { phone: 0, a: 0, db: 0, b: 1, balancer: 2, cache: 3, queue: 4 };
 const revealAt = [0, 5, 3, 4, 5, 1.5];
 
+export function Splitter() {
+  return (
+    <g fill="#082631" stroke={mint} strokeWidth="3" strokeLinejoin="round">
+      <path d="M-52 0 0 -46 52 0 0 46Z" />
+      <path d="M-25 0H-7L8 -15H19M-7 0L8 15H19M13 -21l6 6 -6 6M13 9l6 6 -6 6" fill="none" />
+    </g>
+  );
+}
+
 function Node({ part }: { part: Part }) {
   if (part === 'phone') return <g transform="scale(.36)"><Phone display="button" price="" focus numbered={false} owner={false} highlight={false} /></g>;
   if (part === 'db') return <g transform="translate(0 24) scale(.57)"><Ground radius={115} active /><Database open={false} price="" /></g>;
   if (part === 'a' || part === 'b') return <g transform="translate(0 29) scale(.53)"><Ground radius={115} active /><Rack busy /></g>;
+  if (part === 'balancer') return <Splitter />;
   return (
     <g fill="#082631" stroke={mint} strokeWidth="3" strokeLinejoin="round">
-      {part === 'balancer' ? (
-        <>
-          <path d="M-52 0 0 -46 52 0 0 46Z" />
-          <path d="M-25 0H-7L8 -15H19M-7 0L8 15H19M13 -21l6 6 -6 6M13 9l6 6 -6 6" fill="none" />
-        </>
-      ) : part === 'cache' ? (
+      {part === 'cache' ? (
         <>
           <rect x="-50" y="-36" width="100" height="72" rx="12" />
           <path d="M6 -26 -17 4H0L-6 26 17 -5H0Z" fill={amber} stroke={amber} />

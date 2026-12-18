@@ -1,6 +1,6 @@
 # Kurikulum channel Scale Lab
 
-Buka dengan trailer JajanYuk, lalu ikuti perjalanan satu klik. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 02 masih usulan produksi.
+Buka dengan trailer JajanYuk, lalu ikuti perjalanan satu klik. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 03 masih usulan produksi. Mulai Episode 03, ikuti [acuan diksi, tempo narasi dan animasi khas](../PLAN.md#acuan-wajib-mulai-episode-03).
 
 ## Musim pembuka · Di balik pesanan Budi
 
@@ -9,7 +9,7 @@ Buka dengan trailer JajanYuk, lalu ikuti perjalanan satu klik. Setelah empat epi
 | [00 · Trailer](episodes/00-kenapa-system-design.md) | Satu porsi, kok dua pembeli dapat konfirmasi? | Perlihatkan masalah stok, peta sistem yang bertumbuh, lalu perbaiki cara memesan porsi terakhir. |
 | [01 · Satu klik](episodes/01-kamu-klik-website.md) | Kok harga di dua HP beda? | Ikuti satu request dan response. Penonton bisa menjelaskan kenapa layar yang sudah terbuka masih menampilkan harga lama. |
 | [02 · Kapasitas](episodes/02-satu-server.md) | Satu server cukup nggak? | Ulangi enam pesanan dengan satu dan dua server. Bedakan waktu menunggu dan waktu memproses. |
-| 03 · Load balancer | Siapa yang milih server buat pesanan Budi? | Kirim enam request bergiliran ke A dan B. Perlambat B, lalu bandingkan jumlah request dengan pekerjaan yang masih aktif. |
+| [03 · Load Balancer](episodes/03-load-balancer.md) | Udah punya dua server, kok masih lemot? | Ikuti enam orang yang buka menu saat A lambat. Bandingkan siapa yang masih menunggu dengan Round Robin dan Least Connections. Tunjukkan fungsi Health Check saat A mati. [Versi singkat](episodes/03-bagi-tugas.md). |
 | 04 · State | Kok isi keranjang Budi hilang pas refresh? | Tulis di memori A, baca dari B, lalu ulangi dengan penyimpanan bersama. Jelaskan biaya akses tambahan. |
 | 05 · Database | Kenapa dua orang bisa dapat porsi terakhir? | Selang-selingkan dua pembacaan stok dan dua perubahan. Ulangi dengan pengurangan bersyarat yang atomik. |
 | 06 · Backend | Tombolnya kepencet dua kali, pesanannya dobel? | Hilangkan balasan pertama. Kirim ulang dengan ID operasi yang sama dan perlihatkan penyimpanan hasil untuk mencegah duplikasi. |

@@ -40,6 +40,10 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, te
 }
 
 function TermIcon({ name }: { name: string }) {
+  if (name === 'Load Balancer') return <path d="M-16 0H-5L6 -11H16M10 -16l6 5 -6 5M-5 0L6 11H16M10 6l6 5 -6 5" />;
+  if (name === 'Round Robin') return <path d="M-13 -4A14 14 0 0 1 13 -4M13 -12v8H5M13 4A14 14 0 0 1 -13 4M-13 12V4H-5" />;
+  if (name === 'Least Connections') return <path d="M-15 -10H14M-15 0H4M-15 10H-6M7 7l4 4 6 -8" />;
+  if (name === 'Health Check') return <path d="M-16 0h7l5 -13 7 26 5 -13h8" />;
   if (name === 'System Design') return <path d="M-6 -15H6V-6H-6ZM0 -6V1H-11V6M0 1H11V6M-16 6H-6V15H-16ZM6 6H16V15H6Z" />;
   if (name === 'Queue') return <path d="M-15 -5h7V5h-7ZM-4 -5h7V5h-7ZM7 -5h7V5H7Z" />;
   if (name === 'Capacity') return <path d="M-15 8a15 15 0 0 1 30 0M0 8l8 -13" />;
@@ -114,7 +118,11 @@ export function Takeaways({ id, portrait, terms, targets, stagger = 0.12 }: {
               <g className="dr-term-icon" transform="translate(-75 0)" stroke={ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none">
                 <TermIcon name={name} />
               </g>
-              <text x="17" y="9" fontWeight="650" fontSize={Math.min(28, 222 / name.length)} fill={ink}>{name}</text>
+              {name === 'Least Connections' ? (
+                <text x="17" y="-3" fontWeight="650" fontSize="20" fill={ink}>Least<tspan x="17" dy="21">Connections</tspan></text>
+              ) : (
+                <text x="17" y="9" fontWeight="650" fontSize={Math.min(28, 222 / name.length)} fill={ink}>{name}</text>
+              )}
             </g>
           </g>
         );
