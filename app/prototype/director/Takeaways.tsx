@@ -40,6 +40,7 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, te
 }
 
 function TermIcon({ name }: { name: string }) {
+  if (name === 'Request ID') return <path d="M-5 -14L-10 14M10 -14L5 14M-13 -6H14M-14 6H13" />;
   if (name === 'Retry') return <path d="M-13 -4A14 14 0 1 1 -11 8M-14 -13v10h10" />;
   if (name === 'Idempotency Key') return <path d="M-3 2a9 9 0 1 1 5 -5L16 11l-5 5 -4 -4 2 -2 -4 -4 -2 2Z" />;
   if (name === 'Idempotency') return <path d="M-16 -10h6l9 10h16M-16 10h6l9 -10M9 -6l6 6 -6 6" />;

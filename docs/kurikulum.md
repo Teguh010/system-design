@@ -1,6 +1,6 @@
 # Kurikulum channel Scale Lab
 
-Buka dengan trailer Vision Store, lalu ikuti perjalanan satu klik. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 06 masih usulan produksi. Ikuti [acuan diksi, tempo narasi dan animasi khas](../PLAN.md#acuan-wajib-mulai-episode-03) serta [kontinuitas visual dan slow motion](../PLAN.md#acuan-tambahan-mulai-episode-05).
+Buka dengan trailer Vision Store, lalu ikuti perjalanan satu klik. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 07 masih usulan produksi. Ikuti [acuan diksi, tempo narasi dan animasi khas](../PLAN.md#acuan-wajib-mulai-episode-03) serta [kontinuitas visual dan slow motion](../PLAN.md#acuan-tambahan-mulai-episode-05).
 
 ## Musim pembuka · Di balik pesanan Andi
 
@@ -13,7 +13,7 @@ Buka dengan trailer Vision Store, lalu ikuti perjalanan satu klik. Setelah empat
 | [04 · State](episodes/04-state.md) | Kok isi keranjang Andi hilang pas refresh? | Tulis di memori A, baca dari B, lalu ulangi dengan penyimpanan bersama. Jelaskan biaya akses tambahan. [Versi singkat](episodes/04-keranjang.md). |
 | [05 · Database](episodes/05-stok-terakhir.md) | Sepasang sepatu, kok dua orang berhasil pesan? | Putar balik dua konfirmasi. Perlambat dua pembacaan stok dan dua penulisan nol. Ulangi dengan pengurangan bersyarat yang atomik. [Versi singkat](episodes/05-dua-konfirmasi.md). |
 | [06 · Backend](episodes/06-pesanan-dobel.md) | Tombolnya kepencet dua kali, pesanannya dobel? | Hilangkan balasan pertama. Ulangi dengan kunci yang sama, lalu gunakan kunci baru untuk pesanan berikutnya. [Versi singkat](episodes/06-satu-ketukan.md). |
-| 07 · Frontend | Kenapa hasil pencarian malah mundur? | Balik urutan datangnya dua response. Terapkan hanya hasil pencarian terbaru. |
+| [07 · Frontend](episodes/07-hasil-pencarian.md) | Cari sepatu lari, kok muncul sepatu futsal? | Balik urutan dua response. Pakai Request ID di aplikasi untuk menjaga hasil pencarian terbaru. [Versi singkat](episodes/07-sepatu-futsal.md). |
 | 08 · Cache | Harga lama masih muncul setelah refresh? | Bandingkan salinan layar di 01 dengan cache di server. Simpan promo, lalu hapus entri lama dan ulangi request. |
 
 ## Jalur lanjutan

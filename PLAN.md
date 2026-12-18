@@ -54,7 +54,7 @@ Kalimat penghubung yang bisa dipakai lintas episode:
 | P2 · Episode 01 | Siap direkam menurut kreator | [Lengkap 06:10](http://localhost:3000/prototype/director/) dan [versi 00:41](http://localhost:3000/prototype/director/?cut=short). |
 | P3 · Arsitektur produksi | Implementasi awal | Katalog dan pemutar bersama. Tampilan khusus per episode. |
 | P4 · Kurikulum | Draf | [Delapan episode pembuka dan sepuluh jalur materi](docs/kurikulum.md). |
-| P5 · Produksi rutin | Draf di Director | [Episode 02](http://localhost:3000/prototype/director/02/) sampai [Episode 06](http://localhost:3000/prototype/director/06/) tersedia dalam versi lengkap dan singkat. Berikutnya, hasil pencarian yang datang tidak berurutan. |
+| P5 · Produksi rutin | Draf di Director | [Episode 02](http://localhost:3000/prototype/director/02/) sampai [Episode 07](http://localhost:3000/prototype/director/07/) tersedia dalam versi lengkap dan singkat. Berikutnya, harga lama di cache server. |
 
 ## 2. Standar visual yang sudah disepakati
 
@@ -189,6 +189,7 @@ Di Episode 05, posisi Andi dan Alex tetap sama meskipun giliran mereka dibalik. 
 | 04 · State | Buka isi memori A dan B berdampingan, lalu pindahkan keranjang yang sama ke penyimpanan bersama. | Di mana keranjang Andi disimpan dan server mana yang bisa membacanya? |
 | 05 · Stok terakhir | Bekukan dua konfirmasi, putar balik lalu perlambat pembacaan stok. Satukan cek dan kurangi dalam satu operasi. | Kapan kedua server membaca satu? Kenapa setelah perbaikan hanya satu pesanan yang berhasil? |
 | 06 · Pesanan dobel | Ikuti tiket K7 saat konfirmasi hilang. Cap tiket kedua dengan nomor pesanan yang sudah tersimpan. Ulangi dengan K8 untuk pesanan baru. | Berapa ketukan, berapa request, dan berapa pesanan yang benar-benar tercatat? |
+| 07 · Pencarian | Ikuti dua jalur berwarna dari HP sampai respons kembali. Bandingkan nomor hasil dengan nomor pencarian terbaru, lalu balik urutan balasan. | Balasan mana yang boleh mengubah layar? Apa yang muncul kalau hasil lama tiba saat hasil baru belum siap? |
 
 ### 3.2 Rekaman
 
@@ -250,5 +251,6 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 - **04 · Kok keranjang Andi hilang pas refresh?** [Lengkap 03:22](http://localhost:3000/prototype/director/04/) dan [singkat 00:51](http://localhost:3000/prototype/director/04/?cut=short). X-Ray memperlihatkan Local State dan Shared State pada keranjang nomor 7. Rute A → B → A tetap sama. Bedakan keranjang kosong dan data yang gagal dimuat. Lihat [naskah](docs/episodes/04-state.md) dan [potongan vertikal](docs/episodes/04-keranjang.md).
 - **05 · Sepasang sepatu, kok dua orang berhasil pesan?** [Lengkap 03:28](http://localhost:3000/prototype/director/05/) dan [singkat 00:53](http://localhost:3000/prototype/director/05/?cut=short). Ulangi konflik Andi dan Alex dari trailer. Tunjukkan Race Condition, lalu gunakan Atomic Operation untuk mengurangi stok hanya jika tersedia. Lihat [naskah](docs/episodes/05-stok-terakhir.md), [versi singkat](docs/episodes/05-dua-konfirmasi.md), [simulasi](app/prototype/director/stock.ts) dan [visual](app/prototype/director/StockStage.tsx).
 - **06 · Tombolnya kepencet dua kali, pesanannya dobel?** [Lengkap 03:38](http://localhost:3000/prototype/director/06/) dan [singkat 00:52](http://localhost:3000/prototype/director/06/?cut=short). Bedakan ketukan, pengiriman ulang dan pesanan yang tercatat. Bahas Retry, Idempotency Key dan Idempotency. A dan B membaca hasil dari database yang sama. Lihat [naskah](docs/episodes/06-pesanan-dobel.md), [versi singkat](docs/episodes/06-satu-ketukan.md), [simulasi](app/prototype/director/retry.ts) dan [visual](app/prototype/director/RetryStage.tsx).
-- **07 · Kok hasil pencarian malah mundur?** Andi mengetik “shoes”, lalu “shoes for running”. Perlihatkan respons pencarian lama yang datang belakangan dan cara menjaga hasil terbaru di layar.
+- **07 · Cari sepatu lari, kok muncul sepatu futsal?** [Lengkap 03:25](http://localhost:3000/prototype/director/07/) dan [singkat 00:52](http://localhost:3000/prototype/director/07/?cut=short). Andi mengetik “shoes”, lalu “shoes for running”. Perlihatkan Race Condition di HP, lalu gunakan Request ID untuk mengenali pencarian terbaru sejak dikirim. Lihat [naskah](docs/episodes/07-hasil-pencarian.md), [versi singkat](docs/episodes/07-sepatu-futsal.md), [simulasi](app/prototype/director/search.ts) dan [visual](app/prototype/director/SearchStage.tsx).
+- **08 · Harga lama setelah refresh.** Lanjutkan dari HP Andi yang masih menampilkan $100 meski Sarah sudah memasang harga $50. Bandingkan salinan lama di layar pada Episode 01 dengan salinan di cache server. Ulangi setelah entri cache lama dihapus.
 - **Setelah publikasi.** Lihat retensi awal dan bagian yang sering diulang. Gunakan pertanyaan pemula sebagai masukan untuk materi berikutnya. Pilih tautan terbaik sesuai posisi pekerjaan yang dituju.
