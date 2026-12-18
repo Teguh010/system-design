@@ -1,5 +1,6 @@
+import { digitalClip, type Digital } from './digital';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { elapsedAt, bubbleDuration, type Program, type Term, type Timeline } from './episode';
+import { elapsedAt, bubbleDuration, type Program, type Sound, type Term, type Timeline } from './episode';
 
 type Tone = [delay: number, fromHz: number, toHz: number, duration: number, peak: number, wave?: OscillatorType];
 
@@ -97,14 +98,26 @@ export function useSoundtrack(
     const elapsed = elapsedAt(timeline, Date.now()) - offset;
     const now = ctx.currentTime;
     const cues = (short && program.shortSounds?.[shot]) || program.sounds[shot] || [];
-    const events: [number, Tone[]][] = cues.map(([at, effect]) => [at, effects[effect]]);
-    if (term) {
-      const at = term.at;
-      events.push([at, coin], [at + bubbleDuration, tap]);
+    const events: [number, Sound | 'coin', number?][] = [...cues];
+    if (term) events.push([term.at, 'coin'], [term.at + bubbleDuration, 'tap']);
+    const sources: AudioScheduledSourceNode[] = [];
+    for (const [at, sound, duration] of events) {
+      const late = elapsed - at;
+      const start = now + Math.max(0, -late) / timeline.rate;
+      if (sound === 'coin' || sound in effects) {
+        if (late <= 0.1) sources.push(...play(ctx, sound === 'coin' ? coin : effects[sound as keyof typeof effects], start));
+        continue;
+      }
+      // Resume the moving part of an effect on seek, without replaying past hits.
+      if (late >= (duration ?? 0.1)) continue;
+      const source = ctx.createBufferSource();
+      const variant = Math.round(at * 17 + Number(shot.split('.')[1])) % 4;
+      source.buffer = digitalClip(ctx, sound as Digital, variant);
+      source.connect(ctx.destination);
+      if (duration) source.playbackRate.value = timeline.rate / duration;
+      source.start(start, duration ? Math.max(0, late) / duration : 0);
+      sources.push(source);
     }
-    const sources = events.flatMap(([at, tones]) =>
-      at < elapsed - 0.1 ? [] : play(ctx, tones, now + Math.max(0, at - elapsed) / timeline.rate),
-    );
     return () => {
       if (ctx.state !== 'closed') sources.forEach((source) => source.stop());
     };

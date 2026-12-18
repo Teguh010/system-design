@@ -1,3 +1,5 @@
+import type { Digital } from './digital';
+
 export interface Beat {
   id: string;
   shot: string;
@@ -20,7 +22,8 @@ export interface Term {
   tallY?: number;
 }
 
-export type Sound = 'tap' | 'send' | 'server' | 'read' | 'reply' | 'received' | 'pop' | 'pressure';
+export type Sound = Digital | 'tap' | 'send' | 'server' | 'read' | 'reply' | 'received' | 'pop' | 'pressure';
+export type SoundCue = [at: number, sound: Sound, duration?: number];
 export interface Cut {
   title: string;
   file: string;
@@ -33,8 +36,8 @@ export interface Program {
   full: Cut;
   short: Cut;
   terms: readonly Term[];
-  sounds: Record<string, [number, Sound][]>;
-  shortSounds?: Record<string, [number, Sound][]>;
+  sounds: Record<string, SoundCue[]>;
+  shortSounds?: Record<string, SoundCue[]>;
 }
 
 // Parse the shooting script at build time so the presenter always reads the reviewed draft.

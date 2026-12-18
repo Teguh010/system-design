@@ -2,7 +2,7 @@ import { Ground, Rack } from '../Art';
 import { amber, cyan, mint, white, Database } from './Objects';
 import { Takeaways } from './Takeaways';
 import { Bar, Reveal } from './Motion';
-import { cues, arrivalRate, burst, capacity, finish, launch, orders, playback, serviceTime, target } from './capacity';
+import { comparisonTiming, ticketAt, queueAt, rateBar, dbArrival, cues, arrivalRate, burst, capacity, finish, launch, orders, playback, serviceTime, target } from './capacity';
 import { bubbleDuration, type Beat } from './episode';
 
 const number = (n: number) => n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
@@ -64,7 +64,7 @@ function Run({ id, tall }: { id: string; tall: boolean }) {
         const dest = servers === 1 ? 0 : i % 2 ? spread : -spread;
         const end = launch + finish(i + 1, servers) * playback;
         const ink = i === orders - 1 && !first && !queue ? amber : cyan;
-        const at = first ? cues.tickets + i * 0.28 : queue && i ? 1.7 + i * 0.19 : 0;
+        const at = first ? ticketAt(i) : queue ? queueAt(i) : 0;
         return (
           <g key={i}>
             <Reveal at={at} rise={at ? 21 : 0}>
@@ -118,24 +118,22 @@ function Comparison({ tall, both }: { tall: boolean; both: boolean }) {
         const total = finish(orders, n);
         const wait = total - serviceTime;
         const length = wait * unit;
-        const start = i ? cues.second : 0.4;
-        const waiting = both ? start + 0.5 : cues.wait;
-        const processing = both ? waiting + 1.5 : cues.process;
+        const { start, waiting, processing, waitDuration, processDuration } = comparisonTiming(both, i);
         return (
           <g key={n} transform={`translate(${-1.5 * unit} ${(tall ? 149 : 103) + i * (tall ? 272 : 163)})`} textAnchor="start">
             <Reveal at={start}>
               <text fontSize="28">{n} server</text>
               <rect y="22" width={3 * unit} height="30" fill="#11333d" rx="6" />
             </Reveal>
-            <Bar at={waiting} width={length} fill={amber} duration={both ? 1.4 : 2.1} />
+            <Bar at={waiting} width={length} fill={amber} duration={waitDuration} />
             <Reveal at={waiting + 0.5}>
               <text y="91" fontSize="24" fill={amber}>Nunggu {number(wait)} dtk</text>
             </Reveal>
-            <Bar at={processing} x={length} width={unit * serviceTime} fill={mint} duration={0.7} />
+            <Bar at={processing} x={length} width={unit * serviceTime} fill={mint} duration={processDuration} />
             <Reveal at={processing + 0.2}>
               <text y="91" x={3 * unit} textAnchor="end" fontSize="24" fill={mint}>Proses 0,5 dtk</text>
             </Reveal>
-            <Reveal at={processing + 0.7}>
+            <Reveal at={processing + processDuration}>
               <text x={3 * unit} textAnchor="end" fontSize="28" fill={mint}>{number(total)} detik</text>
             </Reveal>
           </g>
@@ -167,7 +165,7 @@ function Throughput({ tall }: { tall: boolean }) {
             <text textAnchor="start" fontSize="26">{label}</text>
             <rect y="22" width={width} height="30" fill="#11333d" rx="6" />
           </Reveal>
-          <Bar at={at + 0.25} width={width * value / arrivalRate} fill={color} duration={1.2} />
+          <Bar at={at + rateBar.delay} width={width * value / arrivalRate} fill={color} duration={rateBar.duration} />
           <Reveal at={at + 1}>
             <text x={width} textAnchor="end" fontSize="30" fill={color}>{value}</text>
           </Reveal>
@@ -229,6 +227,9 @@ export function CapacityStage({ beat, portrait: tall, short }: { beat: Beat; por
                 <Reveal at={cues.database}>
                   <g transform={`translate(0 ${y - 112}) scale(.54)`}>
                     <Database open={false} price="" />
+                    <ellipse rx="130" ry="83" cy="-45" opacity="0" stroke={mint} strokeWidth="5" fill="none">
+                      <animate attributeName="opacity" values="0;1;0" begin={dbArrival + 's'} dur=".45s" />
+                    </ellipse>
                   </g>
                 </Reveal>
               )}
@@ -238,6 +239,15 @@ export function CapacityStage({ beat, portrait: tall, short }: { beat: Beat; por
                     stroke={cyan} strokeWidth="3" fill="none" strokeDasharray="8 6" />
                 </Reveal>
               )}
+              {id === '06.2' && [-150, 150].map((x) => (
+                <g key={x} opacity="0">
+                  <set attributeName="opacity" to="1" begin={cues.database + 0.35 + 's'} dur=".75s" />
+                  <animateTransform attributeName="transform" type="translate"
+                    from={x + ' ' + (y - 119)} to={'0 ' + (y - 88)}
+                    begin={cues.database + 0.35 + 's'} dur=".75s" />
+                  <path d="M0 -9 9 0 0 9 -9 0Z" fill={mint} stroke={white} strokeWidth="2" />
+                </g>
+              ))}
               {id === '07.1' && (
                 <g transform={`translate(0 ${y - 142})`}>
                   <path d="M0 -17 16 -8V8L0 17 -16 8V-8ZM-16 -8 0 0 16 -8M0 0V17" stroke={amber} strokeWidth="3" fill="#302315">

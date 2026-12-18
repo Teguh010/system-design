@@ -145,6 +145,25 @@ Gunakan 16:9 untuk YouTube dan susun ulang objek untuk 9:16. Bedakan pilihan ras
 
 Sorotan narasi mengikuti waktu naskah. Sesuaikan tempo, klik frasa untuk mengulang, atau gunakan mode manual. Perpindahan beat memakai transisi pendek. Deteksi mikrofon tidak digunakan. Kreator mengevaluasi hasil rekaman sendiri. Jangan membuat video uji otomatis.
 
+### 3.3 Efek suara digital
+
+Gunakan suara untuk mengarahkan perhatian ke perubahan di layar. Jaga volume di bawah narasi. Saat penonton diberi waktu menebak, sisakan jeda tanpa efek tambahan.
+
+| Momen di layar | Efek dan waktu pemutaran |
+|---|---|
+| Teks, angka, atau rumus baru muncul | `typing` untuk satu rentetan ketikan digital per kelompok teks. Hindari pengulangan saat teks tetap terlihat. |
+| Aset hologram muncul | `asset` saat aset mulai terbentuk. Gunakan `slot` untuk kartu kecil yang muncul berurutan. |
+| Pesan bergerak | `send` untuk request, `reply` untuk response, atau `packet` untuk lintasan pendek. |
+| Paket tiba di server | `hit` saat satu paket tiba. Gunakan `pair` sekali saat dua paket tiba bersamaan. |
+| Database memproses data | `read` saat membaca dan `write` saat penyimpanan berhasil. |
+| Bar atau indikator memanjang | `meter` mulai bersamaan dengan bar. Samakan durasi keduanya agar ketukan melambat dan berhenti tepat saat bar penuh. |
+| Istilah baru muncul | `coin` saat bubble muncul dan `tap` saat masuk koleksi. Keduanya otomatis dari `terms`, jadi tidak perlu dijadwalkan lagi. |
+| Hasil atau peringatan | `received` untuk konfirmasi akhir, `pressure` saat beban mulai mengkhawatirkan. |
+
+Atur efek per shot di `Program.sounds`. Waktu dihitung dalam detik sejak awal shot. Ambil waktu dari parameter animasi yang sama. Contoh `[2.6, 'meter', 2.1]` berarti bar mulai tumbuh pada detik 2,6 selama 2,1 detik. Jika versi singkat punya tempo adegan berbeda, isi `shortSounds` dengan seluruh efek pengganti untuk shot tersebut.
+
+Gunakan [Episode 02](app/prototype/director/capacity.ts) sebagai acuan untuk paket tunggal (03.2), paket berpasangan (04.3), perbandingan bar (04.4), dan grafik bertahap (05.1). [digital.ts](app/prototype/director/digital.ts) membentuk karakter bunyi dan [soundtrack.ts](app/prototype/director/soundtrack.ts) menyinkronkannya dengan pemutaran.
+
 ## 4. Produksi episode baru
 
 Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan simulasi, naskah dan penggambaran objek supaya materi algoritma atau AI tidak perlu memakai diagram server.
@@ -152,7 +171,7 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 1. Pilih satu pertanyaan dari [kurikulum](docs/kurikulum.md). Tentukan apa yang bisa dijelaskan penonton setelah menonton.
 2. Tulis Markdown di [docs/episodes](docs/episodes). Ikuti [contoh Episode 02](docs/episodes/02-satu-server.md). Satu beat berisi ID, waktu mulai, durasi, arahan operator dan satu kutipan yang dibaca. ID scene dua digit, nomor beat berurutan.
 3. Buat konfigurasi bertipe `Program` seperti [capacity.ts](app/prototype/director/capacity.ts). Daftarkan durasi dan jumlah beat, waktu kata kunci, jeda, istilah serta suara. Setiap episode wajib punya versi lengkap dan singkat. Versi singkat merujuk shot naskah utama. Header selalu menampilkan durasi total versi aktif dan kedua pilihan beserta durasinya.
-4. Buat komponen visual jika kasus memerlukan tampilan baru. Gunakan aset bersama, koleksi istilah dan jam SVG. Turunkan angka dari parameter yang sama dengan animasi. Jangan mengubah perilaku lesson lama.
+4. Buat komponen visual jika kasus memerlukan tampilan baru. Gunakan aset bersama, koleksi istilah dan jam SVG. Turunkan angka dari parameter yang sama dengan animasi. Jadwalkan bunyi sesuai [standar efek suara](#33-efek-suara-digital). Jangan mengubah perilaku lesson lama.
 5. Daftarkan ID di `catalog.ts` dan komponen di `stages.ts`. Halaman statis mengikuti katalog. Episode 01 tetap di /prototype/director/ dan episode lain memakai /prototype/director/ID/.
 6. Baca ulang angka, arah panah, istilah dan pengucapan. Periksa keterbacaan di HP saat kreator merekam. Setelah tayang, simpan tautan video, ringkasan kompetensi, dan catatan yang perlu diperbaiki.
 
