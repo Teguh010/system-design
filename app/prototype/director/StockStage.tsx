@@ -16,9 +16,9 @@ function Hardware({ lane, tall }: { lane: Lane; tall: boolean }) {
         fill="none" stroke={cyan} strokeDasharray="7 6" strokeWidth="3" opacity=".5" />
       <g transform={pos.phone}>
         <PhoneFrame focus>
-          <text y="-127" fontWeight="700" fontSize="38">{lane === 'A' ? 'Budi' : 'Andi'}</text>
-          <g transform="translate(0 -50) scale(.98)"><Rice /></g>
-          <text y="43" fontSize="30">1 porsi</text>
+          <text y="-91" fontWeight="700" fontSize="36">{lane === 'A' ? 'Budi' : 'Andi'}</text>
+          <g transform="translate(0 -24) scale(.89)"><Rice /></g>
+          <text y="54" fontSize="30">1 porsi</text>
         </PhoneFrame>
       </g>
       <g transform={pos.rack}>

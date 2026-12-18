@@ -111,9 +111,9 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
   return (
     <>
       <g transform={map.route('A').phone}>
-        <text y="-134" fontSize="32" fill={cyan}>HP Budi</text>
-        <g transform="translate(0 -74) scale(.74)"><Rice /></g>
-        <text y="-6" fontSize="27">1 porsi</text>
+        <text y="-99" fontSize="30" fill={white}>HP Budi</text>
+        <g transform="translate(0 -58) scale(.64)"><Rice /></g>
+        <text y="0" fontSize="27">1 porsi</text>
         {key && <Reveal at={id === '03.1' ? 8 : 0} rise={0}>
           <rect x="-56" y="14" width="112" height="52" rx="9" fill="#312b1a" stroke={amber} strokeWidth="2" />
           <text y="52" fontSize="34" fill={amber} fontWeight="700">{key}</text>
@@ -167,7 +167,6 @@ function Search({ end, tall }: { end: boolean; tall: boolean }) {
       <text y={tall ? -370 : -279} fontSize="32" fill={cyan}>{end ? 'Episode 07 · Pencarian' : 'Budi cari nasi goreng'}</text>
       <g transform={`scale(${tall ? 1.7 : 1.23})`}>
         <PhoneFrame focus>
-          <text y="-136" fontSize="25" fill={cyan}>JajanYuk</text>
           <rect x="-116" y="-112" width="232" height="49" rx="9" stroke={cyan} fill="#0b2c39" />
           <Reveal at={end ? 0 : 3} rise={0}>
             <text y="-80" fontSize="25">nasi</text>
@@ -238,7 +237,7 @@ export function RetryStage({ beat, portrait: tall, short }: { beat: Beat; portra
           );
         })}
         <g transform={map.database}><MapDatabase /></g>
-        <g transform={map.route('A').phone}><PhoneFrame focus>{null}</PhoneFrame></g>
+        <g transform={map.route('A').phone}><PhoneFrame focus /></g>
         {!recap && <g>
           {term && <set attributeName="opacity" to="0" begin={term.at + 's'} dur={bubbleDuration + 's'} />}
           <Reveal at={0}><text y={tall ? 115 : 87} fontWeight="700" fontSize={tall ? 31 : 37}>

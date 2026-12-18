@@ -64,7 +64,7 @@ website serta API lesson lama saat memperbarui tema hologram.
 | Aset | Bentuk sederhana | Respons terhadap simulasi |
 |---|---|---|
 | Laptop | Layar berbingkai ganda, jendela browser, beberapa garis keyboard dan trackpad | Klik, menunggu, konten tampil, pesan gagal. Sesuaikan isi layar dengan langkah cerita. |
-| HP | Layar tegak dan satu elemen aplikasi yang jelas | Ketuk tombol, perubahan jumlah barang, status pesanan, loading, konfirmasi. |
+| HP | Layar tegak dengan header JajanYuk dan garis pemisah di bawahnya | Gunakan `PhoneFrame` untuk semua layar aplikasi dan website JajanYuk. Pertahankan header saat menu, keranjang, status pesanan atau hasil pencarian berubah. Letakkan konten mulai y = −125 di dalam frame. |
 | Server | Tiga bilah rak isometrik, sela tipis, dua LED dan ventilasi per bilah | LED mengikuti aktivitas. CPU atau antrean tampil saat relevan. Saat mati, lampu padam dan label status muncul. Satu tumpukan mewakili satu server. |
 | Database | Silinder hologram yang mudah dikenali tanpa membaca label | Pertahankan silinder saat menampilkan isi data. Tampilkan catatan di dalam silinder lewat efek X-Ray. Sorot silinder saat baca atau tulis. Bedakan data tersimpan dari hasil yang tampil di layar HP. Tampilkan level kapasitas hanya saat nilainya diketahui. Bedakan ruang penuh, proses lambat, dan mesin mati. |
 | Cache | Deret slot ringkas | Sorot slot saat hit, tandai slot kosong saat miss, hilangkan entri saat kedaluwarsa. |

@@ -18,7 +18,8 @@ export function Rice() {
   );
 }
 
-export function PhoneFrame({ focus, children }: { focus: boolean; children: React.ReactNode }) {
+// Reserve the top of the screen for JajanYuk. Page content starts at y=-125.
+export function PhoneFrame({ focus, children }: { focus: boolean; children?: React.ReactNode }) {
   const ink = focus ? cyan : '#458092';
   return (
     <g>
@@ -28,6 +29,12 @@ export function PhoneFrame({ focus, children }: { focus: boolean; children: Reac
       <rect x="-140" y="-195" width="280" height="390" rx="29" stroke={ink} strokeWidth="2" fill="#061b23" />
       <rect x="-132" y="-188" width="264" height="376" rx="23" fill="#06131b" stroke={ink} />
       <path d="M-32 178H32M-144 -90V-48M144 -82V-12" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+      <path d="M-130 -135V-165Q-130 -186 -109 -186H109Q130 -186 130 -165V-135Z" fill="#0b3441" />
+      <g transform="translate(-85 -160)" fill="none" stroke={cyan} strokeWidth="2.8" strokeLinecap="round">
+        <path d="M-17 -1H17Q14 12 0 12T-17 -1ZM-7 15H7M-7 -6q-4 -4 0 -8M1 -6q-4 -4 0 -10M9 -6q-4 -4 0 -8" />
+      </g>
+      <text x="21" y="-151" fill={cyan} fontSize="31" fontWeight="750">JajanYuk</text>
+      <path d="M-131 -135H131" stroke={ink} strokeWidth="3" />
       {children}
     </g>
   );
@@ -55,24 +62,24 @@ export function Phone({
     <PhoneFrame focus={focus}>
       <rect
         x="-116"
-        y="-170"
+        y="-125"
         width="232"
-        height="34"
+        height="28"
         rx="11"
         fill="#0b2b36"
         stroke={highlight ? amber : ink}
         strokeOpacity={highlight ? 1 : 0.35}
       />
-      <text y="-147" fill={highlight ? amber : cyan} fontSize="18">
+      <text y="-105" fill={highlight ? amber : cyan} fontSize="18">
         {owner ? 'Panel pengelola' : 'jajanyuk.id'}
       </text>
-      <text y="-101" fontSize="22" fill={white}>
+      <text y="-70" fontSize="22" fill={white}>
         {display === 'pick' ? 'Pilih warung' : 'Warung Bu Siti'}
       </text>
       {display === 'list' ? (
         <>
           {['Nasi goreng', 'Mi ayam', 'Es teh'].map((item, i) => (
-            <g key={item} transform={'translate(0 ' + (i * 74 - 78) + ')'}>
+            <g key={item} transform={'translate(0 ' + (i * 74 - 59) + ')'}>
               <rect
                 x="-115"
                 width="230"
@@ -92,8 +99,8 @@ export function Phone({
         </>
       ) : display === 'pick' ? (
         <>
-          <rect x="-116" y="-76" width="232" height="83" rx="10" stroke={amber} fill="#312b1c" />
-          <text y="-26" fill={amber} fontSize="21">
+          <rect x="-116" y="-54" width="232" height="83" rx="10" stroke={amber} fill="#312b1c" />
+          <text y="-5" fill={amber} fontSize="21">
             Warung Bu Siti
           </text>
           <text y="64" fontSize="20" fill="#77a1ab">
@@ -111,7 +118,7 @@ export function Phone({
         </>
       ) : display === 'raw' ? (
         <>
-          <text y="-40" fontSize="23">
+          <text y="-31" fontSize="23">
             Nasi goreng
           </text>
           <text y="0" fill={amber} fontSize="28">
@@ -121,7 +128,7 @@ export function Phone({
         </>
       ) : (
         <>
-          <g transform="translate(0 -33) scale(.82)">
+          <g transform="translate(0 -21) scale(.72)">
             <Rice />
           </g>
           {menu && (

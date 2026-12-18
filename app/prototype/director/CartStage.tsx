@@ -74,11 +74,11 @@ function CartPhone({ id, action }: { id: string; action?: Action | undefined }) 
   const empty = add || id === '01.3' || id === '02.1' || id === '02.6';
   return (
     <PhoneFrame focus>
-      <text y="-140" fontSize="27" fill={cyan}>HP Budi</text>
-      <text y="-90" fontSize="29">Keranjang</text>
+      <text y="-104" fontSize="25" fill={white}>HP Budi</text>
+      <text y="-73" fontSize="26">Keranjang</text>
       {!intro && <Reveal at={id === '02.1' ? 4.5 : 0} rise={0}>
-        <rect x="-123" y="-125" width="246" height="49" fill="#06131b" />
-        <text y="-90" fontSize="28">Keranjang #7</text>
+        <rect x="-123" y="-96" width="246" height="31" fill="#06131b" />
+        <text y="-73" fontSize="26">Keranjang #7</text>
       </Reveal>}
       <CartScreen value={empty ? 'Kosong' : '1 porsi'} />
       {intro && <Reveal at={add ? 4 : id === '01.2' ? 2 : 2.6} rise={0}>
