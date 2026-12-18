@@ -18,6 +18,21 @@ export function Rice() {
   );
 }
 
+export function PhoneFrame({ focus, children }: { focus: boolean; children: React.ReactNode }) {
+  const ink = focus ? cyan : '#458092';
+  return (
+    <g>
+      <g transform="translate(0 202)">
+        <Ground radius={128} active={focus} />
+      </g>
+      <rect x="-140" y="-195" width="280" height="390" rx="29" stroke={ink} strokeWidth="2" fill="#061b23" />
+      <rect x="-132" y="-188" width="264" height="376" rx="23" fill="#06131b" stroke={ink} />
+      <path d="M-32 178H32M-144 -90V-48M144 -82V-12" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+      {children}
+    </g>
+  );
+}
+
 type Display = 'list' | 'button' | 'menu' | 'waiting' | 'raw' | 'reload' | 'pick';
 export function Phone({
   display,
@@ -37,13 +52,7 @@ export function Phone({
   const menu = display === 'menu' || display === 'reload';
   const ink = focus ? cyan : '#458092';
   return (
-    <g>
-      <g transform="translate(0 202)">
-        <Ground radius={128} active={focus} />
-      </g>
-      <rect x="-140" y="-195" width="280" height="390" rx="29" stroke={ink} strokeWidth="2" fill="#061b23" />
-      <rect x="-132" y="-188" width="264" height="376" rx="23" fill="#06131b" stroke={ink} />
-      <path d="M-32 178H32M-144 -90V-48M144 -82V-12" stroke={ink} strokeWidth="4" strokeLinecap="round" />
+    <PhoneFrame focus={focus}>
       <rect
         x="-116"
         y="-170"
@@ -136,7 +145,7 @@ export function Phone({
           </text>
         </>
       )}
-    </g>
+    </PhoneFrame>
   );
 }
 

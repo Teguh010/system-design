@@ -22,7 +22,7 @@
 
 **02.1 · 00:33 · 9 detik** [03.1] — Satukan tempat penyimpanan.
 
-> Biar nggak kejadian lagi, kita simpan isi keranjang Budi di satu tempat yang bisa dibaca dua server.
+> Kita pindahin catatan keranjang Budi ke database. Sekarang A sama B bisa baca catatan yang sama.
 
 **02.2 · 00:42 · 9 detik** [03.5] — Perlihatkan B membaca catatan yang sama.
 

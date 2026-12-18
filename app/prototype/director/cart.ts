@@ -59,13 +59,13 @@ function sounds(action: Action): SoundCue[] {
 
 export const cart: Program = {
   full: {
-    title: 'Kok keranjang Budi hilang pas refresh?', file: '04-state.md', count: 21, seconds: 197,
+    title: 'Kok keranjang Budi hilang pas refresh?', file: '04-state.md', count: 21, seconds: 202,
     pauses: { '01.2': 2, '02.4': 2, '03.4': 2, '06.1': 2 },
     marks: {
       '01.1': [['Tuh,', 5]], '01.2': [['loh,', 2]], '01.3': [['Eh,', 2.6]],
       '02.1': [['Biar gampang', 4.5]], '02.2': [['request-nya', 3], ['A nyatet', 5]],
       '02.5': [['Tapi coba', 5]], '02.6': [['Pantesan', 4]],
-      '03.1': [['Kita taruh', 3.5]], '03.2': [['Di JajanYuk', 6.7]],
+      '03.1': [['Sekarang,', 3.5]],
       '03.3': [['Budi tambah', 2], ['Kali ini', 5.1]],
       '04.1': [['Kalau database', 6.3]], '04.2': [['Belum tentu', 4.5]],
       '05.2': [['Servernya tetap', 6]], '06.1': [['Mereka', 5.2], ['Kok', 7.2]],
@@ -74,11 +74,11 @@ export const cart: Program = {
   short: {
     title: 'Siapa yang ngapus nasi goreng Budi?', file: '04-keranjang.md', count: 6, seconds: 51,
     pauses: { '01.2': 2 },
-    marks: { '01.1': [['Coba', 5]], '01.4': [['Tuh,', 5]], '02.2': [['Soalnya', 5.8]] },
+    marks: { '01.1': [['Coba', 5]], '01.4': [['Tuh,', 5]], '02.1': [['database', 3.5], ['Sekarang A', 5]], '02.2': [['Soalnya', 5.8]] },
   },
   terms: [
-    { name: 'Local State', meaning: 'Catatan di satu server', shot: '02.3', at: 6.4, wideY: 145, tallY: 200 },
-    { name: 'Shared State', meaning: 'Catatan yang dipakai bersama', shot: '03.2', at: 4.8, wideY: 145, tallY: 200 },
+    { name: 'Local State', meaning: 'Catatan di satu server', shot: '02.3', at: 6.4, wideY: 95, tallY: 155 },
+    { name: 'Shared State', meaning: 'Data yang dipakai bersama', shot: '03.2', at: 11.5, wideY: 95, tallY: 155 },
   ],
   shortSounds: {
     '02.2': [[scan, 'meter', 1.6], ...sounds(actions['02.2']!)],
@@ -89,7 +89,7 @@ export const cart: Program = {
     '01.1': [[0.1, 'asset'], [3.5, 'tap'], [4, 'slot']],
     '01.2': [[0.3, 'tap'], [2, 'pop']], '01.3': [[0.3, 'tap'], [2.6, 'received']],
     '02.1': [[0.1, 'asset'], [scan, 'meter', 1.6], [4.5, 'typing']],
-    '02.3': [[0.2, 'typing']], '03.1': [[3.5, 'asset'], [5, 'slot']],
+    '02.3': [[0.2, 'typing']], '03.1': [[3.5, 'asset'], [5, 'write']],
     '03.2': [[0.2, 'typing']], '05.1': [[0.1, 'asset'], [2, 'typing']],
     '05.2': [[0.2, 'typing'], [6, 'received']],
     '06.1': [[0.2, 'asset'], [5.2, 'pair'], [7.2, 'pop']], '06.2': [[0.1, 'typing']],
