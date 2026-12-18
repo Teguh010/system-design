@@ -18,7 +18,7 @@
 
 **02.1 · 00:25 · 10 detik** [03.3] — Putar ulang dengan tanda K7 dan nomor 41.
 
-> Sekarang kita kasih kode K tujuh buat pesanan Andi. Server A nyimpen kode itu bareng nomor pesanan di database.
+> Buat checkout ini, aplikasi di HP Andi bikin kode K tujuh. Server A nyimpen kodenya bareng nomor pesanan.
 
 **02.2 · 00:35 · 9 detik** [03.5] — Putuskan balasan dan kirim ulang dengan kode yang sama.
 

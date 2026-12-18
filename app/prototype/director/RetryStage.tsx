@@ -103,7 +103,7 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
   const term = short ? undefined : retry.terms.find((item) => item.shot === id);
   const current = frame.attempts.at(-1);
   const showKey = id === '03.1' || id === '03.2' || id === '03.3';
-  const key = current?.key ?? (showKey ? 'K7' : undefined);
+  const key = current?.key ?? (showKey || id === '04.1' ? 'K7' : undefined);
   const match = current?.reused;
   const pause = id === '01.2' || id === '03.4';
   const slow = id === '02.1' || id === '02.2' || id === '04.1' || id === '04.2';
@@ -143,6 +143,14 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
         );
       })}
       <Receipts frame={frame} tall={map.tall} id={id} />
+      {id === '03.3' && (
+        <g transform={`translate(0 ${map.tall ? 173 : 133})`} fontSize="24" fontWeight="650">
+          <text x="-20" textAnchor="end" fill={amber}>App → {key}</text>
+          {current?.result != null && (
+            <text x="20" textAnchor="start" fill={mint}>Server {current.lane} → #{current.result}</text>
+          )}
+        </g>
+      )}
       {id === '02.3' ? (
         <text y={map.tall ? 173 : 133} fontSize="24" fill={amber}>Ⅱ  Timeout</text>
       ) : !id.startsWith('05.') && !showKey && frame.taps > 0 && (

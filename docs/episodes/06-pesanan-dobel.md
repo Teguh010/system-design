@@ -40,15 +40,15 @@
 
 **03.1 · 01:15 · 10 detik** — Mulai ulang dari keranjang yang sama. Bentuk tiket K7 di HP sebelum pengiriman.
 
-> Sekarang kita kasih tanda khusus buat pesanan Andi. Sebelum ngirim request pertama, aplikasi di HP Andi bikin kode. Misalnya, K tujuh.
+> Pas Andi mulai checkout, aplikasi di HP-nya bikin satu kode unik. Biar gampang, kita singkat jadi K tujuh.
 
 **03.2 · 01:25 · 11 detik** — Cap kode yang sama pada dua pengiriman untuk satu pesanan.
 
-> Selama Andi masih nyoba ngirim pesanan yang sama, aplikasinya pakai kode yang sama. Kode ini namanya idempotency key.
+> Satu checkout, satu kode. Kalau aplikasinya perlu ngirim ulang, kodenya tetap K tujuh. Kode ini namanya idempotency key.
 
-**03.3 · 01:36 · 11 detik** — Kirim K7 ke A. Pasangkan kode dan nomor pesanan di dalam database.
+**03.3 · 01:36 · 11 detik** — Ikuti K7 dari HP ke server A. Saat #41 muncul, bedakan asal kedua nomor.
 
-> Yuk, kita ulang. A nerima kode K tujuh, lalu bikin pesanan nomor empat puluh satu. A juga nyimpen kode tadi bareng hasilnya di database.
+> Perhatiin, K tujuh ini dari aplikasi di HP Andi. Server A yang bikin nomor pesanan, empat puluh satu. Keduanya disimpan bareng di database.
 
 **03.4 · 01:47 · 9 detik** — Hilangkan balasan pertama lagi. Berhenti sebelum pengiriman ulang. Jeda dua detik.
 
@@ -66,11 +66,11 @@
 
 **04.1 · 02:16 · 10 detik** — Mulai lagi. Perlambat dua ketukan untuk pesanan yang sama. Tahan dua request di server.
 
-> Balik ke dua ketukan tadi. Dua request bawa K tujuh. Kalau A sama B sama-sama belum nemu kodenya, bisa dobel lagi, dong?
+> Tombolnya kepencet dua kali. Aplikasi nggak bikin kode baru tiap ketukan. Dua request ini sama-sama bawa K tujuh. Kalau sampainya barengan, gimana?
 
 **04.2 · 02:26 · 12 detik** — Sorot batas unik di database. Satu transaksi berhasil, yang lain menunggu hasilnya.
 
-> Makanya di database kita bikin aturan. Buat Andi, kode K tujuh cuma boleh tercatat sekali. A duluan nyimpen. B nunggu A selesai, lalu pakai hasil yang sama.
+> Di database, kita batasin satu pesanan buat kode K tujuh di akun Andi. A duluan nyimpen. B nunggu A selesai, terus pakai nomor pesanan yang sama.
 
 **04.3 · 02:38 · 10 detik** — Perlihatkan dua balasan dengan satu nomor. Kumpulkan istilah terakhir.
 
@@ -78,7 +78,7 @@
 
 **04.4 · 02:48 · 10 detik** — Kirim pesanan berbeda dengan K8. Perlihatkan dua nomor yang memang diinginkan.
 
-> Terus kalau Andi mau pesan satu lagi buat temennya? Nah, ini pesanan baru. Aplikasinya bikin kode baru, K delapan. Baru deh muncul pesanan kedua.
+> Sekarang Andi mau beli sepatu yang sama buat temennya. Dia mulai checkout baru. Aplikasinya bikin K delapan. Muncul deh pesanan kedua.
 
 ## 05 · Apa yang kita pelajari? · 02:58–03:21
 
@@ -88,7 +88,7 @@
 
 **05.2 · 03:09 · 12 detik** — Sorot kode yang sama, lalu satu nomor pesanan di dua balasan.
 
-> Idempotency key bantu server ngenalin pesanan yang sama. Karena kodenya cuma boleh tercatat sekali, dua request tadi tetap menghasilkan satu pesanan. Itulah idempotency.
+> Aplikasi bikin satu idempotency key buat satu checkout. Server pakai kode itu buat mastiin pesanannya cuma tercatat sekali. Itulah idempotency.
 
 ## 06 · Kok hasilnya mundur? · 03:21–03:38
 
