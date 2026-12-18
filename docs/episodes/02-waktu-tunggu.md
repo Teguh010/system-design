@@ -1,14 +1,14 @@
-# Episode 02 · Versi singkat — Kenapa Budi harus nunggu tiga detik?
+# Episode 02 · Versi singkat — Kenapa Andi harus nunggu tiga detik?
 
-## 01 · Giliran Budi · 00:00–00:18
+## 01 · Giliran Andi · 00:00–00:18
 
-**01.1 · 00:00 · 9 detik** [01.2] — Tunggu kartu terakhir menyala saat menyebut Budi.
+**01.1 · 00:00 · 9 detik** [01.2] — Tunggu kartu terakhir menyala saat menyebut Andi.
 
-> Kenapa pesanan ini lama banget? Enam pesanan masuk barengan ke satu server. Budi kebagian nomor enam.
+> Kenapa pesanan ini lama banget? Enam pesanan masuk barengan ke satu server. Andi kebagian nomor enam.
 
 **01.2 · 00:09 · 9 detik** [03.2] — Ikuti jam simulasi sampai pesanan keenam selesai.
 
-> Server ini nyatet satu pesanan tiap setengah detik. Jadi, berapa lama sampai pesanan Budi beres? Tiga detik!
+> Server ini nyatet satu pesanan tiap setengah detik. Jadi, berapa lama sampai pesanan Andi beres? Tiga detik!
 
 ## 02 · Coba dua server · 00:18–00:41
 
@@ -22,4 +22,4 @@
 
 **02.3 · 00:31 · 10 detik** [04.4] — Bandingkan panjang bar kuning, lalu tunjuk kedua segmen hijau.
 
-> Pakai satu server, Budi nunggu dua setengah detik. Pakai dua server, nunggunya cuma satu detik. Waktu prosesnya tetap setengah detik.
+> Pakai satu server, Andi nunggu dua setengah detik. Pakai dua server, nunggunya cuma satu detik. Waktu prosesnya tetap setengah detik.

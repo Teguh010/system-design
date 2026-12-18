@@ -4,7 +4,7 @@
 
 **01.1 · 00:00 · 9 detik** [01.1] — Bekukan dua konfirmasi.
 
-> Vision One ukuran 42 tinggal sepasang. Budi sama Andi pencet pesan barengan. Kok dua-duanya berhasil?
+> Vision One ukuran 42 tinggal sepasang. Andi sama Alex pencet pesan barengan. Kok dua-duanya berhasil?
 
 **01.2 · 00:09 · 7 detik** [01.3] — Putar balik dan arahkan perhatian ke stok.
 
@@ -24,9 +24,9 @@
 
 > Kita ubah aturannya. Sekarang database ngecek dan langsung ngurangin stok dalam satu langkah, selama stoknya masih ada.
 
-**02.2 · 00:43 · 10 detik** [04.4] — Ulangi dengan Budi mendapat giliran pertama.
+**02.2 · 00:43 · 10 detik** [04.4] — Ulangi dengan Andi mendapat giliran pertama.
 
-> Budi dapat stok terakhir. Stok langsung jadi nol. Pas giliran Andi, stoknya udah habis. Sekarang cuma satu pesanan yang berhasil.
+> Andi dapat stok terakhir. Stok langsung jadi nol. Pas giliran Alex, stoknya udah habis. Sekarang cuma satu pesanan yang berhasil.
 
 ## Catatan produksi
 

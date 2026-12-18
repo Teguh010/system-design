@@ -11,7 +11,7 @@ export const finish = (position: number, servers: number) => Math.ceil(position 
 export const playback = 2;
 export const launch = 1;
 export const cues = {
-  tickets: 3, budi: 7, extraServer: 5, wait: 2.6, process: 5.6, second: 4,
+  tickets: 3, andi: 7, extraServer: 5, wait: 2.6, process: 5.6, second: 4,
   incoming: 1.2, handled: 3.6, backlog: 6.6, database: 6, result: 6,
 };
 export const ticketAt = (i: number) => cues.tickets + i * 0.28;
@@ -56,9 +56,9 @@ export const capacity: Program = {
     pauses: { '03.1': 3, '04.2': 3, '07.1': 2 },
     marks: {
       '01.1': [['Satu juta', 2], ['Kalau servernya', 5]],
-      '01.2': [['Biar gampang', cues.tickets], ['Anggap Budi', cues.budi]],
+      '01.2': [['Biar gampang', cues.tickets], ['Anggap Andi', cues.andi]],
       '02.1': [['Anggap server', 6]],
-      '03.3': [['Budi nunggu', cues.wait], ['Proses', cues.process]],
+      '03.3': [['Andi nunggu', cues.wait], ['Proses', cues.process]],
       '04.4': [['Pakai dua', cues.second], ['Waktu prosesnya', 7.5]],
       '05.1': [['enam pesanan', cues.incoming], ['Dua server', cues.handled], ['Tiap detik', cues.backlog]],
       '05.3': [['satu server', 3.5], ['Tapi angka', 6]],
@@ -71,9 +71,9 @@ export const capacity: Program = {
     },
   },
   short: {
-    title: 'Kenapa Budi harus nunggu tiga detik?', file: '02-waktu-tunggu.md', count: 5, seconds: 41,
+    title: 'Kenapa Andi harus nunggu tiga detik?', file: '02-waktu-tunggu.md', count: 5, seconds: 41,
     marks: {
-      '01.1': [['Enam pesanan', cues.tickets], ['Budi', cues.budi]],
+      '01.1': [['Enam pesanan', cues.tickets], ['Andi', cues.andi]],
       '01.2': [['Tiga detik', 7]],
       '02.1': [['Kita tambah', cues.extraServer]],
       '02.2': [['Satu setengah', 4]],
@@ -81,12 +81,12 @@ export const capacity: Program = {
     },
   },
   terms: [
-    { name: 'Capacity', meaning: 'Batas pesanan per detik', shot: '02.2', at: 5, wideY: 166, tallY: 476 },
-    { name: 'Queue', meaning: 'Antrean pesanan', shot: '02.3', at: 5, wideY: 166, tallY: 476 },
+    { name: 'Capacity', meaning: 'Max orders per second', shot: '02.2', at: 5, wideY: 166, tallY: 476 },
+    { name: 'Queue', meaning: 'Orders waiting for service', shot: '02.3', at: 5, wideY: 166, tallY: 476 },
   ],
   sounds: {
     '01.1': [[0.1, 'typing'], [2, 'pressure'], [4.6, 'asset'], [6, 'typing']],
-    '01.2': [[0.1, 'asset'], ...Array.from({ length: orders }, (_, i): SoundCue => [ticketAt(i), 'slot']), [cues.budi, 'typing']],
+    '01.2': [[0.1, 'asset'], ...Array.from({ length: orders }, (_, i): SoundCue => [ticketAt(i), 'slot']), [cues.andi, 'typing']],
     '02.1': [[0.1, 'typing'], [0.6, 'asset'], [7, 'typing'], [7.8, 'tap']],
     '02.2': [[0.2, 'asset'], [0.6, 'slot'], [1.6, 'slot'], [2.8, 'typing']],
     '02.3': [[0.1, 'hit'], [0.6, 'typing'], ...Array.from({ length: orders - 1 }, (_, i): SoundCue => [queueAt(i + 1), 'slot'])],

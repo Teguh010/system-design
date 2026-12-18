@@ -1,4 +1,4 @@
-import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './TeguhStoreMap';
+import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './VisionStoreMap';
 import { amber, cyan, mint, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
 import { Takeaways } from './Takeaways';
@@ -16,9 +16,9 @@ function Hardware({ lane, tall }: { lane: Lane; tall: boolean }) {
         fill="none" stroke={cyan} strokeDasharray="7 6" strokeWidth="3" opacity=".5" />
       <g transform={pos.phone}>
         <PhoneFrame focus>
-          <text y="-91" fontWeight="700" fontSize="36">{lane === 'A' ? 'Budi' : 'Andi'}</text>
+          <text y="-91" fontWeight="700" fontSize="36">{lane === 'A' ? 'Andi' : 'Alex'}</text>
           <g transform="translate(0 -24) scale(.89)"><Sneaker /></g>
-          <text y="54" fontSize="30">1 pasang</text>
+          <text y="54" fontSize="30">1 pair</text>
         </PhoneFrame>
       </g>
       <g transform={pos.rack}>
@@ -32,9 +32,9 @@ function StockDisplay({ tall, frame, teaser }: { tall: boolean; frame: Frame; te
   return (
     <g transform={mapLayout(tall, 2).database}>
       <rect x="-83" y="34" width="166" height="102" rx="12" fill="#05181f" fillOpacity=".94" stroke={cyan} />
-      <text y="65" fontSize="22" fill={cyan}>Stok · EU 42</text>
+      <text y="65" fontSize="19" fill={cyan}>Stock · EU 42</text>
       <text y="119" fontSize={teaser ? 34 : 55} fontWeight="700" fill={teaser || frame.stock ? mint : amber}>
-        {teaser ? 'Banyak' : frame.stock}
+        {teaser ? 'In stock' : frame.stock}
       </text>
     </g>
   );
@@ -44,14 +44,14 @@ function Result({ frame, lane, tall, teaser }: { frame: Frame; lane: Lane; tall:
   const pos = layout(tall, lane);
   const order = frame.orders[lane];
   const color = order.answered ? (order.accepted ? mint : coral) : frame.sent ? amber : cyan;
-  const label = order.answered ? (order.accepted ? 'Berhasil' : 'Habis') : frame.sent ? 'Tunggu…' : 'Pesan';
-  const note = order.seen !== undefined ? 'Baca ' + order.seen :
-    order.accepted !== undefined ? (order.accepted ? 'Dapat 1' : 'Habis') : '';
+  const label = order.answered ? (order.accepted ? 'Success' : 'Sold Out') : frame.sent ? 'Waiting…' : 'Place Order';
+  const note = order.seen !== undefined ? 'Read ' + order.seen :
+    order.accepted !== undefined ? (order.accepted ? 'Got 1' : 'Sold Out') : '';
   return (
     <>
       <g transform={pos.phone}>
         <rect x="-116" y="78" width="232" height="70" rx="16" fill="#0b2832" stroke={color} strokeWidth="3" />
-        <text y="125" fontSize="37" fontWeight="700" fill={color}>{label}</text>
+        <text y="125" fontSize={label === 'Place Order' ? 29 : 37} fontWeight="700" fill={color}>{label}</text>
       </g>
       {!teaser && note && (
         <g transform={pos.rack}>
@@ -137,7 +137,7 @@ function Merge({ tall, merged }: { tall: boolean; merged: boolean }) {
     <g transform={`translate(0 ${tall ? 1125 : 661})`}>
       {!merged && <g>
         <set attributeName="opacity" to="0" begin={joinAt + 1 + 's'} fill="freeze" />
-        {['Cek stok', 'Kurangi 1'].map((label, i) => {
+        {['Check stock', 'Subtract 1'].map((label, i) => {
           const x = i ? gap : -gap;
           return (
             <g key={label} transform={`translate(${x} 0)`}>
@@ -152,7 +152,7 @@ function Merge({ tall, merged }: { tall: boolean; merged: boolean }) {
       <Reveal at={merged ? 0 : joinAt + 1} rise={0}>
         <rect x="-272" y="-41" width="544" height="82" rx="18" stroke={mint} strokeWidth="3" fill="#09312e" />
         <path d="M-245 -6h30v24h-30ZM-240 -6v-7a10 10 0 0 1 20 0v7" stroke={mint} strokeWidth="3" fill="none" />
-        <text x="26" y="10" fontSize="27" fill={mint}>Kalau ada stok, kurangi 1</text>
+        <text x="26" y="10" fontSize="27" fill={mint}>If in stock, subtract 1</text>
       </Reveal>
     </g>
   );
@@ -177,7 +177,7 @@ function DoubleTap({ tall, end }: { tall: boolean; end: boolean }) {
           <g key={at} transform={`translate(${i ? 141 : -141} 0)`}>
             <Reveal at={end ? 0 : at} rise={end ? 0 : 9}>
               <rect x="-119" y="-35" width="238" height="70" rx="16" stroke={amber} fill="#30271c" />
-              <text y="10" fontSize="29" fill={amber}>Ketukan {i + 1}</text>
+              <text y="10" fontSize="29" fill={amber}>Taps {i + 1}</text>
             </Reveal>
           </g>
         ))}
@@ -191,8 +191,8 @@ function Heading({ shot, id, tall, recap }: { shot: Shot; id: string; tall: bool
   const freeze = id === '01.1';
   const slow = id.startsWith('02.') || id === '03.1' || id === '03.2';
   const rerun = id === '03.4' || id === '04.6';
-  const marker = shot.reverse ? '◀◀  PUTAR BALIK' : id === '01.2' || id === '02.3' || id === '03.3' ? 'Ⅱ  JEDA' :
-    slow ? '▷  GERAK LAMBAT' : rerun ? '↻  ULANG DARI 1 PASANG' : '';
+  const marker = shot.reverse ? '◀◀  REWIND' : id === '01.2' || id === '02.3' || id === '03.3' ? 'Ⅱ  PAUSED' :
+    slow ? '▷  SLOW MOTION' : rerun ? '↻  RESET TO 1 PAIR' : '';
   const y = tall ? 121 : 86;
   return (
     <g>
@@ -205,13 +205,13 @@ function Heading({ shot, id, tall, recap }: { shot: Shot; id: string; tall: bool
         {rerun && <set attributeName="opacity" to="0" begin="2s" fill="freeze" />}
         {marker}
       </text>}
-      {shot.reverse && <Reveal at={4.4}><text y={y + 43} fill={mint} fontSize="24">Stok awal · 1 pasang</text></Reveal>}
+      {shot.reverse && <Reveal at={4.4}><text y={y + 43} fill={mint} fontSize="24">Initial stock · 1 pair</text></Reveal>}
       {id === '04.3' && <Reveal at={3.8}>
-        <text y={y + 43} fontSize="24" fill={amber}>Ⅱ  JEDA</text>
+        <text y={y + 43} fontSize="24" fill={amber}>Ⅱ  PAUSED</text>
       </Reveal>}
       {freeze && <g opacity="0">
         <set attributeName="opacity" to="1" begin="6.5s" fill="freeze" />
-        <text y={y + 43} fontSize="26" fill={amber}>Ⅱ  Dua konfirmasi?</text>
+        <text y={y + 43} fontSize="26" fill={amber}>Ⅱ  Two confirmations?</text>
         {lanes.map((lane) => (
           <g key={lane} transform={layout(tall, lane).phone}>
             <path d="M-119 50h-34v36M119 50h34v36M-119 167h-34v-36M119 167h34v-36"

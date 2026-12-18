@@ -4,11 +4,11 @@
 
 **01.1 · 00:00 · 9 detik** — Perlihatkan stok satu. Jalankan kedua pesanan lalu bekukan saat dua HP menyala.
 
-> Vision One ukuran 42 tinggal sepasang. Budi sama Andi pencet pesan barengan. Loh, kok dua-duanya berhasil?
+> Vision One ukuran 42 tinggal sepasang. Andi sama Alex pencet pesan barengan. Loh, kok dua-duanya berhasil?
 
 **01.2 · 00:09 · 8 detik** — Tahan kedua konfirmasi. Sisakan dua detik buat menebak.
 
-> Kalau kamu jadi Bu Siti, sepasang sepatu ini mau dikasih ke siapa?
+> Kalau kamu jadi Sarah, sepasang sepatu ini mau dikasih ke siapa?
 
 **01.3 · 00:17 · 7 detik** — Putar balik sampai stok kembali satu dan kedua HP siap memesan.
 
@@ -18,7 +18,7 @@
 
 **02.1 · 00:24 · 10 detik** — Perlambat dua request. Ikuti kedua request lewat Load Balancer. Tujuan A dan B ini contoh pembagian untuk percobaan ini.
 
-> Load Balancer ngarahin pesanan Budi ke server A, Andi ke server B. Dua server ini ngecek stok di database yang sama.
+> Load Balancer ngarahin pesanan Andi ke server A, Alex ke server B. Dua server ini ngecek stok di database yang sama.
 
 **02.2 · 00:34 · 9 detik** — Ikuti pembacaan pertama. Angka di A adalah hasil baca, stok belum berubah.
 
@@ -34,13 +34,13 @@
 
 ## 03 · Kok bisa dua konfirmasi? · 01:01–01:52
 
-**03.1 · 01:01 · 10 detik** — Ikuti A menulis nol lalu kirim konfirmasi ke Budi.
+**03.1 · 01:01 · 10 detik** — Ikuti A menulis nol lalu kirim konfirmasi ke Andi.
 
-> A tadi baca satu. Dikurangin satu, sisanya nol. A nyimpen angka nol ke database, terus ngasih tahu Budi kalau pesanannya berhasil.
+> A tadi baca satu. Dikurangin satu, sisanya nol. A nyimpen angka nol ke database, terus ngasih tahu Andi kalau pesanannya berhasil.
 
-**03.2 · 01:11 · 11 detik** — Sorot catatan B. B menimpa nol dengan nol, lalu mengonfirmasi pesanan Andi.
+**03.2 · 01:11 · 11 detik** — Sorot catatan B. B menimpa nol dengan nol, lalu mengonfirmasi pesanan Alex.
 
-> B masih pakai angka satu yang tadi dia baca. Hasil hitungannya juga nol. B nulis nol lagi, terus ngasih konfirmasi ke Andi.
+> B masih pakai angka satu yang tadi dia baca. Hasil hitungannya juga nol. B nulis nol lagi, terus ngasih konfirmasi ke Alex.
 
 **03.3 · 01:22 · 9 detik** — Tahan stok nol dan dua konfirmasi berdampingan.
 
@@ -48,7 +48,7 @@
 
 **03.4 · 01:31 · 11 detik** — Ulangi dengan A selesai sebelum B mengecek. Tunjukkan hasil B yang berbeda.
 
-> Gimana kalau B ngeceknya sedikit lebih lambat? A udah nyimpen nol. Pas B ngecek, stoknya udah habis. Andi pun kehabisan.
+> Gimana kalau B ngeceknya sedikit lebih lambat? A udah nyimpen nol. Pas B ngecek, stoknya udah habis. Alex pun kehabisan.
 
 **03.5 · 01:42 · 10 detik** — Beri nama masalah setelah perubahan urutan terlihat.
 
@@ -66,19 +66,19 @@
 
 **04.3 · 02:12 · 9 detik** — Kirim dua request lagi. Berhenti sebelum database memprosesnya. Sisakan dua detik.
 
-> Budi sama Andi pencet pesan barengan lagi. Kalau database ngelayanin Budi dulu, apa yang bakal Andi lihat?
+> Andi sama Alex pencet pesan barengan lagi. Kalau database ngelayanin Andi dulu, apa yang bakal Alex lihat?
 
 **04.4 · 02:21 · 10 detik** — Proses A lalu B. Perlihatkan hasil di masing-masing HP.
 
-> Budi dapat stok terakhir. Stoknya langsung jadi nol. Pas giliran Andi, stoknya udah habis. Di HP Andi muncul tulisan “Habis”.
+> Andi dapat stok terakhir. Stoknya langsung jadi nol. Pas giliran Alex, stoknya udah habis. Di HP Alex muncul tulisan “Sold Out”.
 
 **04.5 · 02:31 · 10 detik** — Sorot hasil operasi. Hanya pengurangan yang berhasil boleh memicu konfirmasi.
 
-> Kok Budi bisa dapat konfirmasi? Karena stoknya berhasil dikurangin buat Budi. Server B nggak berhasil ngurangin stok buat Andi.
+> Kok Andi bisa dapat konfirmasi? Karena stoknya berhasil dikurangin buat Andi. Server B nggak berhasil ngurangin stok buat Alex.
 
 **04.6 · 02:41 · 9 detik** — Ulangi dari sepasang sepatu dan dahulukan B. Pertahankan posisi kedua HP.
 
-> Kalau Andi duluan, ya Andi yang dapat. Siapa yang dapat bisa beda, tapi sepasang sepatu tetap cuma buat satu orang.
+> Kalau Alex duluan, ya Alex yang dapat. Siapa yang dapat bisa beda, tapi sepasang sepatu tetap cuma buat satu orang.
 
 ## 05 · Apa yang kita pelajari? · 02:50–03:11
 
@@ -88,13 +88,13 @@
 
 **05.2 · 03:00 · 11 detik** — Ulangi solusi dari kondisi awal yang sama. Tahan satu konfirmasi.
 
-> Dengan atomic operation, database ngecek dan ngurangin stok sekaligus. Sekarang Bu Siti cuma perlu nyiapin sepasang sepatu, sesuai stoknya.
+> Dengan atomic operation, database ngecek dan ngurangin stok sekaligus. Sekarang Sarah cuma perlu nyiapin sepasang sepatu, sesuai stoknya.
 
 ## 06 · Kalau tombolnya kepencet dua kali? · 03:11–03:28
 
-**06.1 · 03:11 · 12 detik** — Fokus ke Budi. Perlihatkan dua ketukan tanpa membocorkan hasil. Jeda dua detik.
+**06.1 · 03:11 · 12 detik** — Fokus ke Andi. Perlihatkan dua ketukan tanpa membocorkan hasil. Jeda dua detik.
 
-> Sekarang Bu Siti punya banyak stok. Budi mau pesan satu, tapi tombol pesannya kepencet dua kali. Apa Budi bakal dapat dua pasang sepatu?
+> Sekarang Sarah punya banyak stok. Andi mau pesan satu, tapi tombol pesannya kepencet dua kali. Apa Andi bakal dapat dua pasang sepatu?
 
 **06.2 · 03:23 · 5 detik** — Tahan pertanyaan dan tampilkan judul episode berikutnya.
 

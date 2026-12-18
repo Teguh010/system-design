@@ -5,7 +5,7 @@ import { Bar, Reveal } from './Motion';
 import { comparisonTiming, ticketAt, queueAt, rateBar, dbArrival, cues, arrivalRate, burst, capacity, finish, launch, orders, playback, serviceTime, target } from './capacity';
 import { bubbleDuration, type Beat } from './episode';
 
-const number = (n: number) => n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+const number = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 const warning = '#ff897b';
 const last = finish(burst, 1);
 
@@ -36,10 +36,10 @@ function Run({ id, tall }: { id: string; tall: boolean }) {
     <>
       <g>
         {queue && !tall && <set attributeName="opacity" to="0" begin="5s" dur={bubbleDuration + 's'} />}
-        <Reveal at={first ? cues.budi : queue ? 2.6 : asking ? 3.5 : adding ? cues.extraServer : 0}>
+        <Reveal at={first ? cues.andi : queue ? 2.6 : asking ? 3.5 : adding ? cues.extraServer : 0}>
           <text y={tall ? 192 : 152} fontSize={tall ? 32 : 38} fontWeight="650">
-            {first ? 'Budi dapat nomor 6' : asking ? 'Kapan pesanan Budi selesai?' :
-              queue ? '1 diproses, 5 menunggu' : adding ? 'Coba tambah satu server' : `${servers} server · 6 pesanan`}
+            {first ? 'Andi is #6' : asking ? 'When will Andi’s order finish?' :
+              queue ? '1 processing, 5 waiting' : adding ? 'Add another server' : `${servers} server${servers === 1 ? '' : 's'} · 6 orders`}
           </text>
         </Reveal>
       </g>
@@ -69,11 +69,11 @@ function Run({ id, tall }: { id: string; tall: boolean }) {
           <g key={i}>
             <Reveal at={at} rise={at ? 21 : 0}>
             <g transform={`translate(${x} ${row})`} color={ink}>
-              {first && i === orders - 1 && <set attributeName="color" to={amber} begin={cues.budi + 's'} fill="freeze" />}
+              {first && i === orders - 1 && <set attributeName="color" to={amber} begin={cues.andi + 's'} fill="freeze" />}
               <rect x="-38" y="-36" width="76" height="72" rx="15" stroke="currentColor" strokeWidth="2" fill="#082633" />
               <text y="11" fontSize="34" fill="currentColor">{i + 1}</text>
               {i === orders - 1 && !queue && (
-                <Reveal at={first ? cues.budi : 0}><text y="-50" fontSize="24" fill={amber}>Budi</text></Reveal>
+                <Reveal at={first ? cues.andi : 0}><text y="-50" fontSize="24" fill={amber}>Andi</text></Reveal>
               )}
               {id === '02.3' && !i && <set attributeName="color" to={mint} begin="0s" fill="freeze" />}
               {run && <g opacity="0">
@@ -95,16 +95,16 @@ function Run({ id, tall }: { id: string; tall: boolean }) {
         <text key={i} y={results} fontSize={tall ? 26 : 32} fill={i === count ? mint : cyan} opacity={i ? 0 : 1}>
           {i > 0 && <set attributeName="opacity" to="1" begin={launch + i * step + 's'} fill="freeze" />}
           {i < count && <set attributeName="opacity" to="0" begin={launch + (i + 1) * step + 's'} fill="freeze" />}
-          {number(i * serviceTime)} detik · {Math.min(orders, i * servers)} dari {orders} selesai
+          {number(i * serviceTime)} s · {Math.min(orders, i * servers)} of {orders} done
         </text>
       )) : (
         <Reveal at={asking ? 7 : first ? cues.tickets : adding ? 6 : 0.6}>
         <text y={results} fontSize={tall ? 25 : 30} fill={amber}>
-          {asking ? 'Tebak dulu…' : id === '01.2' ? '6 pesanan masuk bersamaan' : '0,5 detik per pesanan per server'}
+          {asking ? 'Take a guess…' : id === '01.2' ? '6 orders at once' : '0.5 s per order per server'}
         </text>
         </Reveal>
       )}
-      {run && <text y={results + 40} fontSize="20" fill={cyan}>Waktu simulasi · gerak diperlambat 2×</text>}
+      {run && <text y={results + 40} fontSize="20" fill={cyan}>Simulation · half speed</text>}
     </>
   );
 }
@@ -113,7 +113,7 @@ function Comparison({ tall, both }: { tall: boolean; both: boolean }) {
   const unit = tall ? 174 : 260;
   return (
     <g transform={`translate(0 ${tall ? 290 : 166})`}>
-      <text fontSize={tall ? 32 : 40}>Pesanan Budi · nomor 6</text>
+      <text fontSize={tall ? 32 : 40}>Andi’s order · #6</text>
       {[1, 2].slice(0, both ? 2 : 1).map((n, i) => {
         const total = finish(orders, n);
         const wait = total - serviceTime;
@@ -122,26 +122,26 @@ function Comparison({ tall, both }: { tall: boolean; both: boolean }) {
         return (
           <g key={n} transform={`translate(${-1.5 * unit} ${(tall ? 149 : 103) + i * (tall ? 272 : 163)})`} textAnchor="start">
             <Reveal at={start}>
-              <text fontSize="28">{n} server</text>
+              <text fontSize="28">{n} {n === 1 ? 'server' : 'servers'}</text>
               <rect y="22" width={3 * unit} height="30" fill="#11333d" rx="6" />
             </Reveal>
             <Bar at={waiting} width={length} fill={amber} duration={waitDuration} />
             <Reveal at={waiting + 0.5}>
-              <text y="91" fontSize="24" fill={amber}>Nunggu {number(wait)} dtk</text>
+              <text y="91" fontSize="24" fill={amber}>Wait {number(wait)} s</text>
             </Reveal>
             <Bar at={processing} x={length} width={unit * serviceTime} fill={mint} duration={processDuration} />
             <Reveal at={processing + 0.2}>
-              <text y="91" x={3 * unit} textAnchor="end" fontSize="24" fill={mint}>Proses 0,5 dtk</text>
+              <text y="91" x={3 * unit} textAnchor="end" fontSize="24" fill={mint}>Process 0.5 s</text>
             </Reveal>
             <Reveal at={processing + processDuration}>
-              <text x={3 * unit} textAnchor="end" fontSize="28" fill={mint}>{number(total)} detik</text>
+              <text x={3 * unit} textAnchor="end" fontSize="28" fill={mint}>{number(total)} s</text>
             </Reveal>
           </g>
         );
       })}
       <Reveal at={7.5}>
       <text y={tall ? 741 : 431} fill={cyan} fontSize={tall ? 24 : 30}>
-        {both ? 'Waktu prosesnya tetap sama' : 'Paling lama nunggu giliran'}
+        {both ? 'Same processing time' : 'Most time spent waiting'}
       </text>
       </Reveal>
     </g>
@@ -152,13 +152,13 @@ function Throughput({ tall }: { tall: boolean }) {
   const width = tall ? 530 : 780;
   const handled = 2 / serviceTime;
   const rows = [
-    { label: 'Pesanan masuk', value: arrivalRate, at: cues.incoming, color: cyan },
-    { label: 'Selesai di dua server', value: handled, at: cues.handled, color: mint },
-    { label: 'Tambahan antrean', value: arrivalRate - handled, at: cues.backlog, color: amber },
+    { label: 'Incoming orders', value: arrivalRate, at: cues.incoming, color: cyan },
+    { label: 'Completed by two servers', value: handled, at: cues.handled, color: mint },
+    { label: 'Queue growth', value: arrivalRate - handled, at: cues.backlog, color: amber },
   ];
   return (
     <g transform={`translate(0 ${tall ? 225 : 158})`}>
-      <text fontSize="36">Setiap detik</text>
+      <text fontSize="36">Per second</text>
       {rows.map(({ label, value, at, color }, i) => (
         <g key={label} transform={`translate(${-width / 2} ${(i + 1) * (tall ? 213 : 125)})`}>
           <Reveal at={at}>
@@ -172,7 +172,7 @@ function Throughput({ tall }: { tall: boolean }) {
         </g>
       ))}
       <Reveal at={8.1}>
-        <text y={tall ? 825 : 478} fontSize="27" fill={amber}>{arrivalRate} − {handled} = {arrivalRate - handled} pesanan lagi</text>
+        <text y={tall ? 825 : 478} fontSize="27" fill={amber}>{arrivalRate} − {handled} = {arrivalRate - handled} more orders queued</text>
       </Reveal>
     </g>
   );
@@ -180,14 +180,14 @@ function Throughput({ tall }: { tall: boolean }) {
 
 // Reveal the evidence before the conclusion. All times are relative to the current beat.
 const cards: Record<string, [string, string, string, number, number, number]> = {
-  '01.1': ['Promo jam 12.00', '1.000.000 orang', 'Satu server cukup nggak?', 2, 4.6, 6],
-  '02.1': ['Satu slot kerja', '0,5 detik', 'untuk mencatat satu pesanan', 7, 0.6, 7.8],
-  '02.2': ['Dalam satu detik', '0,5 + 0,5', '2 pesanan selesai', 0.6, 0.2, 2.8],
-  '05.2': ['1.000.000 pesanan sekaligus', '1.000.000 ÷ 2', number(last) + ' detik ≈ ' + number(last / 86400) + ' hari', 3, 2.5, cues.result],
-  '05.3': ['Target selesai dalam ' + target + ' detik', number(target / serviceTime) + ' dari 1.000.000', 'Satu server belum cukup', 3, 1, 4.5],
-  '06.2': ['Dua server menulis ke', 'Satu database', 'Asumsi · database masih sanggup', cues.database, 0.4, 7.4],
-  '07.1': ['Satu pesanan masuk', 'Ke server mana?', 'Siapa yang membagi tugas?', 4, 1.8, 6],
-  '07.2': ['Episode berikutnya', 'Load balancer', 'Cara membagi permintaan', 6, 0.7, 7.6],
+  '01.1': ['Noon flash sale', '1,000,000 shoppers', 'Is one server enough?', 2, 4.6, 6],
+  '02.1': ['One slot', '0.5 s', 'to save one order', 7, 0.6, 7.8],
+  '02.2': ['In one second', '0.5 + 0.5', '2 orders completed', 0.6, 0.2, 2.8],
+  '05.2': ['1,000,000 orders at once', '1,000,000 ÷ 2', number(last) + ' s ≈ ' + number(last / 86400) + ' days', 3, 2.5, cues.result],
+  '05.3': ['Time limit · ' + target + ' s', number(target / serviceTime) + ' of 1,000,000', 'One server can’t keep up', 3, 1, 4.5],
+  '06.2': ['Two servers write to', 'One database', 'Assume the database can keep up', cues.database, 0.4, 7.4],
+  '07.1': ['One incoming order', 'Which server?', 'Who routes the requests?', 4, 1.8, 6],
+  '07.2': ['Next Episode', 'Load Balancer', 'Routing requests', 6, 0.7, 7.6],
 };
 
 export function CapacityStage({ beat, portrait: tall, short }: { beat: Beat; portrait: boolean; short: boolean }) {
@@ -202,9 +202,9 @@ export function CapacityStage({ beat, portrait: tall, short }: { beat: Beat; por
       <g transform={`translate(${x} 0)`}>
         {id === '05.1' ? <Throughput tall={tall} /> : recap ? (
           <>
-            <text y={tall ? 198 : 158} fontSize="36">Yang bikin lama</text>
-            <Reveal at={1}><text y={tall ? 430 : 342} fontSize="28" fill={cyan}>Berapa yang bisa diproses?</text></Reveal>
-            <Reveal at={5.8}><text y={tall ? 850 : 567} fontSize="28" fill={amber}>Di mana pesanan menunggu?</text></Reveal>
+            <text y={tall ? 198 : 158} fontSize="36">Where time goes</text>
+            <Reveal at={1}><text y={tall ? 430 : 342} fontSize="28" fill={cyan}>How many orders per second?</text></Reveal>
+            <Reveal at={5.8}><text y={tall ? 850 : 567} fontSize="28" fill={amber}>Where do orders wait?</text></Reveal>
           </>
         ) : id === '03.3' || id === '04.4' ? <Comparison tall={tall} both={id === '04.4'} /> :
           card ? (
@@ -214,8 +214,8 @@ export function CapacityStage({ beat, portrait: tall, short }: { beat: Beat; por
                 <text y={tall ? 231 : 141} fontSize={tall ? 29 : 34}>{card[0]}</text>
                 {id === '02.2' ? (
                   <g transform={`translate(0 ${tall ? 347 : 220})`} fontSize="47" fill={amber}>
-                    <Reveal at={card[3]}><text x="-87">0,5</text></Reveal>
-                    <Reveal at={1.6}><text>+</text><text x="87">0,5</text></Reveal>
+                    <Reveal at={card[3]}><text x="-87">0.5</text></Reveal>
+                    <Reveal at={1.6}><text>+</text><text x="87">0.5</text></Reveal>
                   </g>
                 ) : (
                   <Reveal at={card[3]}>
@@ -264,7 +264,7 @@ export function CapacityStage({ beat, portrait: tall, short }: { beat: Beat; por
               </Reveal>
               {id.startsWith('05.') && (
                 <Reveal at={card[4]}>
-                  <text y={tall ? 1040 : 660} fontSize="20" fill={cyan}>Simulasi · 2 pesanan/detik/server</text>
+                  <text y={tall ? 1040 : 660} fontSize="20" fill={cyan}>Simulation · 2 orders/s per server</text>
                 </Reveal>
               )}
             </>

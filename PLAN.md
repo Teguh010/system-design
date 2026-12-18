@@ -13,10 +13,10 @@ Project ini alat produksi pribadi. Kreator belajar ulang sambil mengajar, mengen
 
 Contoh pembuka untuk kasus keranjang belanja:
 
-> Tadi Budi memasukkan sepasang sepatu. Sekarang keranjangnya kosong.
+> Tadi Andi memasukkan sepasang sepatu. Sekarang keranjangnya kosong.
 > Begitu halaman dimuat ulang, sepatunya muncul lagi. Siapa yang mengembalikannya?
 
-Ikuti satu keranjang dengan ID yang sama. Saat Budi menambahkan barang, server A menyimpannya di
+Ikuti satu keranjang dengan ID yang sama. Saat Andi menambahkan barang, server A menyimpannya di
 memori lokal. Saat membuka keranjang, server B menjawab “kosong”. A masih menyimpan barang tadi.
 Kedua server berhasil menjawab. Minta penonton menebak hasil jika permintaan berikutnya kembali ke A.
 Pindahkan keranjang ke penyimpanan bersama, lalu ulangi urutan A → B → A. Bahas konsekuensi jika
@@ -26,12 +26,24 @@ Kalimat penghubung yang bisa dipakai lintas episode:
 
 > Sekarang kita ulangi. Tapi kali ini, kita ubah satu hal saja.
 
-**Cerita TeguhStore**
+**Cerita Vision Store**
 
-- Bu Siti mengelola toko sepatu TeguhStore. Budi dan Andi adalah pembeli.
-- Produk utama adalah sneakers Vision One di kategori Sneakers (#17). Harga normal Rp500.000 dan harga flash sale Rp250.000.
-- Hitung stok dalam pasang per ukuran. Saat stok terakhir diperebutkan, Budi dan Andi sama-sama memilih ukuran EU 42.
-- Gunakan aset hologram `Sneaker` yang sama di katalog dan keranjang. Pertahankan logo tas belanja, nama TeguhStore, dan garis pemisah di bagian atas layar HP.
+- Sarah mengelola toko sepatu Vision Store. Andi dan Alex adalah pembeli.
+- Produk utama adalah sneakers Vision One di kategori Sneakers (#17). Harga normal $100 dan harga flash sale $50.
+- Hitung stok dalam pasang per ukuran. Saat stok terakhir diperebutkan, Andi dan Alex sama-sama memilih ukuran EU 42.
+- Gunakan aset hologram `Sneaker` yang sama di katalog dan keranjang. Pertahankan logo tas belanja, nama Vision Store, dan garis pemisah di bagian atas layar HP.
+
+**System Vision · Satu visual untuk dua bahasa**
+
+- Rekam satu kali per format di OBS. Semua teks untuk penonton memakai bahasa Inggris, termasuk layar HP, judul scene, status, panah, chart, bubble, definisi, recap dan teaser. Gunakan label pendek seperti `View Catalog`, `Add to Cart`, `Place Order`, `Success`, `Sold Out` dan `Refresh`.
+- Pakai USD dan format angka Inggris di layar. Contohnya `$100`, `$50`, `1,000,000 requests`, `100 ms`, `0.5 s`, `1 pair`, `2 pairs` dan `EU 42`. Dalam narasi Indonesia, ucapkan “seratus dolar” dan “lima puluh dolar”.
+- Terapkan standar ini untuk versi lengkap dan singkat di seluruh seri, termasuk Backend, Frontend, Database, Kubernetes, AI dan Agent Orchestration. Kontrol Director, arahan produksi, dan naskah saat ini tetap dalam bahasa Indonesia.
+
+**Tahap berikutnya · Dubbing ID dan EN (ditunda)**
+
+- Siapkan naskah Inggris yang natural dan enak dibacakan. Pasangkan dengan naskah Indonesia berdasarkan episode, versi dan ID beat. Tambahkan pilihan `ID | EN` hanya di sidebar Director untuk mengganti naskah dan penanda baca.
+- Pertahankan durasi beat, jeda prediksi, waktu animasi, kemunculan istilah, efek suara dan output OBS yang sama. Sesuaikan diksi dan penanda frasa tiap bahasa agar apa yang diucapkan bertepatan dengan aksi di layar.
+- Rekam dua trek narasi terpisah untuk visual yang sama. Periksa keselarasan saat istilah muncul, angka berubah dan hasil percobaan terungkap sebelum menerbitkan kedua versi.
 
 ### 1.2 Posisi sekarang
 
@@ -71,7 +83,7 @@ website serta API lesson lama saat memperbarui tema hologram.
 | Aset | Bentuk sederhana | Respons terhadap simulasi |
 |---|---|---|
 | Laptop | Layar berbingkai ganda, jendela browser, beberapa garis keyboard dan trackpad | Klik, menunggu, konten tampil, pesan gagal. Sesuaikan isi layar dengan langkah cerita. |
-| HP | Layar tegak dengan header TeguhStore dan garis pemisah di bawahnya | Gunakan `PhoneFrame` untuk semua layar aplikasi dan website TeguhStore. Pertahankan header saat katalog, keranjang, status pesanan atau hasil pencarian berubah. Letakkan konten mulai y = −125 di dalam frame. |
+| HP | Layar tegak dengan header Vision Store dan garis pemisah di bawahnya | Gunakan `PhoneFrame` untuk semua layar aplikasi dan website Vision Store. Pertahankan header saat katalog, keranjang, status pesanan atau hasil pencarian berubah. Letakkan konten mulai y = −125 di dalam frame. |
 | Server | Tiga bilah rak isometrik, sela tipis, dua LED dan ventilasi per bilah | LED mengikuti aktivitas. CPU atau antrean tampil saat relevan. Saat mati, lampu padam dan label status muncul. Satu tumpukan mewakili satu server. |
 | Database | Silinder hologram yang mudah dikenali tanpa membaca label | Pertahankan silinder saat menampilkan isi data. Tampilkan catatan di dalam silinder lewat efek X-Ray. Sorot silinder saat baca atau tulis. Bedakan data tersimpan dari hasil yang tampil di layar HP. Tampilkan level kapasitas hanya saat nilainya diketahui. Bedakan ruang penuh, proses lambat, dan mesin mati. |
 | Cache | Deret slot ringkas | Sorot slot saat hit, tandai slot kosong saat miss, hilangkan entri saat kedaluwarsa. |
@@ -108,7 +120,7 @@ Contoh 25%, 75%, dan 100% adalah acuan desain. Ambang ini merupakan konvensi sim
 
 Jalur aktif berupa garis tipis dengan kepala panah yang jelas. Jalur sebelumnya meredup. Pakai garis
 putus-putus disertai label untuk jalur yang belum tersedia bila diperlukan. Letakkan kata kerja dekat
-aksi, misalnya “Simpan”, “Cari artikel”, atau “Kirim hasil”. Pastikan arah tetap dipahami saat video dijeda.
+aksi, misalnya “Save”, “Cari artikel”, atau “Kirim hasil”. Pastikan arah tetap dipahami saat video dijeda.
 
 - Gunakan kubus kecil berjejak pendek untuk paket yang diikuti. Cyan untuk permintaan, mint untuk
   balasan, ungu untuk tulis, merah dan tanda silang untuk kegagalan. Aksen emas dapat menandai
@@ -127,7 +139,7 @@ aksi, misalnya “Simpan”, “Cari artikel”, atau “Kirim hasil”. Pastika
 ### 3.1 Naskah dan bahasa
 
 - Buka dengan masalah yang terasa dekat. Ikuti satu tokoh dan satu objek. Minta penonton menebak sebelum memperlihatkan hasil.
-- Pakai kalimat yang nyaman diucapkan, seperti “Coba perhatiin harga di HP Budi.” Gunakan “udah”, “ngirim” atau “nurunin” saat wajar. Pertahankan istilah umum seperti server, request, response dan database.
+- Pakai kalimat yang nyaman diucapkan, seperti “Coba perhatiin harga di HP Andi.” Gunakan “udah”, “ngirim” atau “nurunin” saat wajar. Pertahankan istilah umum seperti server, request, response dan database.
 - Jelaskan tindakan lebih dulu. Saat istilah dikenalkan, munculkan bubble beserta arti pendek dan ikon, tahan sekitar dua detik lalu pindahkan ke koleksi. Pakai denting koin sekali saat muncul.
 - Gunakan istilah teknis Inggris yang lazim di bubble dan rangkuman, misalnya **Capacity** dan **Queue**. Jelaskan artinya dalam bahasa Indonesia sehari-hari.
 - Munculkan elemen baru satu per satu saat narator membahasnya. Pertahankan objek yang masih relevan. Animasikan batang dan indikator dari nilai awal ke nilai akhir pada skala yang konsisten. Tampilkan kesimpulan setelah perbandingannya terlihat.
@@ -137,33 +149,33 @@ aksi, misalnya “Simpan”, “Cari artikel”, atau “Kirim hasil”. Pastika
 
 #### Acuan wajib mulai Episode 03
 
-Terapkan ketiga keputusan ini pada naskah lengkap dan singkat setiap episode baru. Pertahankan tokoh dan penanda objeknya sampai akhir percobaan. Tunjukkan satu temuan yang mengubah dugaan awal penonton. Di Episode 04, keranjang Budi tetap ada di A saat B menjawab kosong.
+Terapkan ketiga keputusan ini pada naskah lengkap dan singkat setiap episode baru. Pertahankan tokoh dan penanda objeknya sampai akhir percobaan. Tunjukkan satu temuan yang mengubah dugaan awal penonton. Di Episode 04, keranjang Andi tetap ada di A saat B menjawab kosong.
 
 1. **Diksi yang langsung dipahami.** Bayangkan penonton hanya mendengar kalimatnya sekali. Sebutkan siapa yang melakukan apa dan apa akibatnya. Ganti kata seperti “itu” atau “yang satu lagi” kalau rujukannya bisa tertukar. Pakai bahasa obrolan yang enak dibaca keras. Pertahankan istilah teknis Inggris yang lazim, lalu hubungkan dengan tindakan yang baru terlihat. Contohnya, “Nomor satu masih nunggu di A. Nomor dua udah beres di B. Coba tebak, nomor tiga ke mana?”
-2. **Durasi mengikuti ucapan.** Mulai dari sekitar dua kata per detik sebagai perkiraan. Hitung angka sesuai cara membacanya. Sediakan ruang untuk menyebut istilah baru, mengambil napas, dan melihat hasil animasi. Contoh kalimat Budi dan Andi dari Episode 00 di bawah cocok dibaca dalam 8–9 detik. Sesuaikan tiap beat dengan panjang dan intonasi kalimatnya. Kalau ada prediksi, tambahkan jeda hening 2–3 detik ke durasi beat dan catat di `pauses`. Tandai kata pemicu di `marks` dan waktu penyebutan pertama di `terms`. Jika terasa buru-buru, pendekkan kalimat atau tambah waktunya lalu geser timestamp berikutnya, efek dan durasi total.
+2. **Durasi mengikuti ucapan.** Mulai dari sekitar dua kata per detik sebagai perkiraan. Hitung angka sesuai cara membacanya. Sediakan ruang untuk menyebut istilah baru, mengambil napas, dan melihat hasil animasi. Contoh kalimat Andi dan Alex dari Episode 00 di bawah cocok dibaca dalam 8–9 detik. Sesuaikan tiap beat dengan panjang dan intonasi kalimatnya. Kalau ada prediksi, tambahkan jeda hening 2–3 detik ke durasi beat dan catat di `pauses`. Tandai kata pemicu di `marks` dan waktu penyebutan pertama di `terms`. Jika terasa buru-buru, pendekkan kalimat atau tambah waktunya lalu geser timestamp berikutnya, efek dan durasi total.
 3. **Satu animasi khas per episode.** Pilih gerakan yang menjawab pertanyaan utama. Catat di bagian produksi naskah apa yang berubah, apa yang tetap, dan hasil yang perlu dilihat. Bedakan dari episode sebelumnya. Pertahankan alas hologram, ikon, palet, bubble dan efek suara bersama. Susun ulang animasi untuk 16:9 dan 9:16. Potongan singkat boleh mengulang animasi yang sama dengan tempo sendiri.
 
-> Loh, kok pesanan Budi sama Andi dua-duanya berhasil? Padahal sepatunya tinggal sepasang. Kok bisa?
+> Loh, kok pesanan Andi sama Alex dua-duanya berhasil? Padahal sepatunya tinggal sepasang. Kok bisa?
 
 #### Acuan tambahan mulai Episode 05
 
 Terapkan kedua prinsip ini di versi lengkap dan singkat setiap episode berikutnya.
 
-- **Kontinuitas visual antar-episode dan antar-scene.** Gunakan [peta TeguhStore bersama](app/prototype/director/TeguhStoreMap.tsx) untuk diagram sistem sejak Episode 04. Pertahankan posisi, bentuk dan identitas aset saat berganti episode, memutar ulang, dan membandingkan solusi. Saat satu beat melanjutkan kejadian sebelumnya, mulai dari keadaan terakhir yang dilihat penonton. Tunjukkan kapan percobaan dimulai lagi.
+- **Kontinuitas visual antar-episode dan antar-scene.** Gunakan [peta Vision Store bersama](app/prototype/director/VisionStoreMap.tsx) untuk diagram sistem sejak Episode 04. Pertahankan posisi, bentuk dan identitas aset saat berganti episode, memutar ulang, dan membandingkan solusi. Saat satu beat melanjutkan kejadian sebelumnya, mulai dari keadaan terakhir yang dilihat penonton. Tunjukkan kapan percobaan dimulai lagi.
 - **Slow motion.** Saat beberapa kejadian berlangsung hampir bersamaan, perlihatkan dulu hasilnya pada tempo normal. Bekukan bagian yang menimbulkan pertanyaan, putar balik, lalu perlambat langkah penentu. Beri penanda putar balik, gerak lambat atau jeda sesuai fase. Gunakan urutan kejadian dan data yang sama untuk gerak, angka, hasil dan suara. Bedakan waktu ilustrasi dari waktu nyata. Kembalikan tempo setelah penyebabnya terlihat.
 
-Di Episode 05, posisi Budi dan Andi tetap sama meskipun giliran mereka dibalik. Saat diperlambat, penonton bisa membandingkan hasil baca yang diingat tiap server dengan stok terkini di database. Riwayat mencatat kedua penulisan nol meskipun angka stok hanya berubah sekali.
+Di Episode 05, posisi Andi dan Alex tetap sama meskipun giliran mereka dibalik. Saat diperlambat, penonton bisa membandingkan hasil baca yang diingat tiap server dengan stok terkini di database. Riwayat mencatat kedua penulisan nol meskipun angka stok hanya berubah sekali.
 
-#### Tata letak tetap untuk serial TeguhStore
+#### Tata letak tetap untuk serial Vision Store
 
 | Komponen | YouTube 16:9, dari kiri ke kanan | Video vertikal 9:16, dari atas ke bawah |
 |---|---|---|
-| HP | Kiri. Budi di atas, Andi di bawah. | Atas. Budi di kiri, Andi di kanan. |
+| HP | Kiri. Andi di atas, Alex di bawah. | Atas. Andi di kiri, Alex di kanan. |
 | Load Balancer | Tengah kiri, satu titik masuk | Di bawah HP, sebelum percabangan server |
 | Server | Tengah kanan. A di atas, B di bawah. | Di bawah Load Balancer. A di kiri, B di kanan. |
 | Database | Kanan, satu silinder bersama | Bawah, satu silinder bersama |
 
-- Saat hanya Budi yang muncul, pusatkan HP di area client. Komponen lain tetap di tempatnya. Saat menambah komponen baru, pertahankan urutan dan bentuk komponen yang sudah dikenal.
+- Saat hanya Andi yang muncul, pusatkan HP di area client. Komponen lain tetap di tempatnya. Saat menambah komponen baru, pertahankan urutan dan bentuk komponen yang sudah dikenal.
 - Tampilkan komponen yang sudah dipelajari. Redupkan bagian yang tidak terlibat. Misalnya, saat keranjang masih di memori server, database tetap terlihat redup tanpa aliran data keranjang ke sana.
 - Animasikan request dari HP lewat Load Balancer ke server yang dipilih. Kembalikan response lewat jalur yang sama. Server mengakses database secara langsung. Posisi HP dan server tidak menentukan tujuan request.
 - Gunakan zoom atau X-Ray untuk mengulas detail, lalu kembali ke peta yang sama. Saat menyebut objek di narasi, pakai namanya agar arahan berlaku di kedua rasio. Penutup Episode 04 dan pembuka Episode 05 memakai diagram yang sama.
@@ -172,9 +184,9 @@ Di Episode 05, posisi Budi dan Andi tetap sama meskipun giliran mereka dibalik. 
 
 | Episode | Animasi khas | Yang perlu terbaca saat gambar dijeda |
 |---|---|---|
-| 02 · Kapasitas | Enam pesanan keluar dari antrean satu per satu, lalu berpasangan. | Waktu tunggu Budi dan waktu prosesnya. |
+| 02 · Kapasitas | Enam pesanan keluar dari antrean satu per satu, lalu berpasangan. | Waktu tunggu Andi dan waktu prosesnya. |
 | 03 · Load Balancer | Enam nomor bercabang ke A atau B. Nomor yang sudah dapat katalog mendapat centang. Putar ulang dengan aturan berbeda. | Saat nomor enam selesai, siapa yang masih nunggu di setiap percobaan? |
-| 04 · State | Buka isi memori A dan B berdampingan, lalu pindahkan keranjang yang sama ke penyimpanan bersama. | Di mana keranjang Budi disimpan dan server mana yang bisa membacanya? |
+| 04 · State | Buka isi memori A dan B berdampingan, lalu pindahkan keranjang yang sama ke penyimpanan bersama. | Di mana keranjang Andi disimpan dan server mana yang bisa membacanya? |
 | 05 · Stok terakhir | Bekukan dua konfirmasi, putar balik lalu perlambat pembacaan stok. Satukan cek dan kurangi dalam satu operasi. | Kapan kedua server membaca satu? Kenapa setelah perbaikan hanya satu pesanan yang berhasil? |
 | 06 · Pesanan dobel | Ikuti tiket K7 saat konfirmasi hilang. Cap tiket kedua dengan nomor pesanan yang sudah tersimpan. Ulangi dengan K8 untuk pesanan baru. | Berapa ketukan, berapa request, dan berapa pesanan yang benar-benar tercatat? |
 
@@ -229,14 +241,14 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 
 ## 5. Urutan produksi terdekat
 
-- **00 · Trailer channel.** [Lengkap 02:00](http://localhost:3000/prototype/director/00/) dan [singkat 00:45](http://localhost:3000/prototype/director/00/?cut=short). Buka dengan konflik stok terakhir, ajak penonton menyusun peta TeguhStore, lalu tunjukkan hasil perubahan aturan stok. Tutup dengan tombol Lihat katalog. Lihat [naskah](docs/episodes/00-kenapa-system-design.md).
+- **00 · Trailer channel.** [Lengkap 02:00](http://localhost:3000/prototype/director/00/) dan [singkat 00:45](http://localhost:3000/prototype/director/00/?cut=short). Buka dengan konflik stok terakhir, ajak penonton menyusun peta Vision Store, lalu tunjukkan hasil perubahan aturan stok. Tutup dengan tombol View Catalog. Lihat [naskah](docs/episodes/00-kenapa-system-design.md).
 - **Progres serial.** Gunakan [Architecture](app/prototype/director/Architecture.tsx) sebagai peta bersama. Level 0 menampilkan satu jalur pesanan. Level 1–5 memperkenalkan penambahan server, load balancer, cache, antrean notifikasi, dan pengalihan saat server gagal. Gunakan mode overview untuk menunjukkan komponen yang sudah dipelajari. Level menunjukkan urutan konsep di trailer, terpisah dari nomor episode.
 
 - **01 · Satu klik.** Rekam pilot memakai naskah lengkap. Pilih bagian yang paling jelas memperlihatkan dua harga untuk potongan vertikal.
 - **02 · Satu server cukup nggak?** Tinjau tempo dan contoh enam pesanan di [Director](http://localhost:3000/prototype/director/02/). Periksa apakah penonton bisa membedakan waktu tunggu dan proses. Simulasi memakai satu slot per server dan mengabaikan batas database.
 - **03 · Udah punya dua server, kok masih lemot?** [Lengkap 03:46](http://localhost:3000/prototype/director/03/) dan [singkat 00:48](http://localhost:3000/prototype/director/03/?cut=short). Bandingkan Round Robin dan Least Connections saat A butuh 6 detik dan B butuh 0,5 detik. Pada detik 5,5 ada tiga orang yang masih menunggu di percobaan pertama dan satu di percobaan kedua. Ini hasil simulasi satu koneksi per orang. Perlihatkan Health Check saat A berhenti menjawab. Lihat [simulasi](app/prototype/director/balancer.ts) dan [animasi](app/prototype/director/BalancerStage.tsx).
-- **04 · Kok keranjang Budi hilang pas refresh?** [Lengkap 03:22](http://localhost:3000/prototype/director/04/) dan [singkat 00:51](http://localhost:3000/prototype/director/04/?cut=short). X-Ray memperlihatkan Local State dan Shared State pada keranjang nomor 7. Rute A → B → A tetap sama. Bedakan keranjang kosong dan data yang gagal dimuat. Lihat [naskah](docs/episodes/04-state.md) dan [potongan vertikal](docs/episodes/04-keranjang.md).
-- **05 · Sepasang sepatu, kok dua orang berhasil pesan?** [Lengkap 03:28](http://localhost:3000/prototype/director/05/) dan [singkat 00:53](http://localhost:3000/prototype/director/05/?cut=short). Ulangi konflik Budi dan Andi dari trailer. Tunjukkan Race Condition, lalu gunakan Atomic Operation untuk mengurangi stok hanya jika tersedia. Lihat [naskah](docs/episodes/05-stok-terakhir.md), [versi singkat](docs/episodes/05-dua-konfirmasi.md), [simulasi](app/prototype/director/stock.ts) dan [visual](app/prototype/director/StockStage.tsx).
+- **04 · Kok keranjang Andi hilang pas refresh?** [Lengkap 03:22](http://localhost:3000/prototype/director/04/) dan [singkat 00:51](http://localhost:3000/prototype/director/04/?cut=short). X-Ray memperlihatkan Local State dan Shared State pada keranjang nomor 7. Rute A → B → A tetap sama. Bedakan keranjang kosong dan data yang gagal dimuat. Lihat [naskah](docs/episodes/04-state.md) dan [potongan vertikal](docs/episodes/04-keranjang.md).
+- **05 · Sepasang sepatu, kok dua orang berhasil pesan?** [Lengkap 03:28](http://localhost:3000/prototype/director/05/) dan [singkat 00:53](http://localhost:3000/prototype/director/05/?cut=short). Ulangi konflik Andi dan Alex dari trailer. Tunjukkan Race Condition, lalu gunakan Atomic Operation untuk mengurangi stok hanya jika tersedia. Lihat [naskah](docs/episodes/05-stok-terakhir.md), [versi singkat](docs/episodes/05-dua-konfirmasi.md), [simulasi](app/prototype/director/stock.ts) dan [visual](app/prototype/director/StockStage.tsx).
 - **06 · Tombolnya kepencet dua kali, pesanannya dobel?** [Lengkap 03:38](http://localhost:3000/prototype/director/06/) dan [singkat 00:52](http://localhost:3000/prototype/director/06/?cut=short). Bedakan ketukan, pengiriman ulang dan pesanan yang tercatat. Bahas Retry, Idempotency Key dan Idempotency. A dan B membaca hasil dari database yang sama. Lihat [naskah](docs/episodes/06-pesanan-dobel.md), [versi singkat](docs/episodes/06-satu-ketukan.md), [simulasi](app/prototype/director/retry.ts) dan [visual](app/prototype/director/RetryStage.tsx).
-- **07 · Kok hasil pencarian malah mundur?** Budi mengetik “sepatu”, lalu “sepatu lari”. Perlihatkan respons pencarian lama yang datang belakangan dan cara menjaga hasil terbaru di layar.
+- **07 · Kok hasil pencarian malah mundur?** Andi mengetik “shoes”, lalu “shoes for running”. Perlihatkan respons pencarian lama yang datang belakangan dan cara menjaga hasil terbaru di layar.
 - **Setelah publikasi.** Lihat retensi awal dan bagian yang sering diulang. Gunakan pertanyaan pemula sebagai masukan untuk materi berikutnya. Pilih tautan terbaik sesuai posisi pekerjaan yang dituju.

@@ -60,26 +60,26 @@ function sounds(action: Action): SoundCue[] {
 
 export const cart: Program = {
   full: {
-    title: 'Kok keranjang Budi hilang pas refresh?', file: '04-state.md', count: 21, seconds: 202,
+    title: 'Kok keranjang Andi hilang pas refresh?', file: '04-state.md', count: 21, seconds: 202,
     pauses: { '01.2': 2, '02.4': 2, '03.4': 2, '06.1': 2 },
     marks: {
       '01.1': [['Tuh,', 5]], '01.2': [['loh,', 2]], '01.3': [['Eh,', 2.6]],
       '02.1': [['Biar gampang', 4.5]], '02.2': [['request-nya', 3], ['A nyatet', 5]],
       '02.5': [['Tapi coba', 5]], '02.6': [['Pantesan', 4]],
       '03.1': [['Sekarang,', 3.5]],
-      '03.3': [['Budi tambah', 2], ['Kali ini', 5.1]],
+      '03.3': [['Andi tambah', 2], ['Kali ini', 5.1]],
       '04.1': [['Kalau database', 6.3]], '04.2': [['Belum tentu', 4.5]],
       '05.2': [['Servernya tetap', 6]], '06.1': [['Mereka', 5.2], ['Kok', 7.2]],
     },
   },
   short: {
-    title: 'Siapa yang ngapus sepatu Budi?', file: '04-keranjang.md', count: 6, seconds: 51,
+    title: 'Siapa yang ngapus sepatu Andi?', file: '04-keranjang.md', count: 6, seconds: 51,
     pauses: { '01.2': 2 },
     marks: { '01.1': [['Coba', 5]], '01.4': [['Tuh,', 5]], '02.1': [['database', 3.5], ['Sekarang A', 5]], '02.2': [['Soalnya', 5.8]] },
   },
   terms: [
-    { name: 'Local State', meaning: 'Catatan di satu server', shot: '02.3', at: 6.4, wideY: 66, tallY: 109 },
-    { name: 'Shared State', meaning: 'Data yang dipakai bersama', shot: '03.2', at: 11.5, wideY: 66, tallY: 109 },
+    { name: 'Local State', meaning: 'Data on one server', shot: '02.3', at: 6.4, wideY: 66, tallY: 109 },
+    { name: 'Shared State', meaning: 'Data shared across servers', shot: '03.2', at: 11.5, wideY: 66, tallY: 109 },
   ],
   shortSounds: {
     '02.2': [[scan, 'meter', 1.6], ...sounds(actions['02.2']!)],

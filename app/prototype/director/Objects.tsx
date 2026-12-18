@@ -28,7 +28,7 @@ export function Sneaker() {
   );
 }
 
-// Reserve the top of the screen for TeguhStore. Page content starts at y=-125.
+// Reserve the top of the screen for Vision Store. Page content starts at y=-125.
 export function PhoneFrame({ focus, children }: { focus: boolean; children?: React.ReactNode }) {
   const ink = focus ? cyan : '#458092';
   return (
@@ -43,7 +43,7 @@ export function PhoneFrame({ focus, children }: { focus: boolean; children?: Rea
       <g transform="translate(-95 -160)" fill="none" stroke={cyan} strokeWidth="2.8" strokeLinecap="round">
         <path d="M-13 -8H13L16 15H-16ZM-6 -4V-11a6 6 0 0 1 12 0v7" />
       </g>
-      <text x="22" y="-151" fill={cyan} fontSize="28" fontWeight="750">TeguhStore</text>
+      <text x="22" y="-151" fill={cyan} fontSize="25" fontWeight="750">Vision Store</text>
       <path d="M-131 -135H131" stroke={ink} strokeWidth="3" />
       {children}
     </g>
@@ -80,11 +80,11 @@ export function Phone({
         stroke={highlight ? amber : ink}
         strokeOpacity={highlight ? 1 : 0.35}
       />
-      <text y="-105" fill={highlight ? amber : cyan} fontSize="18">
-        {owner ? 'Panel pengelola' : 'teguhstore.id'}
+      <text y="-105" fill={highlight ? amber : cyan} fontSize="17">
+        {owner ? 'Admin Panel' : 'visionstore.example'}
       </text>
       <text y="-70" fontSize="22" fill={white}>
-        {display === 'pick' ? 'Pilih kategori' : 'Sneakers'}
+        {display === 'pick' ? 'Select category' : 'Sneakers'}
       </text>
       {display === 'list' ? (
         <>
@@ -102,7 +102,7 @@ export function Phone({
                 {item}
               </text>
               <text y="51" fill={i ? cyan : amber} fontSize="20">
-                {[price, 'Rp399.000', 'Rp749.000'][i]}
+                {[price, '$80', '$150'][i]}
               </text>
             </g>
           ))}
@@ -114,16 +114,16 @@ export function Phone({
             Sneakers
           </text>
           <text y="64" fontSize="20" fill="#77a1ab">
-            Sepatu lari
+            Running shoes
           </text>
         </>
       ) : display === 'waiting' ? (
         <>
           <text y="-21" fill={amber} fontSize="24">
-            Kategori 17
+            Category 17
           </text>
           <text y="54" fill={white} fontSize="22">
-            Menunggu…
+            Waiting…
           </text>
         </>
       ) : display === 'raw' ? (
@@ -146,19 +146,19 @@ export function Phone({
               <text y="37" fontSize="23">
                 Vision One
               </text>
-              <text y="83" fill={price === 'Rp250.000' ? mint : amber} fontSize="35" fontWeight="700">
+              <text y="83" fill={price === '$50' ? mint : amber} fontSize="35" fontWeight="700">
                 {price}
               </text>
             </>
           )}
           {!katalog && numbered && (
             <text y="64" fill={amber} fontSize="26">
-              Kategori 17
+              Category 17
             </text>
           )}
           <rect x="-114" y="104" width="228" height="48" rx="11" fill="#10343e" stroke={ink} />
           <text y="136" fontSize={display === 'reload' ? 18 : 21} fill={owner ? mint : cyan}>
-            {owner ? '✓ Tersimpan' : display === 'reload' ? 'Muat ulang katalog' : katalog ? '+ Tambah' : 'Lihat katalog'}
+            {owner ? '✓ Saved' : display === 'reload' ? 'Refresh' : katalog ? 'Add to Cart' : 'View Catalog'}
           </text>
         </>
       )}
@@ -186,11 +186,11 @@ export function Database({ open, price }: { open: boolean; price: string }) {
             <text y="-30" fill={white}>
               Vision One
             </text>
-            <text y="9" fill={price === 'Rp250.000' ? mint : amber} fontWeight="700" fontSize="29">
+            <text y="9" fill={price === '$50' ? mint : amber} fontWeight="700" fontSize="29">
               {price}
             </text>
             <text y="83" fill="#719ca8" fontSize="19">
-              18 · Sepatu lari
+              18 · Running shoes
             </text>
           </g>
         </g>

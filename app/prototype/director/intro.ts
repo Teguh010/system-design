@@ -6,9 +6,9 @@ export const intro: Program = {
     file: '00-kenapa-system-design.md', count: 15, seconds: 120,
     pauses: { '01.2': 1, '06.2': 2 },
     marks: {
-      '01.1': [['Budi', 3], ['barengan', 6.5]],
+      '01.1': [['Andi', 3], ['barengan', 6.5]],
       '02.1': [['Kita kasih', 3], ['Awalnya', 5], ['Naik jadi', 8]],
-      '02.2': [['satu juta', 1.4], ['Di contoh', 4], ['Budi', 7]],
+      '02.2': [['satu juta', 1.4], ['Di contoh', 4], ['Andi', 7]],
       '03.2': [['server', 2], ['database', 3.5], ['Kita rancang', 5]],
       '04.1': [['Kalau satu', 3.2], ['tambah', 5]],
       '04.2': [['load balancer', 3]],
@@ -25,14 +25,14 @@ export const intro: Program = {
     file: '00-stok-terakhir.md', count: 6, seconds: 45,
     pauses: { '01.2': 1, '03.2': 2 },
     marks: {
-      '01.1': [['Budi', 3], ['barengan', 6.5]],
-      '02.1': [['Pesanan Andi', 4]],
-      '02.2': [['Cuma Budi', 3.5], ['Andi', 5]],
+      '01.1': [['Andi', 3], ['barengan', 6.5]],
+      '02.1': [['Pesanan Alex', 4]],
+      '02.2': [['Cuma Andi', 3.5], ['Alex', 5]],
       '03.1': [['Mulai dari', 5]],
     },
   },
   terms: [
-    { name: 'System Design', meaning: 'Merancang kerja antarkomponen', shot: '03.1', at: 5, wideY: 168, tallY: 218 },
+    { name: 'System Design', meaning: 'How parts work together', shot: '03.1', at: 5, wideY: 168, tallY: 218 },
   ],
   sounds: {
     '01.1': [[0.1, 'typing'], [2.8, 'asset'], [3.3, 'asset'], [6.5, 'pair']],

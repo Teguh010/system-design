@@ -1,12 +1,12 @@
 import type { Program } from './episode';
 
 export const terms = [
-  { name: 'Browser', meaning: 'Aplikasi untuk membuka web', shot: '04.1', at: 3 },
-  { name: 'Client', meaning: 'Pihak yang meminta', shot: '04.3', at: 5 },
-  { name: 'Server', meaning: 'Yang melayani permintaan', shot: '05.1', at: 6 },
-  { name: 'Request', meaning: 'Pesan permintaan', shot: '06.3', at: 3 },
-  { name: 'Database', meaning: 'Tempat menyimpan data', shot: '07.1', at: 6, tallY: 485, wideY: 162 },
-  { name: 'Response', meaning: 'Pesan balasan', shot: '08.3', at: 3 },
+  { name: 'Browser', meaning: 'App for browsing the web', shot: '04.1', at: 3 },
+  { name: 'Client', meaning: 'Sends a request', shot: '04.3', at: 5 },
+  { name: 'Server', meaning: 'Handles requests', shot: '05.1', at: 6 },
+  { name: 'Request', meaning: 'Asks for data or an action', shot: '06.3', at: 3 },
+  { name: 'Database', meaning: 'Stores data', shot: '07.1', at: 6, tallY: 485, wideY: 162 },
+  { name: 'Response', meaning: 'Reply to a request', shot: '08.3', at: 3 },
 ] as const;
 
 // Seconds from the start of each beat. The film, sound cues and presenter share these marks.
@@ -15,7 +15,7 @@ export const timing = {
   price: 5, reload: 5, reloadShort: 1.2, question: 5, pause: 8,
 };
 const marks: Record<string, [string, number][]> = {
-  '01.1': [['Di HP Budi', 3]],
+  '01.1': [['Di HP Andi', 3]],
   '02.2': [['ketuk', timing.catalogTap], ['Langsung', timing.catalogOpen]],
   '03.3': [['Kita lihat', 5]],
   '06.1': [['browser ngirim', timing.send], ['Biar', 5]],

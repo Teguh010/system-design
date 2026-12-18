@@ -2,7 +2,7 @@
 
 ## 01 · Sama banyak, sama sibuk? · 00:00–00:26
 
-**01.1 · 00:00 · 8 detik** [03.1] — Perlihatkan dua waktu tunggu di TeguhStore.
+**01.1 · 00:00 · 8 detik** [03.1] — Perlihatkan dua waktu tunggu di Vision Store.
 
 > Enam orang buka katalog. Lewat server A, butuh enam detik. Lewat B, cuma setengah detik.
 

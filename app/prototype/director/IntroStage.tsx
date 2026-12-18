@@ -7,24 +7,24 @@ import { intro } from './intro';
 import type { Beat } from './episode';
 
 const red = '#ff827e';
-const buyers = ['Budi', 'Andi'];
+const buyers = ['Andi', 'Alex'];
 function LastPair({ tall, result }: { tall: boolean; result: boolean }) {
   return (
     <>
-      <text y={tall ? 178 : 92} fontSize="28" fill={cyan}>VISION ONE · UKURAN 42</text>
+      <text y={tall ? 178 : 92} fontSize="28" fill={cyan}>VISION ONE · EU 42</text>
       <g transform={tall ? 'translate(0 323) scale(1.55)' : 'translate(0 302) scale(1.85)'}><Sneaker /></g>
-      <text y={tall ? 460 : 454} fontSize="40" fill={amber} fontWeight="700">Sisa 1 pasang</text>
+      <text y={tall ? 460 : 454} fontSize="40" fill={amber} fontWeight="700">Only 1 pair left</text>
       {buyers.map((buyer, i) => (
         <g key={buyer} transform={`translate(${(i ? 1 : -1) * (tall ? 159 : 408)} ${tall ? 782 : 363}) scale(${tall ? 0.94 : 1.06})`}>
           <Reveal at={result ? 0 : 2.8 + i * 0.5} rise={result ? 0 : 28}>
             <text y="-221" fontSize="30">{buyer}</text>
-            <Phone display="katalog" price="Rp500.000" owner={false} focus numbered={false} highlight={false} />
+            <Phone display="katalog" price="$100" owner={false} focus numbered={false} highlight={false} />
             <rect x="-114" y="104" width="228" height="48" rx="11" fill="#073344" stroke={cyan} strokeWidth="2" />
-            <text y="137" fontSize="26" fill={cyan}>Pesan</text>
+            <text y="137" fontSize="26" fill={cyan}>Place Order</text>
             {result ? (
               <Reveal at={0.3} rise={0}>
                 <rect x="-114" y="104" width="228" height="48" rx="11" fill={mint} />
-                <text y="137" fontSize="24" fill="#052c24" fontWeight="700">✓ Berhasil</text>
+                <text y="137" fontSize="24" fill="#052c24" fontWeight="700">✓ Success</text>
               </Reveal>
             ) : (
               <circle cy="128" r="5" fill="none" stroke={amber} strokeWidth="4" opacity="0">
@@ -35,7 +35,7 @@ function LastPair({ tall, result }: { tall: boolean; result: boolean }) {
           </Reveal>
         </g>
       ))}
-      {result && <Reveal at={2.5}><text y={tall ? 1110 : 627} fill={red} fontSize="34">2 pesanan berhasil?</text></Reveal>}
+      {result && <Reveal at={2.5}><text y={tall ? 1110 : 627} fill={red} fontSize="34">Both orders confirmed?</text></Reveal>}
     </>
   );
 }
@@ -45,11 +45,11 @@ function Traffic({ tall, phase }: { tall: boolean; phase: number }) {
   const y = tall ? 750 : 430;
   const spread = tall ? 154 : 304;
   const surge = frozen ? 0 : 1.4;
-  const counts: readonly (readonly [number, string])[] = phase === 0 ? [[5, '10 orang'], [8, '100 orang']] as const
-    : [[surge, '1.000.000 orang']] as const;
+  const counts: readonly (readonly [number, string])[] = phase === 0 ? [[5, '10 shoppers'], [8, '100 shoppers']] as const
+    : [[surge, '1,000,000 shoppers']] as const;
   return (
     <>
-      {!frozen && <Reveal at={phase ? 0 : 3}><text y={tall ? 133 : 80} fontSize="30" fill={cyan}>TeguhStore</text></Reveal>}
+      {!frozen && <Reveal at={phase ? 0 : 3}><text y={tall ? 133 : 80} fontSize="30" fill={cyan}>Vision Store</text></Reveal>}
       {counts.map(([at, label], i) => (
         <g key={label} opacity="0">
           <set attributeName="opacity" to="1" begin={at + 's'} dur={counts[i + 1] ? '3s' : '10s'} />
@@ -90,11 +90,11 @@ function Traffic({ tall, phase }: { tall: boolean; phase: number }) {
       </g>
       {phase > 0 && (
         <g transform={`translate(-215 ${tall ? 955 : 558})`}>
-          <text x="215" y="5" fontSize="23" fill={cyan}>Antrean · simulasi</text>
+          <text x="215" y="5" fontSize="23" fill={cyan}>Queue · simulation</text>
           <rect y="22" width="430" height="30" fill={frozen ? red : '#112e39'} rx="6" />
           {!frozen && <Bar at={2} duration={2} width={430} fill={red} />}
           <Reveal at={frozen ? 0 : 7}>
-            <text x="215" y="100" fontSize="27" fill={amber}>{frozen ? 'Di mana masalahnya?' : 'Budi masih menunggu…'}</text>
+            <text x="215" y="100" fontSize="27" fill={amber}>{frozen ? 'What went wrong?' : 'Andi is still waiting…'}</text>
           </Reveal>
         </g>
       )}
@@ -105,14 +105,14 @@ function Traffic({ tall, phase }: { tall: boolean; phase: number }) {
 function Stock({ tall, fixed }: { tall: boolean; fixed: boolean }) {
   return (
     <>
-      <text y={tall ? 205 : 130} fontSize={tall ? 34 : 43}>{fixed ? 'Cek dan kurangi sekaligus' : 'Stok dibaca dua kali'}</text>
+      <text y={tall ? 205 : 130} fontSize={tall ? 34 : 43}>{fixed ? 'Check and subtract in one step' : 'Both servers read the stock'}</text>
       <g transform={`translate(0 ${tall ? 412 : 307}) scale(.8)`}><Database open={false} price="" /></g>
       <text y={tall ? 527 : 409} fontSize="34" fill={amber}>
         {fixed && <set attributeName="visibility" to="hidden" begin="3.5s" fill="freeze" />}
-        Stok tersisa · 1
+        Stock left · 1
       </text>
       {fixed && <text y={tall ? 527 : 409} fontSize="34" opacity="0" fill={mint}>
-        <set attributeName="opacity" to="1" begin="3.5s" fill="freeze" />Stok tersisa · 0
+        <set attributeName="opacity" to="1" begin="3.5s" fill="freeze" />Stock left · 0
       </text>}
       {buyers.map((name, i) => {
         const at = fixed ? (i ? 5.5 : 3.5) : (i ? 4 : 2);
@@ -125,13 +125,13 @@ function Stock({ tall, fixed }: { tall: boolean; fixed: boolean }) {
             <g transform={`translate(${x} ${y})`}>
               <rect x="-135" y="-58" width="270" height="127" rx="16" fill="#062632" stroke={cyan} />
               <text y="-9" fontSize="29">{name}</text>
-              <Reveal at={at}><text y="41" fontSize="28" fill={ink}>{fixed ? (i ? 'Habis' : '✓ Berhasil') : 'Stok · 1'}</text></Reveal>
+              <Reveal at={at}><text y="41" fontSize="28" fill={ink}>{fixed ? (i ? 'Sold Out' : '✓ Success') : 'Stock · 1'}</text></Reveal>
             </g>
           </g>
         );
       })}
       <Reveal at={fixed ? 6 : 5.5}><text y={tall ? 976 : 593} fontSize="33" fill={fixed ? mint : red}>
-        {fixed ? '1 pasang · 1 konfirmasi' : '1 pasang · 2 konfirmasi'}
+        {fixed ? '1 pair · 1 confirmation' : '1 pair · 2 confirmations'}
       </text></Reveal>
     </>
   );
@@ -154,10 +154,10 @@ export function IntroStage({ beat, portrait, short }: { beat: Beat; portrait: bo
         <g>
           {!map && <animate attributeName="opacity" from="1" to="0" begin="5s" dur="1s" fill="freeze" />}
           <text x={x} y={portrait ? 125 : 99} fill={cyan} fontSize={portrait ? 31 : 38}>
-            {map ? milestones[level] : 'TeguhStore · System Design'}
+            {map ? milestones[level] : 'Vision Store · System Design'}
           </text>
           <Architecture level={map ? level : 5} portrait={portrait} overview={!map} />
-          {!map && <Reveal at={2}><text x={x} y={portrait ? 1188 : 680} fontSize={portrait ? 25 : 30} fill={mint}>Cari penyebab → Ubah → Coba lagi</text></Reveal>}
+          {!map && <Reveal at={2}><text x={x} y={portrait ? 1188 : 680} fontSize={portrait ? 25 : 30} fill={mint}>Investigate → Fix → Retry</text></Reveal>}
         </g>
       )}
       {id.startsWith('06.') && (
@@ -169,7 +169,7 @@ export function IntroStage({ beat, portrait, short }: { beat: Beat; portrait: bo
             </rect>}
           </g>
           {closing && <Reveal at={3}>
-            <text x={x} y={portrait ? 1050 : 646} fontSize={portrait ? 27 : 36} fill={white}>EP. 01 · Setelah satu klik?</text>
+            <text x={x} y={portrait ? 1050 : 646} fontSize={portrait ? 27 : 36} fill={white}>EP. 01 · What happens after a click?</text>
           </Reveal>}
         </Reveal>
       )}

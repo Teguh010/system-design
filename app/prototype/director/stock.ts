@@ -19,18 +19,18 @@ function advance(previous: Frame, event: Event): Frame {
     case 'read':
       order.seen = stock;
       if (stock === 0) order.accepted = false;
-      steps = [...steps, event.lane + ' baca ' + stock];
+      steps = [...steps, event.lane + ' reads ' + stock];
       break;
     case 'write':
       // Deliberate bug in the first trial: both servers trust their earlier read.
       stock = order.seen! - 1;
       order.accepted = true;
-      steps = [...steps, event.lane + ' tulis ' + stock];
+      steps = [...steps, event.lane + ' writes ' + stock];
       break;
     case 'claim':
       order.accepted = stock > 0;
       if (order.accepted) stock--;
-      steps = [...steps, event.lane + (order.accepted ? ' dapat 1' : ' habis')];
+      steps = [...steps, event.lane + (order.accepted ? ' gets 1' : ' sold out')];
       break;
     case 'answer':
       order.answered = true;
@@ -66,33 +66,33 @@ function shot(title: string, events: Event[], offset: number, times: number[], t
 export type Shot = ReturnType<typeof shot>;
 const fast = [3.75, 4.18, 4.61, 5.04, 5.47, 5.9, 6.33];
 const shots: Record<string, Shot> = {
-  '01.1': shot('Stok terakhir', race, 0, fast, .38),
-  '01.2': shot('Sepasang sepatu buat siapa?', race, 7, []),
-  '01.3': shot('Perhatiin angka stok', race, 7, [1, 1.55, 2.1, 2.65, 3.2, 3.75, 4.3], .5, true),
-  '02.1': shot('Dua pesanan masuk', race, 0, [2.2], 1.65),
-  '02.2': shot('A baru baca stok', race, 1, [2.6], 1.65),
-  '02.3': shot('B bakal lihat berapa?', race, 2, []),
-  '02.4': shot('Giliran B baca stok', race, 2, [1.7], 1.65),
-  '03.1': shot('A menyimpan hasilnya', race, 3, [5, 8.2], 1.65),
-  '03.2': shot('B masih pakai angka lama', race, 5, [6.6, 9.5], 1.65),
-  '03.3': shot('Stok nol, dua konfirmasi', race, 7, []),
-  '03.4': shot('B ngecek belakangan', later, 0, [1, 2.1, 3.5, 4.6, 6.5, 8.5]),
-  '03.5': shot('Urutan mengubah hasil', later, 6, []),
-  '04.1': shot('Ubah satu aturan', safe, 0, []),
-  '04.2': shot('Satu langkah di database', safe, 0, []),
-  '04.3': shot('Budi duluan. Andi gimana?', safe, 0, [2.5], 1.65),
-  '04.4': shot('Cek dan kurangi sekaligus', safe, 1, [1.3, 3, 5.7, 7.8], 1.2),
-  '04.5': shot('Siapa yang dapat sepatu?', safe, 5, []),
-  '04.6': shot('Kalau Andi duluan?', swapped, 0, [1, 2, 3.4, 5, 6.5]),
-  '05.1': shot('Dua konfirmasi', race, 0, [1.1, 2.6, 4, 6, 7, 8, 9]),
-  '05.2': shot('1 pasang, 1 konfirmasi', safe, 0, [1, 3, 4.3, 6.3, 7.6]),
-  '06.1': shot('Budi cuma mau satu', race, 0, []),
-  '06.2': shot('Episode 06 · Pesanan dobel?', race, 0, []),
+  '01.1': shot('The last pair', race, 0, fast, .38),
+  '01.2': shot('Who gets the last pair?', race, 7, []),
+  '01.3': shot('Watch the stock count', race, 7, [1, 1.55, 2.1, 2.65, 3.2, 3.75, 4.3], .5, true),
+  '02.1': shot('Two orders arrive', race, 0, [2.2], 1.65),
+  '02.2': shot('A reads the stock', race, 1, [2.6], 1.65),
+  '02.3': shot('What will B see?', race, 2, []),
+  '02.4': shot('B reads the stock', race, 2, [1.7], 1.65),
+  '03.1': shot('A saves the new count', race, 3, [5, 8.2], 1.65),
+  '03.2': shot('B uses the old count', race, 5, [6.6, 9.5], 1.65),
+  '03.3': shot('Zero stock, two confirmations', race, 7, []),
+  '03.4': shot('B checks later', later, 0, [1, 2.1, 3.5, 4.6, 6.5, 8.5]),
+  '03.5': shot('Timing changes the outcome', later, 6, []),
+  '04.1': shot('Change one rule', safe, 0, []),
+  '04.2': shot('One database operation', safe, 0, []),
+  '04.3': shot('Andi goes first. What about Alex?', safe, 0, [2.5], 1.65),
+  '04.4': shot('Check and subtract in one step', safe, 1, [1.3, 3, 5.7, 7.8], 1.2),
+  '04.5': shot('Who gets the shoes?', safe, 5, []),
+  '04.6': shot('What if Alex goes first?', swapped, 0, [1, 2, 3.4, 5, 6.5]),
+  '05.1': shot('Two confirmations', race, 0, [1.1, 2.6, 4, 6, 7, 8, 9]),
+  '05.2': shot('1 pair, 1 confirmation', safe, 0, [1, 3, 4.3, 6.3, 7.6]),
+  '06.1': shot('Andi wants one pair', race, 0, []),
+  '06.2': shot('Episode 06 · Duplicate orders?', race, 0, []),
 };
 const clips: Record<string, Shot> = {
-  '02.4': shot('Perhatiin stoknya', race, 0, [1, 2.6, 6.7], .95),
-  '03.2': shot('Dua kali nulis nol', race, 3, [1.15, 2.4, 4.2, 6.6], .9),
-  '04.4': shot('1 pasang, 1 konfirmasi', safe, 0, [0.85, 1.7, 2.7, 4.8, 6.1]),
+  '02.4': shot('Watch the stock count', race, 0, [1, 2.6, 6.7], .95),
+  '03.2': shot('Two writes, both zero', race, 3, [1.15, 2.4, 4.2, 6.6], .9),
+  '04.4': shot('1 pair, 1 confirmation', safe, 0, [0.85, 1.7, 2.7, 4.8, 6.1]),
 };
 export const shotFor = (id: string, short: boolean) => (short && clips[id]) || shots[id]!;
 export const joinAt = 4;
@@ -118,7 +118,7 @@ function track(source: Record<string, Shot>) {
 }
 
 // Same race as 05, compressed to fit the closing question in 04.
-export const preview = shot('Stok terakhir', race, 0, [5.46, 5.75, 6.04, 6.33, 6.62, 6.91, 7.2], .26);
+export const preview = shot('The last pair', race, 0, [5.46, 5.75, 6.04, 6.33, 6.62, 6.91, 7.2], .26);
 export const previewEnd = shots['01.2']!;
 export const previewSounds = foley(preview);
 
@@ -127,31 +127,31 @@ export const stock: Program = {
     title: 'Sepasang sepatu, kok dua orang berhasil pesan?', file: '05-stok-terakhir.md', count: 22, seconds: 208,
     pauses: { '01.2': 2, '02.3': 3, '04.3': 2, '06.1': 2 },
     marks: {
-      '01.1': [['Budi sama', 3.35], ['Loh,', 6.5]],
+      '01.1': [['Andi sama', 3.35], ['Loh,', 6.5]],
       '01.3': [['Kali ini', 2.5]],
-      '02.1': [['Andi ke', 3.7], ['Dua server', 5.6]],
+      '02.1': [['Alex ke', 3.7], ['Dua server', 5.6]],
       '02.2': [['Masih ada', 2.6], ['Tapi A', 5]],
       '03.1': [['A nyimpen', 4.9], ['terus ngasih', 6.6]],
       '03.2': [['Hasil', 4.2], ['B nulis', 6.4], ['terus ngasih', 8.2]],
-      '03.3': [['Tapi Bu', 4.6]], '03.4': [['A udah', 3.9], ['Pas B', 6]],
+      '03.3': [['Tapi Sarah', 4.6]], '03.4': [['A udah', 3.9], ['Pas B', 6]],
       '04.1': [['Kita minta', 2.6], ['tapi cuma', 6.6]],
       '04.3': [['Kalau database', 3.8]],
-      '04.4': [['Stoknya', 2.6], ['Pas giliran', 4.4], ['Di HP Andi', 7.6]],
+      '04.4': [['Stoknya', 2.6], ['Pas giliran', 4.4], ['Di HP Alex', 7.6]],
       '04.6': [['Siapa yang', 4.3]], '05.1': [['Dua server', 2.5], ['Akhirnya', 8]],
-      '05.2': [['Sekarang Bu', 5.5]], '06.1': [['Budi mau', 3.4], ['tapi tombol', 5.4], ['Apa Budi', 7.3]],
+      '05.2': [['Sekarang Sarah', 5.5]], '06.1': [['Andi mau', 3.4], ['tapi tombol', 5.4], ['Apa Andi', 7.3]],
     },
   },
   short: {
     title: 'Sepasang sepatu, dua konfirmasi?', file: '05-dua-konfirmasi.md', count: 6, seconds: 53,
     marks: {
-      '01.1': [['Budi sama', 3.35], ['Kok', 6.5]], '01.2': [['Coba', 3.4]],
+      '01.1': [['Andi sama', 3.35], ['Kok', 6.5]], '01.2': [['Coba', 3.4]],
       '01.3': [['Sebelum', 3], ['server B', 5.9]], '01.4': [['B juga', 3], ['Akhirnya', 6.4]],
       '02.1': [['Sekarang', 2.1], ['selama', 6.4]], '02.2': [['Pas giliran', 4], ['Sekarang', 7.2]],
     },
   },
   terms: [
-    { name: 'Race Condition', meaning: 'Hasil tergantung urutan', shot: '03.5', at: 4.5, wideY: 66, tallY: 109 },
-    { name: 'Atomic Operation', meaning: 'Satu langkah utuh', shot: '04.2', at: 6, wideY: 66, tallY: 109 },
+    { name: 'Race Condition', meaning: 'Timing affects the result', shot: '03.5', at: 4.5, wideY: 66, tallY: 109 },
+    { name: 'Atomic Operation', meaning: 'All or nothing', shot: '04.2', at: 6, wideY: 66, tallY: 109 },
   ],
   sounds: {
     ...track(shots),

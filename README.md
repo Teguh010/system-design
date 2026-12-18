@@ -39,7 +39,7 @@ For a shorter rehearsal, open [the 41-second cut](http://localhost:3000/prototyp
 Switching cuts resets playback and selects the default aspect ratio (9:16 for the short, 16:9 for
 the full episode). Either cut can be played in both ratios. The [short script](docs/episodes/01-harga-promo.md)
 has its own narration and timing. Each bracketed ID selects a shot from the full episode.
-The 12-second reload sequence needs its full duration for the updated price to reach Budi.
+The 12-second reload sequence needs its full duration for the updated price to reach Andi.
 
 1. Choose 16:9 or 9:16 and click **Buka layar OBS**. Allow the popup and capture its content area in OBS.
    Keep the output window open and unminimized. Focus the presenter window for keyboard controls.

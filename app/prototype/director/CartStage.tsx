@@ -1,6 +1,6 @@
 import { StockDiagram } from './StockStage';
 import { preview, previewEnd } from './stock';
-import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './TeguhStoreMap';
+import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './VisionStoreMap';
 import { cart, actionFor, common, local, hop, scan, type Action } from './cart';
 import { amber, cyan, mint, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
@@ -46,15 +46,15 @@ function Panel({ label, value, ink = cyan }: { label: string; value: string; ink
     <g>
       <rect x="-143" y="-57" width="286" height="114" rx="17" stroke={ink} strokeWidth="2" fill="#061c26" />
       <text y="-17" fontSize="22" fill={ink}>{label}</text>
-      {value === '1 pasang' && <g transform="translate(-85 21) scale(.44)"><Sneaker /></g>}
-      <text x={value === '1 pasang' ? 43 : 0} y="34" fontSize={value.length > 12 ? 23 : 30} fontWeight="650">{value}</text>
+      {value === '1 pair' && <g transform="translate(-85 21) scale(.44)"><Sneaker /></g>}
+      <text x={value === '1 pair' ? 43 : 0} y="34" fontSize={value.length > 12 ? 23 : 30} fontWeight="650">{value}</text>
     </g>
   );
 }
 
 function CartScreen({ value }: { value: string }) {
-  const full = value === '1 pasang';
-  const ink = full ? mint : value === 'Gagal memuat' ? red : amber;
+  const full = value === '1 pair';
+  const ink = full ? mint : value === 'Load failed' ? red : amber;
   return (
     <g>
       <rect x="-125" y="-65" width="250" height="161" fill="#06131b" />
@@ -74,29 +74,29 @@ function CartPhone({ id, action }: { id: string; action?: Action | undefined }) 
   const empty = add || id === '01.3' || id === '02.1' || id === '02.6';
   return (
     <PhoneFrame focus>
-      <text y="-104" fontSize="25" fill={white}>HP Budi</text>
-      <text y="-73" fontSize="26">Keranjang</text>
+      <text y="-104" fontSize="25" fill={white}>Andi’s phone</text>
+      <text y="-73" fontSize="26">Cart</text>
       {!intro && <Reveal at={id === '02.1' ? 4.5 : 0} rise={0}>
         <rect x="-123" y="-96" width="246" height="31" fill="#06131b" />
-        <text y="-73" fontSize="26">Keranjang #7</text>
+        <text y="-73" fontSize="26">Cart #7</text>
       </Reveal>}
-      <CartScreen value={empty ? 'Kosong' : '1 pasang'} />
+      <CartScreen value={empty ? 'Empty' : '1 pair'} />
       {intro && <Reveal at={add ? 4 : id === '01.2' ? 2 : 2.6} rise={0}>
-        <CartScreen value={id === '01.2' ? 'Kosong' : '1 pasang'} />
+        <CartScreen value={id === '01.2' ? 'Empty' : '1 pair'} />
       </Reveal>}
       {action && <>
         <Reveal at={Math.max(0, action.start)} rise={0}>
-          <CartScreen value={action.op === 'wait' ? 'Apa isinya?' : 'Menunggu…'} />
+          <CartScreen value={action.op === 'wait' ? 'What’s inside?' : 'Waiting…'} />
         </Reveal>
         {action.op !== 'wait' && <Reveal at={action.finish} rise={0}>
-          <CartScreen value={action.op === 'fail' ? 'Gagal memuat' : action.found ? '1 pasang' : 'Kosong'} />
+          <CartScreen value={action.op === 'fail' ? 'Load failed' : action.found ? '1 pair' : 'Empty'} />
         </Reveal>}
       </>}
       <rect x="-113" y="104" width="226" height="49" rx="12" fill="#123642">
         {(intro || action) && <set attributeName="fill" to="#167467"
           begin={(action ? Math.max(0, action.start) : add ? 3.5 : 0.3) + 's'} dur=".45s" />}
       </rect>
-      <text y="137" fontSize={add ? 19 : 25}>{add ? '+ Tambah Vision One' : '↻ Refresh'}</text>
+      <text y="137" fontSize={add ? 19 : 25}>{add ? 'Add to Cart' : '↻ Refresh'}</text>
     </PhoneFrame>
   );
 }
@@ -112,9 +112,9 @@ function Opening({ id, tall }: Shot) {
 function Memory({ label, entry }: { label: string; entry: number | undefined }) {
   return (
     <>
-      <Panel label={label} value="Belum ada data" ink={amber} />
+      <Panel label={label} value="No data" ink={amber} />
       {entry !== undefined && <Reveal at={entry} rise={0}>
-        <Panel label={label} value="1 pasang" ink={mint} />
+        <Panel label={label} value="1 pair" ink={mint} />
       </Reveal>}
     </>
   );
@@ -129,17 +129,17 @@ function CartDatabase({ action, entry }: { action: Action | undefined; entry: nu
       <MapDatabase active={!failed} />
       <g transform="translate(0 35)">
         <rect x="-85" width="170" height="101" rx="10" fill="#041820" fillOpacity=".91" stroke="#348297" strokeWidth="2" />
-        <text y="24" fontSize="19" fill={cyan}>Keranjang #7</text>
+        <text y="24" fontSize="19" fill={cyan}>Cart #7</text>
         <path d="M-74 34H74" stroke="#348297" strokeWidth="2" />
         {entry > 0 && (
           <text y="73" fontSize="18" fill={amber}>
             <set attributeName="opacity" to="0" begin={entry + 's'} fill="freeze" />
-            Belum ada data
+            No data
           </text>
         )}
         <Reveal at={entry} rise={entry ? 8 : 0}>
           <text y="60" fontSize="22">Vision One</text>
-          <text y="88" fontSize="24" fill={mint} fontWeight="650">1 pasang</text>
+          <text y="88" fontSize="24" fill={mint} fontWeight="650">1 pair</text>
         </Reveal>
       </g>
       {action && action.op !== 'wait' && (
@@ -168,9 +168,9 @@ function XRay({ id, tall, short }: Shot) {
   const map = mapLayout(tall, 1);
   const memory = (name: 'A' | 'B') => `translate(${map.route(name).memory.join(' ')}) scale(.8)`;
   const write = action?.op === 'add' ? action.lookup : 0;
-  const title = id === '02.1' ? 'Intip memori server' : move ? 'Satu tempat buat berdua' :
-    id === '04.1' ? 'Kalau database lambat?' : id === '04.2' ? 'Database nggak bisa diakses' :
-    action?.op === 'add' ? 'Budi tambah Vision One' : action ? 'Budi refresh' : shared ? 'Satu catatan bersama' : 'Cuma A yang nyatet';
+  const title = id === '02.1' ? 'Inside server memory' : move ? 'One shared cart' :
+    id === '04.1' ? 'Slow database?' : id === '04.2' ? 'Database unavailable' :
+    action?.op === 'add' ? 'Andi adds Vision One' : action ? 'Andi refreshes' : shared ? 'One shared record' : 'Only A has the cart';
   return (
     <>
       <g>
@@ -203,7 +203,7 @@ function XRay({ id, tall, short }: Shot) {
             {(!shared || move) && <g transform={memory(name)}>
               {move && <set attributeName="opacity" to="0" begin="3.5s" fill="freeze" />}
               <Reveal at={opening ? scan + 1.2 : 0} rise={opening ? -60 : 0}>
-                <Memory label={`Memori ${name} · #7`} entry={name === 'A' && id !== '02.1' ? write : undefined} />
+                <Memory label={`Memory ${name} · #7`} entry={name === 'A' && id !== '02.1' ? write : undefined} />
               </Reveal>
             </g>}
           </g>
@@ -223,7 +223,7 @@ function XRay({ id, tall, short }: Shot) {
         <Travel from={map.route('A').memory} to={map.record} start={3.5} duration={1.5} />
         <g>
           <animateTransform attributeName="transform" type="scale" from=".8" to=".18" begin="3.5s" dur="1.5s" />
-          <Panel label="Keranjang 7" value="1 pasang" ink={mint} />
+          <Panel label="Cart 7" value="1 pair" ink={mint} />
         </g>
       </g>}
       <g transform={map.route('A').phone}>
@@ -247,21 +247,21 @@ function Recap({ id, tall }: Shot) {
   return (
     <>
       <g transform={`translate(${x} 0)`}>
-        <text y={tall ? 148 : 77} fontSize="34">Keranjang Budi · #7</text>
+        <text y={tall ? 148 : 77} fontSize="34">Andi’s cart · #7</text>
         {[local, common].map((run, i) => (
           <g key={i} transform={`translate(${i ? dx : -dx} ${top})`}>
             {(!i || second) && run.map(({ server, found }, j) => (
               <g key={j} transform={`translate(0 ${(j + 1) * step})`}>
                 <Reveal at={!i && second ? 0 : (i ? .3 : 2) + j * 1.55} rise={!i && second ? 0 : 12}>
                   <rect x="-140" y="-35" width="280" height="70" rx="14" fill="#082631" stroke={found ? mint : amber} strokeWidth="2" />
-                  <text y="9" fontSize="27" fill={found ? mint : amber}>{server} → {found ? '1 pasang' : 'Kosong'}</text>
+                  <text y="9" fontSize="27" fill={found ? mint : amber}>{server} → {found ? '1 pair' : 'Empty'}</text>
                 </Reveal>
               </g>
             ))}
           </g>
         ))}
         {second && <Reveal at={6}>
-          <text y={tall ? 905 : 604} fontSize="30" fill={mint}>Dua server, satu catatan</text>
+          <text y={tall ? 905 : 604} fontSize="30" fill={mint}>Two servers, one record</text>
         </Reveal>}
       </g>
       <Takeaways id={id} portrait={tall} terms={cart.terms}
@@ -276,10 +276,10 @@ function LastPair({ id, tall }: Shot) {
     <>
       <StockDiagram shot={end ? previewEnd : preview} tall={tall} />
       <Reveal at={0.1}>
-        <text y={tall ? 129 : 94} fontSize="35" fontWeight="650">{end ? 'Episode 05 · Stok terakhir' : 'Stok terakhir'}</text>
+        <text y={tall ? 129 : 94} fontSize="35" fontWeight="650">{end ? 'Episode 05 · The last pair' : 'The last pair'}</text>
       </Reveal>
       <Reveal at={end ? 0 : 7.2}>
-        <text y={tall ? 1130 : 660} fontSize="32" fill={amber}>Kok dua-duanya berhasil?</text>
+        <text y={tall ? 1130 : 660} fontSize="32" fill={amber}>Both orders confirmed?</text>
       </Reveal>
     </>
   );

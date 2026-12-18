@@ -1,4 +1,4 @@
-import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './TeguhStoreMap';
+import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './VisionStoreMap';
 import { amber, cyan, mint, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
 import { Takeaways } from './Takeaways';
@@ -89,11 +89,11 @@ function Receipts({ frame, tall, id }: { frame: Snapshot; tall: boolean; id: str
     <g transform={`translate(0 ${tall ? 1136 : 657})`}>
       {preview ? [0, 1].map((i) => (
         <Reveal key={i} at={i ? 3.4 : .2}>
-          <Ticket x={i ? gap : -gap} text={i ? 'Kirim ulang · K7' : 'Kirim awal · K7'} color={amber} />
+          <Ticket x={i ? gap : -gap} text={i ? 'Retry · K7' : 'First try · K7'} color={amber} />
         </Reveal>
       )) : frame.attempts.slice(-2).map((item, i) => (
         <Ticket key={i} x={i ? gap : -gap} color={item.reused ? mint : item.key ? amber : cyan}
-          text={item.lane + ' · ' + (item.key ?? 'Tanpa kode') + (item.result ? ' → #' + item.result : '')} />
+          text={item.lane + ' · ' + (item.key ?? 'No key') + (item.result ? ' → #' + item.result : '')} />
       ))}
     </g>
   );
@@ -107,24 +107,24 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
   const match = current?.reused;
   const pause = id === '01.2' || id === '03.4';
   const slow = id === '02.1' || id === '02.2' || id === '04.1' || id === '04.2';
-  const waiting = frame.phone === 'Tunggu…';
+  const waiting = frame.phone === 'Waiting…';
   return (
     <>
       <g transform={map.route('A').phone}>
-        <text y="-99" fontSize="30" fill={white}>HP Budi</text>
+        <text y="-99" fontSize="30" fill={white}>Andi’s phone</text>
         <g transform="translate(0 -58) scale(.64)"><Sneaker /></g>
-        <text y="0" fontSize="27">1 pasang</text>
+        <text y="0" fontSize="27">1 pair</text>
         {key && <Reveal at={id === '03.1' ? 8 : 0} rise={0}>
           <rect x="-56" y="14" width="112" height="52" rx="9" fill="#312b1a" stroke={amber} strokeWidth="2" />
           <text y="52" fontSize="34" fill={amber} fontWeight="700">{key}</text>
         </Reveal>}
         <rect x="-117" y="84" width="234" height="66" rx="14" fill="#082632" stroke={waiting ? amber : cyan} />
-        <text y="129" fontSize="35" fill={waiting ? amber : frame.phone === 'Pesan' ? white : mint}>{frame.phone}</text>
+        <text y="129" fontSize={frame.phone === 'Place Order' ? 29 : 35} fill={waiting ? amber : frame.phone === 'Place Order' ? white : mint}>{frame.phone}</text>
       </g>
       <g transform={map.database}>
         <rect x="-85" y="34" width="170" height="103" rx="11" fill="#041820" stroke={cyan} />
-        <text fontSize="19" y="58" fill={cyan}>Pesanan</text>
-        {!frame.orders.length && <text y="103" fill={amber} fontSize="21">Belum ada</text>}
+        <text fontSize="19" y="58" fill={cyan}>Orders</text>
+        {!frame.orders.length && <text y="103" fill={amber} fontSize="21">None yet</text>}
         {frame.orders.map(({ key: code, number }, i) => (
           <text key={number} y={89 + i * 34} fontSize="23" fontWeight="650" fill={mint}>
             {code ? code + ' → ' : ''}#{number}
@@ -137,18 +137,18 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
         return (
           <g key={lane} transform={map.route(lane).rack}>
             <text y="101" fontSize="24" fill={item.reused ? mint : amber}>
-              {item.reused ? 'Pakai #' + item.result : item.result ? 'Buat #' + item.result : item.key ?? 'Request'}
+              {item.reused ? 'Reuse #' + item.result : item.result ? 'New #' + item.result : item.key ?? 'Request'}
             </text>
           </g>
         );
       })}
       <Receipts frame={frame} tall={map.tall} id={id} />
       {id === '02.3' ? (
-        <text y={map.tall ? 173 : 133} fontSize="24" fill={amber}>Ⅱ  Waktu tunggu habis</text>
+        <text y={map.tall ? 173 : 133} fontSize="24" fill={amber}>Ⅱ  Timeout</text>
       ) : !id.startsWith('05.') && !showKey && frame.taps > 0 && (
         <text y={map.tall ? 173 : 133} fontSize={map.tall ? 21 : 24} fill={match ? mint : cyan}>
           {term && <set attributeName="opacity" to="0" begin={term.at + 's'} dur={bubbleDuration + 's'} />}
-          {pause ? 'Ⅱ  ' : slow ? '▷ Lambat · ' : ''}{frame.taps} ketukan · {frame.attempts.length} request · {frame.orders.length} pesanan
+          {pause ? 'Ⅱ  ' : slow ? '▷ Slow motion · ' : ''}{frame.taps} {frame.taps === 1 ? 'tap' : 'taps'} · {frame.attempts.length} {frame.attempts.length === 1 ? 'request' : 'requests'} · {frame.orders.length} {frame.orders.length === 1 ? 'order' : 'orders'}
         </text>
       )}
       {id === '01.1' && frame.orders.length === 2 && (
@@ -156,7 +156,7 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
           <Reveal at={6.5} rise={0}><rect x="-89" y="30" width="178" height="111" rx="13" fill="none" stroke={amber} strokeWidth="4" /></Reveal>
         </g>
       )}
-      {id === '03.1' && !short && <Reveal at={8}><text y={map.tall ? 1134 : 655} fontSize="28" fill={amber}>K7 · Kode dari HP Budi</text></Reveal>}
+      {id === '03.1' && !short && <Reveal at={8}><text y={map.tall ? 1134 : 655} fontSize="28" fill={amber}>K7 · Key from Andi’s phone</text></Reveal>}
     </>
   );
 }
@@ -164,25 +164,25 @@ function Status({ frame, map, id, short }: { frame: Snapshot; map: Layout; id: s
 function Search({ end, tall }: { end: boolean; tall: boolean }) {
   return (
     <g transform={`translate(${tall ? 340 : 640} ${tall ? 572 : 363})`}>
-      <text y={tall ? -370 : -279} fontSize="32" fill={cyan}>{end ? 'Episode 07 · Pencarian' : 'Budi cari sepatu lari'}</text>
+      <text y={tall ? -370 : -279} fontSize="32" fill={cyan}>{end ? 'Episode 07 · Search' : 'Andi wants running shoes'}</text>
       <g transform={`scale(${tall ? 1.7 : 1.23})`}>
         <PhoneFrame focus>
           <rect x="-116" y="-112" width="232" height="49" rx="9" stroke={cyan} fill="#0b2c39" />
           <Reveal at={end ? 0 : 3} rise={0}>
-            <text y="-80" fontSize="25">sepatu</text>
+            <text y="-80" fontSize="20">shoes</text>
             <Reveal at={end ? 0 : 5} rise={0}>
               <rect x="-110" y="-108" width="220" height="40" fill="#0b2c39" />
-              <text y="-80" fontSize="25">sepatu lari</text>
+              <text y="-80" fontSize="20">shoes for running</text>
             </Reveal>
           </Reveal>
-          <Reveal at={end ? 0 : 6.3}><text y="-5" fill={mint} fontSize="25">Sepatu lari</text></Reveal>
+          <Reveal at={end ? 0 : 6.3}><text y="-5" fill={mint} fontSize="25">Running shoes</text></Reveal>
           <Reveal at={end ? 0 : 7.4}>
-            <text y="52" fontSize="25" fill={amber}>Sepatu futsal</text>
-            <text y="109" fontSize="25" fill={amber}>Sepatu basket</text>
+            <text y="52" fontSize="25" fill={amber}>Futsal shoes</text>
+            <text y="109" fontSize="22" fill={amber}>Basketball shoes</text>
           </Reveal>
         </PhoneFrame>
       </g>
-      <Reveal at={end ? 0 : 7.4}><text y={tall ? 500 : 310} fontSize="30" fill={amber}>Kok futsal ikut muncul?</text></Reveal>
+      <Reveal at={end ? 0 : 7.4}><text y={tall ? 500 : 310} fontSize="30" fill={amber}>Why are futsal shoes here?</text></Reveal>
     </g>
   );
 }
@@ -201,7 +201,7 @@ function Match({ scene, tall }: { scene: Scene; tall: boolean }) {
                 keyTimes="0;.12;.24;1" begin={at + 's'} dur="1.65s" />
               <g transform="rotate(-5)">
                 <rect x="-126" y="-29" width="252" height="58" rx="8" stroke={mint} strokeWidth="4" fill="#06362b" />
-                <text y="9" fontWeight="700" fontSize="24" fill={mint}>SAMA · #{attempt.result}</text>
+                <text y="9" fontWeight="700" fontSize="24" fill={mint}>SAME · #{attempt.result}</text>
               </g>
             </g>
           </g>

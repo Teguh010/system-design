@@ -6,7 +6,7 @@ type Point = [number, number];
 const parts = ['phone', 'balancer', 'a', 'b', 'cache', 'queue', 'db'] as const;
 type Part = typeof parts[number];
 const names: Record<Part, string> = {
-  phone: 'HP Budi', balancer: 'Load Balancer', a: 'Server A', b: 'Server B',
+  phone: 'Andi’s phone', balancer: 'Load Balancer', a: 'Server A', b: 'Server B',
   cache: 'Cache', queue: 'Message Queue', db: 'Database',
 };
 const wide: Record<Part, Point> = {
@@ -17,7 +17,7 @@ const tall: Record<Part, Point> = {
   phone: [340, 265], balancer: [340, 460], a: [167, 666], b: [513, 666],
   cache: [124, 922], queue: [549, 922], db: [340, 1058],
 };
-export const milestones = ['Satu pesanan', 'Scaling', 'Load Balancer', 'Caching', 'Message Queue', 'Fault Tolerance'];
+export const milestones = ['One order', 'Scaling', 'Load Balancer', 'Caching', 'Message Queue', 'Fault Tolerance'];
 const introduced: Record<Part, number> = { phone: 0, a: 0, db: 0, b: 1, balancer: 2, cache: 3, queue: 4 };
 const revealAt = [0, 5, 3, 4, 5, 1.5];
 

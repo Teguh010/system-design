@@ -4,11 +4,11 @@
 
 **01.1 · 00:00 · 9 detik** [02.1] — Ikuti satu ketukan sampai muncul nomor 41.
 
-> Budi cuma pencet pesan sekali. Kok Bu Siti bisa dapat dua pesanan? Coba lihat, pesanan pertama udah masuk.
+> Andi cuma pencet pesan sekali. Kok Sarah bisa dapat dua pesanan? Coba lihat, pesanan pertama udah masuk.
 
 **01.2 · 00:09 · 7 detik** [02.2] — Hilangkan konfirmasi sebelum sampai ke HP.
 
-> Pas konfirmasi dikirim, koneksinya putus. HP Budi masih nunggu jawaban.
+> Pas konfirmasi dikirim, koneksinya putus. HP Andi masih nunggu jawaban.
 
 **01.3 · 00:16 · 9 detik** [02.4] — Ikuti request kedua sampai pesanan baru muncul.
 
@@ -18,7 +18,7 @@
 
 **02.1 · 00:25 · 10 detik** [03.3] — Putar ulang dengan tanda K7 dan nomor 41.
 
-> Sekarang kita kasih kode K tujuh buat pesanan Budi. Server A nyimpen kode itu bareng nomor pesanan di database.
+> Sekarang kita kasih kode K tujuh buat pesanan Andi. Server A nyimpen kode itu bareng nomor pesanan di database.
 
 **02.2 · 00:35 · 9 detik** [03.5] — Putuskan balasan dan kirim ulang dengan kode yang sama.
 

@@ -10,7 +10,7 @@ import { amber, cyan, mint, Phone, Sneaker, white } from './Objects';
 import { Takeaways } from './Takeaways';
 
 const red = '#ff897b';
-const decimal = (n: number) => String(n).replace('.', ',');
+const decimal = (n: number) => String(n);
 type Shot = { id: string; tall: boolean; short: boolean };
 
 function ServerRack({ down = false, idle = false }: { down?: boolean; idle?: boolean }) {
@@ -70,12 +70,12 @@ function SimulationClock({ packets, tall }: { packets: Packet[]; tall: boolean }
   const events = Array.from(ticks).sort(([a], [b]) => a - b);
   return (
     <g transform={`translate(0 ${tall ? 541 : 436})`}>
-      <text y="-22" fill={cyan} fontSize="21" letterSpacing="2">SIMULASI</text>
+      <text y="-22" fill={cyan} fontSize="21" letterSpacing="2">SIMULATION</text>
       {events.map(([at, time], i) => (
         <text key={at} y="24" fill={time === snapshot ? mint : white} fontSize="32" opacity={at > 0 ? 0 : 1}>
           {at > 0 && <set attributeName="opacity" to="1" begin={at + 's'} fill="freeze" />}
           {i + 1 < events.length && <set attributeName="opacity" to="0" begin={events[i + 1]![0] + 's'} fill="freeze" />}
-          {decimal(time)} detik
+          {decimal(time)} s
         </text>
       ))}
     </g>
@@ -97,7 +97,7 @@ function Ledger({ packets, id, tall, server }: { packets: Packet[]; id: string; 
           <text key={at} y="95" fontSize={tall ? 26 : 32} fill={ink} opacity={index ? 0 : 1}>
             {index > 0 && <set attributeName="opacity" to="1" begin={at + 's'} fill="freeze" />}
             {steps[index + 1] !== undefined && <set attributeName="opacity" to="0" begin={steps[index + 1] + 's'} fill="freeze" />}
-            {server} · {total} {counting ? 'aktif' : working ? 'nunggu' : 'masuk'}
+            {server} · {total} {counting ? 'active' : working ? 'waiting' : 'received'}
           </text>
         );
       })}
@@ -128,21 +128,21 @@ function Ledger({ packets, id, tall, server }: { packets: Packet[]; id: string; 
 function Caption({ id, tall, short }: Shot) {
   const term = balancer.terms.find((item) => item.shot === id);
   const titles: Record<string, string> = {
-    '01.1': 'Dua server, kok masih lemot?',
-    '01.2': 'Semua request masuk ke A',
-    '02.1': 'Satu pintu masuk',
-    '02.2': 'Bagi gantian',
-    '02.3': 'Tiga request per server',
-    '03.3': short ? 'Baginya gantian' : 'Round Robin',
-    '03.4': 'Siapa yang masih nunggu?',
-    '04.2': 'Bandingkan koneksi aktif',
-    '04.3': 'Nomor 3 ke mana?',
-    '04.4': short ? 'Pilih yang lebih sepi' : 'Least Connections',
-    '05.1': 'Server A mati',
-    '05.2': 'Masih bisa jawab?',
-    '05.3': 'Pakai jalur B dulu',
-    '07.1': 'Keranjang Budi',
-    '07.2': 'Episode 04 · Keranjang Budi',
+    '01.1': 'Two servers, still slow?',
+    '01.2': 'All requests go to A',
+    '02.1': 'One entry point',
+    '02.2': 'Take turns',
+    '02.3': 'Three requests per server',
+    '03.3': short ? 'Taking turns' : 'Round Robin',
+    '03.4': 'Who’s still waiting?',
+    '04.2': 'Compare active connections',
+    '04.3': 'Where does #3 go?',
+    '04.4': short ? 'Pick the less busy server' : 'Least Connections',
+    '05.1': 'Server A is down',
+    '05.2': 'Still responding?',
+    '05.3': 'Route to B',
+    '07.1': 'Andi’s cart',
+    '07.2': 'Episode 04 · Andi’s cart',
   };
   return (
     <g>
@@ -154,18 +154,18 @@ function Caption({ id, tall, short }: Shot) {
 
 function ForkNote({ id, tall, short }: Shot) {
   const notes: Record<string, [number, string]> = {
-    '01.1': [5.7, 'Budi · nomor 6'],
-    '01.2': [5.1, 'Gimana biar B ikut kebagian?'],
-    '02.1': [t.select + travel, 'Budi → server A'],
-    '03.3': [0.2, '✓ Katalog udah muncul'],
-    '03.4': short ? [4.5, 'Ganti aturannya?'] : [6.4, '3 request per server'],
-    '04.2': [8.6, 'Kalau seri, pilih A'],
-    '04.3': [t.prediction, 'A atau B?'],
-    '04.4': [0.2, '✓ Katalog udah muncul'],
-    '05.1': [5.7, 'Kirim ke A?'],
-    '05.3': [t.katalog, 'Katalog Budi muncul'],
-    '07.1': [8.4, 'Kok kosong?'],
-    '07.2': [0, 'Kok kosong?'],
+    '01.1': [5.7, 'Andi · #6'],
+    '01.2': [5.1, 'How can B help?'],
+    '02.1': [t.select + travel, 'Andi → Server A'],
+    '03.3': [0.2, '✓ Catalog loaded'],
+    '03.4': short ? [4.5, 'Try another rule?'] : [6.4, '3 requests per server'],
+    '04.2': [8.6, 'Tie? Pick A'],
+    '04.3': [t.prediction, 'A or B?'],
+    '04.4': [0.2, '✓ Catalog loaded'],
+    '05.1': [5.7, 'Send to A?'],
+    '05.3': [t.katalog, 'Andi’s catalog loads'],
+    '07.1': [8.4, 'Why is it empty?'],
+    '07.2': [0, 'Why is it empty?'],
   };
   const note = notes[id];
   if (!note) return null;
@@ -180,8 +180,8 @@ function Failure({ id, server }: { id: string; server: Server }) {
   const failed = server === 'A';
   return (
     <>
-      <text y="96" fontSize="28" fill={failed ? red : mint}>{failed ? 'A · Mati' : 'B · Siap'}</text>
-      {id === '05.1' && <Reveal at={1.9}><text y="150" fontSize="29">0 aktif</text></Reveal>}
+      <text y="96" fontSize="28" fill={failed ? red : mint}>{failed ? 'A · Down' : 'B · Ready'}</text>
+      {id === '05.1' && <Reveal at={1.9}><text y="150" fontSize="29">0 active</text></Reveal>}
       {id === '05.2' && failed && t.checks.map((at, i) => (
         <g key={at} transform={`translate(${(i - 1) * 58} 145)`}>
           <Reveal at={at + travel}>
@@ -192,7 +192,7 @@ function Failure({ id, server }: { id: string; server: Server }) {
       ))}
       {id === '05.3' && (
         <Reveal at={failed ? 0 : t.redirect + travel}>
-          <text y="148" fontSize="26" fill={failed ? red : mint}>{failed ? 'Jalur ditutup' : 'Request Budi'}</text>
+          <text y="148" fontSize="26" fill={failed ? red : mint}>{failed ? 'Route closed' : 'Andi’s request'}</text>
         </Reveal>
       )}
     </>
@@ -209,7 +209,7 @@ function Basket({ id, server }: { id: string; server: Server }) {
           <path d="M-29 -17H-21L-14 11H16L23 -9H-18M-10 19h1M13 19h1" strokeLinecap="round" />
           {full && <g transform="translate(0 -19) scale(.31)"><Sneaker /></g>}
         </g>
-        <text x="40" y="156" fontSize="27" fill={full ? mint : amber}>{full ? '1 pasang' : 'Kosong'}</text>
+        <text x="40" y="156" fontSize="27" fill={full ? mint : amber}>{full ? '1 pair' : 'Empty'}</text>
       </Reveal>
     </>
   );
@@ -247,7 +247,7 @@ function Fork({ id, tall, short }: Shot) {
         {direct ? (
           <g>
             <rect x="-66" y="-31" width="132" height="62" rx="17" fill="#06242e" stroke={cyan} strokeWidth="2" />
-            <text y="9" fill={cyan} fontSize="26">Katalog</text>
+            <text y="9" fill={cyan} fontSize="26">Catalog</text>
           </g>
         ) : (
           <Reveal at={intro ? t.gate : 0} rise={intro ? 16 : 0}>
@@ -307,7 +307,7 @@ function Speeds({ tall, short, id }: Shot) {
   const spread = tall ? 158 : 292;
   return (
     <>
-      <Heading tall={tall} title={asking ? '1 orang tiap detik' : 'Contoh waktu buka katalog'} />
+      <Heading tall={tall} title={asking ? '1 shopper per second' : 'Catalog load times'} />
       {servers.map((server, i) => {
         const at = asking ? 0 : short ? (i ? 5 : 2) : (i ? t.speedB : t.speedA);
         const ink = i ? mint : amber;
@@ -321,7 +321,7 @@ function Speeds({ tall, short, id }: Shot) {
                 at={at} duration={asking ? 0.01 : t.growth} />
             </g>
             <Reveal at={at} rise={asking ? 0 : 12}>
-              <text y="203" fontSize={tall ? 37 : 42} fill={ink}>{decimal(response[server])} detik</text>
+              <text y="203" fontSize={tall ? 37 : 42} fill={ink}>{decimal(response[server])} s</text>
             </Reveal>
           </g>
         );
@@ -337,7 +337,7 @@ function Speeds({ tall, short, id }: Shot) {
             </g>
           ))}
           <Reveal at={3.3}>
-            <text y={tall ? 1000 : 675} fontSize="30" fill={amber}>Nomor 6 beres. Siapa yang nunggu?</text>
+            <text y={tall ? 1000 : 675} fontSize="30" fill={amber}>#6 is done. Who’s waiting?</text>
           </Reveal>
         </>
       )}
@@ -351,12 +351,12 @@ function OneConnection({ tall }: { tall: boolean }) {
   const span = x - 100;
   return (
     <>
-      <Heading tall={tall} title="1 orang · 1 koneksi" />
+      <Heading tall={tall} title="1 shopper · 1 connection" />
       <g transform={`translate(0 ${y})`}>
         <g transform={`translate(${-x} 0) scale(${tall ? 0.7 : 0.85})`}>
           <Phone display="waiting" price="" focus numbered={false} owner={false} highlight={false} />
           <Reveal at={t.close} rise={0}>
-            <Phone display="katalog" price="Rp250.000" focus numbered={false} owner={false} highlight={false} />
+            <Phone display="katalog" price="$50" focus numbered={false} owner={false} highlight={false} />
           </Reveal>
         </g>
         <g transform={`translate(${x} 40)`}><ServerRack /><text y="100" fontSize="30">Server</text></g>
@@ -371,10 +371,10 @@ function OneConnection({ tall }: { tall: boolean }) {
             <set attributeName="opacity" to="1" begin={t.close - 1 + 's'} dur="1s" />
             <animateTransform attributeName="transform" type="translate" from={span + ' 0'} to={-span + ' 0'} begin={t.close - 1 + 's'} dur="1s" />
           </circle>
-          <Reveal at={6.5}><text y="-43" fontSize="31" fill={amber}>Aktif</text></Reveal>
+          <Reveal at={6.5}><text y="-43" fontSize="31" fill={amber}>Active</text></Reveal>
         </g>
         <Reveal at={t.close}>
-          <text y={tall ? 319 : 245} fontSize="30" fill={mint}>Katalog muncul · koneksi ditutup</text>
+          <text y={tall ? 319 : 245} fontSize="30" fill={mint}>Catalog loaded · connection closed</text>
         </Reveal>
       </g>
     </>
@@ -386,14 +386,14 @@ function Comparison({ tall, short }: Shot) {
   const left = -width / 2 - 34;
   return (
     <>
-      <Heading tall={tall} title="Berapa yang masih nunggu?" />
+      <Heading tall={tall} title="How many are waiting?" />
       <Reveal at={0.3}>
-        <text y={tall ? 282 : 209} fontSize="27" fill={cyan}>Nomor 6 selesai · {decimal(snapshot)} detik</text>
+        <text y={tall ? 282 : 209} fontSize="27" fill={cyan}>#6 finished · {decimal(snapshot)} s</text>
       </Reveal>
       {comparison.map(({ waiting }, i) => {
         const at = t.bars[i]!;
         const ink = i ? mint : amber;
-        const label = short ? (i ? 'Yang lebih sepi' : 'Gantian') : (i ? 'Least Connections' : 'Round Robin');
+        const label = short ? (i ? 'Least Connections' : 'Round Robin') : (i ? 'Least Connections' : 'Round Robin');
         return (
           <g key={label} transform={`translate(${left} ${tall ? 462 + i * 275 : 321 + i * 183})`}>
             <Reveal at={at} rise={0}>
@@ -405,7 +405,7 @@ function Comparison({ tall, short }: Shot) {
           </g>
         );
       })}
-      <Reveal at={6.7}><text y={tall ? 969 : 651} fill={mint} fontSize="33">Tetap dua server</text></Reveal>
+      <Reveal at={6.7}><text y={tall ? 969 : 651} fill={mint} fontSize="33">Same two servers</text></Reveal>
     </>
   );
 }
@@ -413,8 +413,8 @@ function Comparison({ tall, short }: Shot) {
 function Workloads({ tall }: { tall: boolean }) {
   return (
     <>
-      <Heading tall={tall} title="Sama-sama 1 koneksi" />
-      {['Lihat katalog', 'Kirim video'].map((label, i) => (
+      <Heading tall={tall} title="1 connection each" />
+      {['View Catalog', 'Upload video'].map((label, i) => (
         <g key={label} transform={`translate(${(i ? 1 : -1) * (tall ? 156 : 259)} ${tall ? 590 : 380})`}>
           <Reveal at={i ? 3.4 : 0}>
             <rect x="-115" y="-98" width="230" height="196" rx="28" fill="#08242d" stroke={cyan} strokeWidth="2" />
@@ -429,7 +429,7 @@ function Workloads({ tall }: { tall: boolean }) {
           </Reveal>
         </g>
       ))}
-      <Reveal at={6.1}><text y={tall ? 968 : 643} fill={amber} fontSize="32">Bebannya bisa beda</text></Reveal>
+      <Reveal at={6.1}><text y={tall ? 968 : 643} fill={amber} fontSize="32">Different workloads</text></Reveal>
     </>
   );
 }
@@ -453,15 +453,15 @@ function Recap({ tall, id }: { tall: boolean; id: string }) {
             stroke={cyan} strokeWidth="3" fill="none" opacity=".52" />
         </Reveal>
         <Reveal at={second ? 0 : 3.5} rise={second ? 0 : 9}>
-          <text y={top + 68} fontSize="30">Yang milih server</text>
+          <text y={top + 68} fontSize="30">Picks a server</text>
         </Reveal>
         <Reveal at={second ? 0 : 5.2} rise={second ? 0 : 9}>
-          <text y={check + 68} fontSize="29" fill={mint}>Cek dulu siapa yang siap</text>
+          <text y={check + 68} fontSize="29" fill={mint}>Checks availability</text>
         </Reveal>
         {second && comparison.map(({ route }, i) => (
           <g key={i} transform={`translate(${i ? dx : -dx} ${rules})`}>
             <Reveal at={i ? 2.8 : 0}>
-              <text y="67" fontSize="25">{i ? 'Pilih yang lebih sepi' : 'Gantian'}</text>
+              <text y="67" fontSize="25">{i ? 'Pick the less busy server' : 'Round Robin'}</text>
               {route.map((server, j) => (
                 <g key={j} transform={`translate(${(j - 2.5) * 44} 113)`}>
                   <Reveal at={(i ? 3.1 : 0.3) + j * 0.23}>
@@ -475,7 +475,7 @@ function Recap({ tall, id }: { tall: boolean; id: string }) {
         {second && (
           <Reveal at={7.3}>
             <text y={tall ? 1022 : 667} fontSize="32" fill={mint}>
-              Yang nunggu · {comparison[0]!.waiting} → {comparison[1]!.waiting} orang
+              Waiting · {comparison[0]!.waiting} → {comparison[1]!.waiting} shoppers
             </text>
           </Reveal>
         )}

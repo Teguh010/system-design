@@ -41,13 +41,13 @@ function SoundButton({ label, enabled, shortcut, toggle }: {
       aria-label={label}
       aria-pressed={enabled}
       onClick={toggle}
-      title={`${enabled ? 'Matikan' : 'Aktifkan'} ${label.toLowerCase()} (${shortcut})`}
+      title={`${enabled ? 'Matikan' : 'Activekan'} ${label.toLowerCase()} (${shortcut})`}
     >
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" />
         <path d={enabled ? 'M16 9q3 3 0 6M19 5q6 7 0 14' : 'M16 9l6 6m0-6-6 6'} />
       </svg>
-      {label} {enabled ? 'aktif' : 'mati'}
+      {label} {enabled ? 'active' : 'mati'}
     </button>
   );
 }

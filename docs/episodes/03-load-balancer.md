@@ -1,12 +1,12 @@
 # Episode 03 · Udah punya dua server, kok masih lemot?
 
-**TeguhStore · 7 scene · 22 beat · 03:46**
+**Vision Store · 7 scene · 22 beat · 03:46**
 
 ## 01 · Dua server, kok masih lemot? · 00:00–00:18
 
-**01.1 · 00:00 · 8 detik** — Ikuti enam request ke A. Budi dapat nomor enam.
+**01.1 · 00:00 · 8 detik** — Ikuti enam request ke A. Andi dapat nomor enam.
 
-> TeguhStore udah punya dua server. Tapi Budi cuma mau lihat katalog aja, kok lama banget?
+> Vision Store udah punya dua server. Tapi Andi cuma mau lihat katalog aja, kok lama banget?
 
 **01.2 · 00:08 · 10 detik** — Tahan hasil pembagian. Sisakan dua detik buat menebak.
 
@@ -14,9 +14,9 @@
 
 ## 02 · Siapa yang bagi tugas? · 00:18–00:50
 
-**02.1 · 00:18 · 12 detik** — Pasang pembagi di depan kedua server. Ikuti satu request dari HP Budi.
+**02.1 · 00:18 · 12 detik** — Pasang pembagi di depan kedua server. Ikuti satu request dari HP Andi.
 
-> Kita pasang satu pintu masuk buat semua request. Namanya Load Balancer. Begitu Budi buka katalog, alat ini yang milih server buat ngelayanin Budi.
+> Kita pasang satu pintu masuk buat semua request. Namanya Load Balancer. Begitu Andi buka katalog, alat ini yang milih server buat ngelayanin Andi.
 
 **02.2 · 00:30 · 10 detik** — Ikuti nomor request satu per satu, lalu tahan hasil tiga lawan tiga.
 
@@ -82,23 +82,23 @@
 
 **05.3 · 02:56 · 9 detik** — Tutup jalur A. Tunjukkan satu request baru ke B, lalu katalog tampil.
 
-> Load Balancer berhenti ngirim request baru ke A dulu. Jadi pas Budi buka katalog, request Budi langsung masuk ke B.
+> Load Balancer berhenti ngirim request baru ke A dulu. Jadi pas Andi buka katalog, request Andi langsung masuk ke B.
 
 ## 06 · Apa yang kita pelajari? · 03:05–03:29
 
 **06.1 · 03:05 · 12 detik** — Kumpulkan istilah di diagram. Sorot pembagi dan pemeriksaan dulu.
 
-> Jadi, siapa yang milih server buat Budi? Load Balancer. Lewat Health Check, dia bisa tahu server mana yang masih bisa nerima request.
+> Jadi, siapa yang milih server buat Andi? Load Balancer. Lewat Health Check, dia bisa tahu server mana yang masih bisa nerima request.
 
 **06.2 · 03:17 · 12 detik** — Bandingkan kedua aturan. Akhiri dengan hasil kasus enam orang.
 
 > Round Robin bagi request gantian. Least Connections milih server yang koneksi aktifnya lebih sedikit. Tadi pas A lemot, yang nunggu berkurang dari tiga orang jadi satu.
 
-## 07 · Keranjang Budi ke mana? · 03:29–03:46
+## 07 · Keranjang Andi ke mana? · 03:29–03:46
 
 **07.1 · 03:29 · 12 detik** — Kedua server sudah aktif lagi. Beri jeda dua detik setelah keranjang kosong.
 
-> Sekarang A udah nyala lagi. Budi masukin Vision One ke keranjang lewat A. Pas dia refresh, B yang jawab. Loh, kok keranjangnya kosong?
+> Sekarang A udah nyala lagi. Andi masukin Vision One ke keranjang lewat A. Pas dia refresh, B yang jawab. Loh, kok keranjangnya kosong?
 
 **07.2 · 03:41 · 5 detik** — Pertahankan kedua isi keranjang. Tampilkan judul Episode 04.
 

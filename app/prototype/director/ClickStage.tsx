@@ -35,8 +35,8 @@ function Highlight({
   );
 }
 
-const price = 'Rp500.000',
-  promo = 'Rp250.000';
+const price = '$100',
+  promo = '$50';
 
 // Let the bubble introduce a term before leaving a label on the object.
 function RevealLabel({ id }: { id: string }) {
@@ -151,7 +151,7 @@ function Comparison({ id, portrait }: { id: string; portrait: boolean }) {
         return (
           <g key={String(owner)} transform={place(center, scale)}>
             <text y="-224" fontSize="26" fill={focus ? white : cyan}>
-              {owner ? 'Bu Siti' : 'HP Budi'}
+              {owner ? 'Sarah' : 'Andi’s phone'}
             </text>
             <Phone
               display={id === '10.1' && !owner ? 'reload' : 'katalog'}
@@ -170,7 +170,7 @@ function Comparison({ id, portrait }: { id: string; portrait: boolean }) {
                   {price}
                 </text>
                 <text y="136" fontSize="21">
-                  Edit harga
+                  Save
                 </text>
               </g>
             )}
@@ -240,7 +240,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
   };
   const focusClient = id < '05.1' || id === '08.3' || id === '06.1';
   const phoneScale = three ? (v ? 0.62 : 0.73) : 1;
-  const clientLabel = id >= '04.3' ? 'Client' : id >= '04.1' ? 'Browser' : 'HP Budi';
+  const clientLabel = id >= '04.3' ? 'Client' : id >= '04.1' ? 'Browser' : 'Andi’s phone';
   const latest = repeat ? promo : price;
   const response = id === '08.2' || id === '08.3';
   return (
@@ -330,13 +330,13 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           begin={id === '06.1' ? timing.send : 0}
           part={id === '06.1' ? 'start' : id === '06.2' ? 'hold' : 'end'}
           introduce={id}
-          caption={id === '06.3' ? 'Request' : id === '06.2' ? 'Katalog · 17' : 'Pesan'}
+          caption={id === '06.3' ? 'Request' : id === '06.2' ? 'Catalog · 17' : 'Message'}
         />
       )}
       {lookup && (
         <Route
           {...path2}
-          caption={id === '07.2' ? 'Cari 17' : id === '07.3' ? 'Katalog 17' : ''}
+          caption={id === '07.2' ? 'Find 17' : id === '07.3' ? 'Catalog 17' : ''}
           back={id === '07.3'}
           begin={id === '07.3' ? timing.result : id === '07.2' ? timing.lookup : 0}
         />
@@ -347,7 +347,7 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
           back
           part={id === '08.2' ? 'start' : 'end'}
           introduce={id}
-          caption={id === '08.2' ? 'Rp500.000' : 'Response'}
+          caption={id === '08.2' ? '$100' : 'Response'}
         />
       )}
       {(id === '07.4' || id === '08.1' || id === '08.2') && (
@@ -367,15 +367,15 @@ function Shot({ id, portrait: v }: { id: string; portrait: boolean }) {
         <>
           <g>
             <set attributeName="visibility" to="hidden" begin="3s" fill="freeze" />
-            <Route {...path1} caption="Katalog 17" seconds={3} />
+            <Route {...path1} caption="Catalog 17" seconds={3} />
           </g>
           <g>
             <set attributeName="visibility" to="hidden" begin="6s" fill="freeze" />
-            <Route {...path2} caption="Cari 17" begin={3} seconds={3} />
+            <Route {...path2} caption="Find 17" begin={3} seconds={3} />
           </g>
           <g>
             <set attributeName="visibility" to="hidden" begin="9s" fill="freeze" />
-            <Route {...path2} back caption="Rp250.000" begin={6} seconds={3} />
+            <Route {...path2} back caption="$50" begin={6} seconds={3} />
           </g>
           <Route {...path1} back caption={promo} begin={9} seconds={2.5} />
         </>
@@ -442,13 +442,13 @@ function Arrow({ x, y, length, angle, begin, back, active }: {
 }
 
 export function Recap({ portrait: v, returning }: { portrait: boolean; returning: boolean }) {
-  const price = 'Rp250.000';
+  const price = '$50';
   return (
     <>
       <g opacity={returning ? 1 : 0}>
         {!returning && <animate attributeName="opacity" from="0" to="1" dur="1.3s" fill="freeze" />}
         <text x={v ? 340 : 640} y={v ? 90 : 89} fontSize={v ? 33 : 40} fontWeight="650">
-          Rangkuman satu klik
+          Recap · One click
         </text>
         <g transform={v ? 'translate(270 250) scale(.61)' : 'translate(179 355) scale(.68)'}>
           <Phone display="waiting" price={price} owner={false} numbered highlight={false} focus />
@@ -468,7 +468,7 @@ export function Recap({ portrait: v, returning }: { portrait: boolean; returning
           <Database open price={price} />
         </g>
         <g fontSize="24">
-          <text x={v ? 115 : 870} y={v ? 828 : 267} fill={cyan}>Cari katalog</text>
+          <text x={v ? 115 : 870} y={v ? 828 : 267} fill={cyan}>Find catalog</text>
           <text x={v ? 488 : 870} y={v ? 828 : 471} fill={mint}>{price}</text>
         </g>
         <Arrow x={v ? 243 : 294} y={v ? 389 : 321} length={v ? 136 : 216} angle={v ? 90 : 0} begin={5} back={false} active={!returning} />
@@ -486,8 +486,8 @@ export function NextEpisode({ portrait: v, closing }: { portrait: boolean; closi
   const warning = '#ff766f';
   return (
     <>
-      <text x={x} y={v ? 130 : 99} fontSize={v ? 53 : 60} fill={amber} fontWeight="700">1.000.000 orang</text>
-      <text x={x} y={v ? 181 : 146} fontSize="31">memesan bersamaan</text>
+      <text x={x} y={v ? 130 : 99} fontSize={v ? 53 : 60} fill={amber} fontWeight="700">1,000,000 shoppers</text>
+      <text x={x} y={v ? 181 : 146} fontSize="31">ordering at once</text>
       <g transform={v ? 'translate(338 355)' : 'translate(314 348)'} stroke={cyan} strokeWidth="3" fill="#0b3440">
         {Array.from({ length: 25 }, (_, i) => (
           <g key={i} transform={`translate(${(i % 5 - 2) * 58} ${(Math.floor(i / 5) - 2) * 54})`} opacity={closing ? 1 : 0}>
@@ -529,12 +529,12 @@ export function NextEpisode({ portrait: v, closing }: { portrait: boolean; closi
       {closing && (
         <text x={x} y={v ? 1080 : 582} fontSize="24" letterSpacing="4" fill={cyan}>
           <animate attributeName="opacity" from="0" to="1" dur=".7s" fill="freeze" />
-          EPISODE BERIKUTNYA
+          NEXT EPISODE
         </text>
       )}
       <text x={x} y={v ? 1148 : 649} fontSize={v ? 42 : 49} fontWeight="650" opacity={closing ? 1 : 0}>
         {!closing && <animate attributeName="opacity" from="0" to="1" begin={timing.question + 's'} dur=".5s" fill="freeze" />}
-        Satu server cukup?
+        Is one server enough?
       </text>
     </>
   );
