@@ -40,6 +40,8 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, te
 }
 
 function TermIcon({ name }: { name: string }) {
+  if (name === 'Race Condition') return <path d="M-16 -10H-9L8 10H16M10 4l6 6 -6 6M-16 10H-9L-4 4M4 -4L9 -10H16M10 -16l6 6 -6 6" />;
+  if (name === 'Atomic Operation') return <path d="M-12 -3H12V15H-12ZM-7 -3V-8a7 7 0 0 1 14 0V-3M0 4V9" />;
   if (name === 'Local State') return <path d="M-11 -11H11V11H-11ZM-5 -5H5V5H-5ZM-5 -15v4M5 -15v4M-5 11v4M5 11v4M-15 -5h4M-15 5h4M11 -5h4M11 5h4" />;
   if (name === 'Shared State') return <path d="M-15 -14h10v9h-10ZM5 -14h10v9H5ZM-10 -5V1H10V-5M0 1V6M-8 6H8V15H-8Z" />;
   if (name === 'Load Balancer') return <path d="M-16 0H-5L6 -11H16M10 -16l6 5 -6 5M-5 0L6 11H16M10 6l6 5 -6 5" />;
@@ -120,8 +122,8 @@ export function Takeaways({ id, portrait, terms, targets, stagger = 0.12 }: {
               <g className="dr-term-icon" transform="translate(-75 0)" stroke={ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none">
                 <TermIcon name={name} />
               </g>
-              {name === 'Least Connections' ? (
-                <text x="17" y="-3" fontWeight="650" fontSize="20" fill={ink}>Least<tspan x="17" dy="21">Connections</tspan></text>
+              {name.length > 13 && name.includes(' ') ? (
+                <text x="17" y="-3" fontWeight="650" fontSize="20" fill={ink}>{name.slice(0, name.indexOf(' '))}<tspan x="17" dy="21">{name.slice(name.indexOf(' ') + 1)}</tspan></text>
               ) : (
                 <text x="17" y="9" fontWeight="650" fontSize={Math.min(28, 222 / name.length)} fill={ink}>{name}</text>
               )}

@@ -1,40 +1,41 @@
-import { Ground, Rack } from '../Art';
+import { StockDiagram } from './StockStage';
+import { preview, previewEnd } from './stock';
+import { LoadBalancer, mapLayout, MapDatabase, MapServer, Travel, type Point } from './JajanYukMap';
 import { cart, actionFor, common, local, hop, scan, type Action } from './cart';
-import { amber, cyan, Database, mint, PhoneFrame, Rice, white } from './Objects';
+import { amber, cyan, mint, PhoneFrame, Rice, white } from './Objects';
 import { Reveal } from './Motion';
 import { Takeaways } from './Takeaways';
 import { bubbleDuration, type Beat } from './episode';
 
 const red = '#ff9183';
-type Point = [number, number];
 type Shot = { id: string; tall: boolean; short: boolean };
 
-function Packet({ from, to, at, reply = false, failed = false }: {
-  from: Point; to: Point; at: number; reply?: boolean; failed?: boolean;
+function Packet({ from, via, to, at, reply = false, failed = false }: {
+  from: Point; via?: Point; to: Point; at: number; reply?: boolean; failed?: boolean;
 }) {
   return (
     <g opacity="0">
       <set attributeName="opacity" to="1" begin={at + 's'} dur={hop + 's'} />
-      <animateTransform attributeName="transform" type="translate" from={from.join(' ')} to={to.join(' ')}
-        begin={at + 's'} dur={hop + 's'} />
+      <Travel from={from} via={via} to={to} start={at} duration={hop} />
       <circle r="24" stroke={white} strokeWidth="2" fill={failed ? red : reply ? mint : cyan} />
       <text y="10" fontWeight="700" fontSize="28" fill="#051721">{failed ? '!' : '7'}</text>
     </g>
   );
 }
 
-function Traffic({ action, phone, server, port, db }: { action: Action; phone: Point; server: Point; port: Point; db: Point }) {
+function Traffic({ action, map }: { action: Action; map: ReturnType<typeof mapLayout> }) {
+  const { phonePort, via, rackPort, innerPort, dbPort } = map.route(action.server);
   const { start, hit, reply, shared, op } = action;
   const failed = op === 'fail';
   return (
     <>
-      {start >= 0 && <Packet from={phone} to={server} at={start} />}
+      {start >= 0 && <Packet from={phonePort} via={via} to={rackPort} at={start} />}
       {op !== 'wait' && <>
         {shared && <>
-          <Packet from={port} to={db} at={hit} />
-          <Packet from={db} to={port} at={reply} reply failed={failed} />
+          <Packet from={innerPort} to={dbPort} at={hit} />
+          <Packet from={dbPort} to={innerPort} at={reply} reply failed={failed} />
         </>}
-        <Packet from={server} to={phone} at={reply + (shared ? hop : 0)} reply failed={failed} />
+        <Packet from={rackPort} via={via} to={phonePort} at={reply + (shared ? hop : 0)} reply failed={failed} />
       </>}
     </>
   );
@@ -125,10 +126,7 @@ function CartDatabase({ action, entry }: { action: Action | undefined; entry: nu
   const ink = failed ? red : action?.op === 'add' ? amber : mint;
   return (
     <g>
-      <g transform="scale(.9) translate(0 124)">
-        <Ground radius={118} active={!failed} />
-        <Database open={false} price="" />
-      </g>
+      <MapDatabase active={!failed} />
       <g transform="translate(0 35)">
         <rect x="-85" width="170" height="101" rx="10" fill="#041820" fillOpacity=".91" stroke="#348297" strokeWidth="2" />
         <text y="24" fontSize="19" fill={cyan}>Keranjang #7</text>
@@ -157,7 +155,6 @@ function CartDatabase({ action, entry }: { action: Action | undefined; entry: nu
           )}
         </g>
       )}
-      <text y="207" fontSize="27" fill={cyan} fontWeight="650">Database</text>
     </g>
   );
 }
@@ -168,19 +165,8 @@ function XRay({ id, tall, short }: Shot) {
   const move = id === '03.1';
   const shared = id >= '03.1';
   const term = cart.terms.find((item) => item.shot === id);
-  const phone: Point = tall ? [0, 413] : [-441, 383];
-  const db: Point = tall ? [0, 871] : [389, 302];
-  const racks: Record<'A' | 'B', Point> = tall ? { A: [-158, 713], B: [158, 713] }
-    : { A: [-61, 336], B: [-61, 576] };
-  const memory = ([x, y]: Point): Point => tall ? [x, y + 165] : [367, y - 49];
-  const link = (name: 'A' | 'B') => {
-    const [x, y] = racks[name];
-    const side = name === 'A' ? -1 : 1;
-    const source: Point = tall ? [side * 61, 539] : [-294, phone[1] + side * 53];
-    const server: Point = tall ? [x, y - 119] : [x - 80, y - 49];
-    const port: Point = tall ? [x - side * 67, y - 49] : [x + 80, y - 49];
-    return { phone: source, server, port, db };
-  };
+  const map = mapLayout(tall, 1);
+  const memory = (name: 'A' | 'B') => `translate(${map.route(name).memory.join(' ')}) scale(.8)`;
   const write = action?.op === 'add' ? action.lookup : 0;
   const title = id === '02.1' ? 'Intip memori server' : move ? 'Satu tempat buat berdua' :
     id === '04.1' ? 'Kalau database lambat?' : id === '04.2' ? 'Database nggak bisa diakses' :
@@ -189,64 +175,63 @@ function XRay({ id, tall, short }: Shot) {
     <>
       <g>
         {term && !short && <set attributeName="opacity" to="0" begin={term.at + 's'} dur={bubbleDuration + 's'} />}
-        <Reveal at={0}><text y={tall ? 174 : 121} fontSize={tall ? 32 : 39} fontWeight="650">{title}</text></Reveal>
+        <Reveal at={0}><text y={tall ? 123 : 100} fontSize={tall ? 32 : 39} fontWeight="650">{title}</text></Reveal>
       </g>
+      <LoadBalancer map={map} selected={action?.server} />
       {(['A', 'B'] as const).map((name) => {
-        const [x, base] = racks[name];
-        const route = link(name);
+        const route = map.route(name);
         const chosen = action?.server === name;
         return (
           <g key={name}>
-            <path d={`M${route.phone.join(' ')}L${route.server.join(' ')}`} stroke={cyan} strokeWidth="3" strokeDasharray="9 8" opacity={chosen ? .85 : .19} />
             {shared && <Reveal at={move ? 3.5 : 0} rise={0}>
-              <path d={`M${route.port.join(' ')}L${db.join(' ')}`} stroke={action?.op === 'fail' && chosen ? red : mint}
+              <path d={`M${route.innerPort.join(' ')}L${route.dbPort.join(' ')}`} stroke={action?.op === 'fail' && chosen ? red : mint}
                 strokeWidth="3" strokeDasharray="9 8" opacity={chosen ? .94 : .48}>
                 {id === '03.2' && <animate attributeName="opacity" values=".48;1;1;.48"
                   begin={name === 'A' ? '1.8s' : '3s'} dur="2s" />}
               </path>
             </Reveal>}
-            <g transform={`translate(${x} ${base})`}>
-              <g transform="scale(.75)">
-                <Ground radius={117} active={chosen || !action} />
-                <Rack busy={chosen} />
-              </g>
-              <text y="86" fontSize="28" fill={chosen ? mint : white} stroke="#04131b" strokeWidth="7" paintOrder="stroke">Server {name}</text>
+            <g transform={route.rack}>
+              <MapServer lane={name} active={chosen || !action} busy={chosen} label={shared && !move} />
+              {move && <Reveal at={3.5}><text y="67" fontSize="25" fill={cyan}>Server {name}</text></Reveal>}
               {opening && <g opacity="0">
                 <set attributeName="opacity" to="1" begin={scan + 's'} dur="1.6s" />
-                <animateTransform attributeName="transform" type="translate" from="0 -138" to="0 48" begin={scan + 's'} dur="1.6s" />
-                <rect x="-110" y="-11" width="220" height="22" fill={cyan} opacity=".25" />
-                <path d="M-110 0H110" stroke={mint} strokeWidth="4" />
+                <animateTransform attributeName="transform" type="translate" from="0 -101" to="0 31" begin={scan + 's'} dur="1.6s" />
+                <rect x="-83" y="-11" width="166" height="22" fill={cyan} opacity=".25" />
+                <path d="M-83 0H83" stroke={mint} strokeWidth="4" />
               </g>}
             </g>
-            {(!shared || move) && <g transform={`translate(${memory(racks[name]).join(' ')})`}>
-              {!tall && <path d="M-340 0H-145" stroke={cyan} opacity=".45" strokeDasharray="7 6" strokeWidth="2" />}
+            {(!shared || move) && <g transform={memory(name)}>
               {move && <set attributeName="opacity" to="0" begin="3.5s" fill="freeze" />}
-              <Reveal at={opening ? scan + 1.2 : 0} rise={opening ? -96 : 0}>
+              <Reveal at={opening ? scan + 1.2 : 0} rise={opening ? -60 : 0}>
                 <Memory label={`Memori ${name} · #7`} entry={name === 'A' && id !== '02.1' ? write : undefined} />
               </Reveal>
             </g>}
           </g>
         );
       })}
-      {shared && <g transform={`translate(${db.join(' ')}) scale(${tall ? 1.07 : 1.45})`}>
-        <Reveal at={move ? 3.5 : 0} rise={0}>
+      <g transform={map.database}>
+        {(!shared || move) && <g opacity=".29">
+          {move && <set attributeName="opacity" to="0" begin="3.5s" fill="freeze" />}
+          <MapDatabase active={false} />
+        </g>}
+        {shared && <Reveal at={move ? 3.5 : 0} rise={0}>
           <CartDatabase action={action} entry={move ? 5 : write} />
-        </Reveal>
-      </g>}
+        </Reveal>}
+      </g>
       {move && <g opacity="0">
         <set attributeName="opacity" to="1" begin="3.5s" dur="1.5s" />
-        <animateTransform attributeName="transform" type="translate" from={memory(racks.A).join(' ')} to={`${db[0]} ${db[1] + (tall ? 92 : 124)}`} begin="3.5s" dur="1.5s" />
+        <Travel from={map.route('A').memory} to={map.record} start={3.5} duration={1.5} />
         <g>
-          <animateTransform attributeName="transform" type="scale" from="1" to=".18" begin="3.5s" dur="1.5s" />
+          <animateTransform attributeName="transform" type="scale" from=".8" to=".18" begin="3.5s" dur="1.5s" />
           <Panel label="Keranjang 7" value="1 porsi" ink={mint} />
         </g>
       </g>}
-      <g transform={`translate(${phone.join(' ')}) scale(${tall ? .68 : 1.05})`}>
+      <g transform={map.route('A').phone}>
         <CartPhone id={id} action={action} />
       </g>
-      {action && <Traffic action={action} {...link(action.server)} />}
+      {action && <Traffic action={action} map={map} />}
       {id === '02.5' && <Reveal at={5}>
-        <rect transform={`translate(${memory(racks.A).join(' ')})`} x="-150" y="-64" width="300" height="128"
+        <rect transform={memory('A')} x="-150" y="-64" width="300" height="128"
           rx="22" fill="none" stroke={mint} strokeWidth="4" />
       </Reveal>}
     </>
@@ -287,23 +272,15 @@ function Recap({ id, tall }: Shot) {
 
 function LastPortion({ id, tall }: Shot) {
   const end = id === '06.2';
-  const y = tall ? 459 : 302;
   return (
     <>
+      <StockDiagram shot={end ? previewEnd : preview} tall={tall} />
       <Reveal at={0.1}>
-        <text y={tall ? 211 : 135} fontSize="35" fontWeight="650">{end ? 'Episode 05 · Porsi terakhir' : 'Sisa 1 porsi'}</text>
+        <text y={tall ? 129 : 94} fontSize="35" fontWeight="650">{end ? 'Episode 05 · Porsi terakhir' : 'Porsi terakhir'}</text>
       </Reveal>
-      <g transform={`translate(0 ${y}) scale(1.8)`}><Rice /></g>
-      {['Budi', 'Andi'].map((name, i) => (
-        <g key={name} transform={`translate(${(i ? 1 : -1) * (tall ? 158 : 241)} ${tall ? 805 : 540})`}>
-          {!end && <>
-            <Panel label={name} value="Pesan" />
-            <Reveal at={5.2}><Panel label={name} value="Memesan…" ink={amber} /></Reveal>
-          </>}
-          <Reveal at={end ? 0 : 7.2} rise={end ? 0 : 10}><Panel label={name} value="Berhasil" ink={mint} /></Reveal>
-        </g>
-      ))}
-      <Reveal at={end ? 0 : 7.2}><text y={tall ? 1015 : 668} fontSize="32" fill={amber}>Kok dua-duanya berhasil?</text></Reveal>
+      <Reveal at={end ? 0 : 7.2}>
+        <text y={tall ? 1130 : 660} fontSize="32" fill={amber}>Kok dua-duanya berhasil?</text>
+      </Reveal>
     </>
   );
 }

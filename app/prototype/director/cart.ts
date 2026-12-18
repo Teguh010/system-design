@@ -1,3 +1,4 @@
+import { previewSounds } from './stock';
 import type { Program, SoundCue } from './episode';
 
 type Store = 'A' | 'B' | 'shared';
@@ -77,8 +78,8 @@ export const cart: Program = {
     marks: { '01.1': [['Coba', 5]], '01.4': [['Tuh,', 5]], '02.1': [['database', 3.5], ['Sekarang A', 5]], '02.2': [['Soalnya', 5.8]] },
   },
   terms: [
-    { name: 'Local State', meaning: 'Catatan di satu server', shot: '02.3', at: 6.4, wideY: 95, tallY: 155 },
-    { name: 'Shared State', meaning: 'Data yang dipakai bersama', shot: '03.2', at: 11.5, wideY: 95, tallY: 155 },
+    { name: 'Local State', meaning: 'Catatan di satu server', shot: '02.3', at: 6.4, wideY: 66, tallY: 109 },
+    { name: 'Shared State', meaning: 'Data yang dipakai bersama', shot: '03.2', at: 11.5, wideY: 66, tallY: 109 },
   ],
   shortSounds: {
     '02.2': [[scan, 'meter', 1.6], ...sounds(actions['02.2']!)],
@@ -92,6 +93,6 @@ export const cart: Program = {
     '02.3': [[0.2, 'typing']], '03.1': [[3.5, 'asset'], [5, 'write']],
     '03.2': [[0.2, 'typing']], '05.1': [[0.1, 'asset'], [2, 'typing']],
     '05.2': [[0.2, 'typing'], [6, 'received']],
-    '06.1': [[0.2, 'asset'], [5.2, 'pair'], [7.2, 'pop']], '06.2': [[0.1, 'typing']],
+    '06.1': [[0.2, 'asset'], ...previewSounds], '06.2': [[0.1, 'typing']],
   },
 };

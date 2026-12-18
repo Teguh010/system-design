@@ -1,6 +1,6 @@
 # Kurikulum channel Scale Lab
 
-Buka dengan trailer JajanYuk, lalu ikuti perjalanan satu klik. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 04 masih usulan produksi. Mulai Episode 03, ikuti [acuan diksi, tempo narasi dan animasi khas](../PLAN.md#acuan-wajib-mulai-episode-03).
+Buka dengan trailer JajanYuk, lalu ikuti perjalanan satu klik. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 05 masih usulan produksi. Ikuti [acuan diksi, tempo narasi dan animasi khas](../PLAN.md#acuan-wajib-mulai-episode-03) serta [kontinuitas visual dan slow motion](../PLAN.md#acuan-tambahan-mulai-episode-05).
 
 ## Musim pembuka · Di balik pesanan Budi
 
@@ -11,7 +11,7 @@ Buka dengan trailer JajanYuk, lalu ikuti perjalanan satu klik. Setelah empat epi
 | [02 · Kapasitas](episodes/02-satu-server.md) | Satu server cukup nggak? | Ulangi enam pesanan dengan satu dan dua server. Bedakan waktu menunggu dan waktu memproses. |
 | [03 · Load Balancer](episodes/03-load-balancer.md) | Udah punya dua server, kok masih lemot? | Ikuti enam orang yang buka menu saat A lambat. Bandingkan siapa yang masih menunggu dengan Round Robin dan Least Connections. Tunjukkan fungsi Health Check saat A mati. [Versi singkat](episodes/03-bagi-tugas.md). |
 | [04 · State](episodes/04-state.md) | Kok isi keranjang Budi hilang pas refresh? | Tulis di memori A, baca dari B, lalu ulangi dengan penyimpanan bersama. Jelaskan biaya akses tambahan. [Versi singkat](episodes/04-keranjang.md). |
-| 05 · Database | Kenapa dua orang bisa dapat porsi terakhir? | Selang-selingkan dua pembacaan stok dan dua perubahan. Ulangi dengan pengurangan bersyarat yang atomik. |
+| [05 · Database](episodes/05-porsi-terakhir.md) | Satu porsi, kok dua orang berhasil pesan? | Putar balik dua konfirmasi. Perlambat dua pembacaan stok dan dua penulisan nol. Ulangi dengan pengurangan bersyarat yang atomik. [Versi singkat](episodes/05-dua-konfirmasi.md). |
 | 06 · Backend | Tombolnya kepencet dua kali, pesanannya dobel? | Hilangkan balasan pertama. Kirim ulang dengan ID operasi yang sama dan perlihatkan penyimpanan hasil untuk mencegah duplikasi. |
 | 07 · Frontend | Kenapa hasil pencarian malah mundur? | Balik urutan datangnya dua response. Terapkan hanya hasil pencarian terbaru. |
 | 08 · Cache | Harga lama masih muncul setelah refresh? | Bandingkan salinan layar di 01 dengan cache di server. Simpan promo, lalu hapus entri lama dan ulangi request. |

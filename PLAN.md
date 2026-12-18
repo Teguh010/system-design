@@ -35,7 +35,7 @@ Kalimat penghubung yang bisa dipakai lintas episode:
 | P2 · Episode 01 | Siap direkam menurut kreator | [Lengkap 06:10](http://localhost:3000/prototype/director/) dan [versi 00:41](http://localhost:3000/prototype/director/?cut=short). |
 | P3 · Arsitektur produksi | Implementasi awal | Katalog dan pemutar bersama. Tampilan khusus per episode. |
 | P4 · Kurikulum | Draf | [Delapan episode pembuka dan sepuluh jalur materi](docs/kurikulum.md). |
-| P5 · Produksi rutin | Draf di Director | [Episode 02](http://localhost:3000/prototype/director/02/) sampai [Episode 04](http://localhost:3000/prototype/director/04/) tersedia dalam versi lengkap dan singkat. Berikutnya, dua pembeli memesan porsi terakhir. |
+| P5 · Produksi rutin | Draf di Director | [Episode 02](http://localhost:3000/prototype/director/02/) sampai [Episode 05](http://localhost:3000/prototype/director/05/) tersedia dalam versi lengkap dan singkat. Berikutnya, Budi menekan tombol pesan dua kali. |
 
 ## 2. Standar visual yang sudah disepakati
 
@@ -138,11 +138,37 @@ Terapkan ketiga keputusan ini pada naskah lengkap dan singkat setiap episode bar
 
 > Loh, kok pesanan Budi sama Andi dua-duanya berhasil? Padahal nasi gorengnya tinggal satu porsi. Kok bisa?
 
+#### Acuan tambahan mulai Episode 05
+
+Terapkan kedua prinsip ini di versi lengkap dan singkat setiap episode berikutnya.
+
+- **Kontinuitas visual antar-episode dan antar-scene.** Gunakan [peta JajanYuk bersama](app/prototype/director/JajanYukMap.tsx) untuk diagram sistem sejak Episode 04. Pertahankan posisi, bentuk dan identitas aset saat berganti episode, memutar ulang, dan membandingkan solusi. Saat satu beat melanjutkan kejadian sebelumnya, mulai dari keadaan terakhir yang dilihat penonton. Tunjukkan kapan percobaan dimulai lagi.
+- **Slow motion.** Saat beberapa kejadian berlangsung hampir bersamaan, perlihatkan dulu hasilnya pada tempo normal. Bekukan bagian yang menimbulkan pertanyaan, putar balik, lalu perlambat langkah penentu. Beri penanda putar balik, gerak lambat atau jeda sesuai fase. Gunakan urutan kejadian dan data yang sama untuk gerak, angka, hasil dan suara. Bedakan waktu ilustrasi dari waktu nyata. Kembalikan tempo setelah penyebabnya terlihat.
+
+Di Episode 05, posisi Budi dan Andi tetap sama meskipun giliran mereka dibalik. Saat diperlambat, penonton bisa membandingkan hasil baca yang diingat tiap server dengan stok terkini di database. Riwayat mencatat kedua penulisan nol meskipun angka stok hanya berubah sekali.
+
+#### Tata letak tetap untuk serial JajanYuk
+
+| Komponen | YouTube 16:9, dari kiri ke kanan | Video vertikal 9:16, dari atas ke bawah |
+|---|---|---|
+| HP | Kiri. Budi di atas, Andi di bawah. | Atas. Budi di kiri, Andi di kanan. |
+| Load Balancer | Tengah kiri, satu titik masuk | Di bawah HP, sebelum percabangan server |
+| Server | Tengah kanan. A di atas, B di bawah. | Di bawah Load Balancer. A di kiri, B di kanan. |
+| Database | Kanan, satu silinder bersama | Bawah, satu silinder bersama |
+
+- Saat hanya Budi yang muncul, pusatkan HP di area client. Komponen lain tetap di tempatnya. Saat menambah komponen baru, pertahankan urutan dan bentuk komponen yang sudah dikenal.
+- Tampilkan komponen yang sudah dipelajari. Redupkan bagian yang tidak terlibat. Misalnya, saat keranjang masih di memori server, database tetap terlihat redup tanpa aliran data keranjang ke sana.
+- Animasikan request dari HP lewat Load Balancer ke server yang dipilih. Kembalikan response lewat jalur yang sama. Server mengakses database secara langsung. Posisi HP dan server tidak menentukan tujuan request.
+- Gunakan zoom atau X-Ray untuk mengulas detail, lalu kembali ke peta yang sama. Saat menyebut objek di narasi, pakai namanya agar arahan berlaku di kedua rasio. Penutup Episode 04 dan pembuka Episode 05 memakai diagram yang sama.
+
+#### Contoh animasi khas per episode
+
 | Episode | Animasi khas | Yang perlu terbaca saat gambar dijeda |
 |---|---|---|
 | 02 · Kapasitas | Enam pesanan keluar dari antrean satu per satu, lalu berpasangan. | Waktu tunggu Budi dan waktu prosesnya. |
 | 03 · Load Balancer | Enam nomor bercabang ke A atau B. Nomor yang sudah dapat menu mendapat centang. Putar ulang dengan aturan berbeda. | Saat nomor enam selesai, siapa yang masih nunggu di setiap percobaan? |
 | 04 · State | Buka isi memori A dan B berdampingan, lalu pindahkan keranjang yang sama ke penyimpanan bersama. | Di mana keranjang Budi disimpan dan server mana yang bisa membacanya? |
+| 05 · Porsi terakhir | Bekukan dua konfirmasi, putar balik lalu perlambat pembacaan stok. Satukan cek dan kurangi dalam satu operasi. | Kapan kedua server membaca satu? Kenapa setelah perbaikan hanya satu pesanan yang berhasil? |
 
 ### 3.2 Rekaman
 
@@ -202,5 +228,6 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 - **02 · Satu server cukup nggak?** Tinjau tempo dan contoh enam pesanan di [Director](http://localhost:3000/prototype/director/02/). Periksa apakah penonton bisa membedakan waktu tunggu dan proses. Simulasi memakai satu slot per server dan mengabaikan batas database.
 - **03 · Udah punya dua server, kok masih lemot?** [Lengkap 03:46](http://localhost:3000/prototype/director/03/) dan [singkat 00:48](http://localhost:3000/prototype/director/03/?cut=short). Bandingkan Round Robin dan Least Connections saat A butuh 6 detik dan B butuh 0,5 detik. Pada detik 5,5 ada tiga orang yang masih menunggu di percobaan pertama dan satu di percobaan kedua. Ini hasil simulasi satu koneksi per orang. Perlihatkan Health Check saat A berhenti menjawab. Lihat [simulasi](app/prototype/director/balancer.ts) dan [animasi](app/prototype/director/BalancerStage.tsx).
 - **04 · Kok keranjang Budi hilang pas refresh?** [Lengkap 03:22](http://localhost:3000/prototype/director/04/) dan [singkat 00:51](http://localhost:3000/prototype/director/04/?cut=short). X-Ray memperlihatkan Local State dan Shared State pada keranjang nomor 7. Rute A → B → A tetap sama. Bedakan keranjang kosong dan data yang gagal dimuat. Lihat [naskah](docs/episodes/04-state.md) dan [potongan vertikal](docs/episodes/04-keranjang.md).
-- **05 · Porsi terakhir.** Kembali ke kasus Budi dan Andi di trailer. Perlihatkan kapan kedua pembeli membaca stok terakhir dan bagaimana mencegah dua konfirmasi.
+- **05 · Satu porsi, kok dua orang berhasil pesan?** [Lengkap 03:28](http://localhost:3000/prototype/director/05/) dan [singkat 00:53](http://localhost:3000/prototype/director/05/?cut=short). Ulangi konflik Budi dan Andi dari trailer. Tunjukkan Race Condition, lalu gunakan Atomic Operation untuk mengurangi stok hanya jika tersedia. Lihat [naskah](docs/episodes/05-porsi-terakhir.md), [versi singkat](docs/episodes/05-dua-konfirmasi.md), [simulasi](app/prototype/director/stock.ts) dan [visual](app/prototype/director/StockStage.tsx).
+- **06 · Pesanan dobel.** Kali ini stok cukup. Budi hanya mau satu porsi. Selidiki apa yang terjadi saat dua request mewakili satu pesanan yang sama.
 - **Setelah publikasi.** Lihat retensi awal dan bagian yang sering diulang. Gunakan pertanyaan pemula sebagai masukan untuk materi berikutnya. Pilih tautan terbaik sesuai posisi pekerjaan yang dituju.
