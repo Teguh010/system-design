@@ -35,7 +35,7 @@ Kalimat penghubung yang bisa dipakai lintas episode:
 | P2 · Episode 01 | Siap direkam menurut kreator | [Lengkap 06:10](http://localhost:3000/prototype/director/) dan [versi 00:41](http://localhost:3000/prototype/director/?cut=short). |
 | P3 · Arsitektur produksi | Implementasi awal | Katalog dan pemutar bersama. Tampilan khusus per episode. |
 | P4 · Kurikulum | Draf | [Delapan episode pembuka dan sepuluh jalur materi](docs/kurikulum.md). |
-| P5 · Produksi rutin | Draf di Director | [Episode 02](http://localhost:3000/prototype/director/02/) dan [Episode 03](http://localhost:3000/prototype/director/03/) tersedia dalam versi lengkap dan singkat. Materi berikutnya membahas keranjang Budi. |
+| P5 · Produksi rutin | Draf di Director | [Episode 02](http://localhost:3000/prototype/director/02/) sampai [Episode 04](http://localhost:3000/prototype/director/04/) tersedia dalam versi lengkap dan singkat. Berikutnya, dua pembeli memesan porsi terakhir. |
 
 ## 2. Standar visual yang sudah disepakati
 
@@ -130,7 +130,7 @@ aksi, misalnya “Simpan”, “Cari artikel”, atau “Kirim hasil”. Pastika
 
 #### Acuan wajib mulai Episode 03
 
-Terapkan ketiga keputusan ini pada naskah lengkap dan singkat setiap episode baru.
+Terapkan ketiga keputusan ini pada naskah lengkap dan singkat setiap episode baru. Pertahankan tokoh dan penanda objeknya sampai akhir percobaan. Tunjukkan satu temuan yang mengubah dugaan awal penonton. Di Episode 04, keranjang Budi tetap ada di A saat B menjawab kosong.
 
 1. **Diksi yang langsung dipahami.** Bayangkan penonton hanya mendengar kalimatnya sekali. Sebutkan siapa yang melakukan apa dan apa akibatnya. Ganti kata seperti “itu” atau “yang satu lagi” kalau rujukannya bisa tertukar. Pakai bahasa obrolan yang enak dibaca keras. Pertahankan istilah teknis Inggris yang lazim, lalu hubungkan dengan tindakan yang baru terlihat. Contohnya, “Nomor satu masih nunggu di A. Nomor dua udah beres di B. Coba tebak, nomor tiga ke mana?”
 2. **Durasi mengikuti ucapan.** Mulai dari sekitar dua kata per detik sebagai perkiraan. Hitung angka sesuai cara membacanya. Sediakan ruang untuk menyebut istilah baru, mengambil napas, dan melihat hasil animasi. Contoh kalimat Budi dan Andi dari Episode 00 di bawah cocok dibaca dalam 8–9 detik. Sesuaikan tiap beat dengan panjang dan intonasi kalimatnya. Kalau ada prediksi, tambahkan jeda hening 2–3 detik ke durasi beat dan catat di `pauses`. Tandai kata pemicu di `marks` dan waktu penyebutan pertama di `terms`. Jika terasa buru-buru, pendekkan kalimat atau tambah waktunya lalu geser timestamp berikutnya, efek dan durasi total.
@@ -142,7 +142,7 @@ Terapkan ketiga keputusan ini pada naskah lengkap dan singkat setiap episode bar
 |---|---|---|
 | 02 · Kapasitas | Enam pesanan keluar dari antrean satu per satu, lalu berpasangan. | Waktu tunggu Budi dan waktu prosesnya. |
 | 03 · Load Balancer | Enam nomor bercabang ke A atau B. Nomor yang sudah dapat menu mendapat centang. Putar ulang dengan aturan berbeda. | Saat nomor enam selesai, siapa yang masih nunggu di setiap percobaan? |
-| 04 · State (usulan) | Buka isi memori A dan B berdampingan, lalu pindahkan keranjang yang sama ke penyimpanan bersama. | Di mana keranjang Budi disimpan dan server mana yang bisa membacanya? |
+| 04 · State | Buka isi memori A dan B berdampingan, lalu pindahkan keranjang yang sama ke penyimpanan bersama. | Di mana keranjang Budi disimpan dan server mana yang bisa membacanya? |
 
 ### 3.2 Rekaman
 
@@ -201,5 +201,6 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 - **01 · Satu klik.** Rekam pilot memakai naskah lengkap. Pilih bagian yang paling jelas memperlihatkan dua harga untuk potongan vertikal.
 - **02 · Satu server cukup nggak?** Tinjau tempo dan contoh enam pesanan di [Director](http://localhost:3000/prototype/director/02/). Periksa apakah penonton bisa membedakan waktu tunggu dan proses. Simulasi memakai satu slot per server dan mengabaikan batas database.
 - **03 · Udah punya dua server, kok masih lemot?** [Lengkap 03:46](http://localhost:3000/prototype/director/03/) dan [singkat 00:48](http://localhost:3000/prototype/director/03/?cut=short). Bandingkan Round Robin dan Least Connections saat A butuh 6 detik dan B butuh 0,5 detik. Pada detik 5,5 ada tiga orang yang masih menunggu di percobaan pertama dan satu di percobaan kedua. Ini hasil simulasi satu koneksi per orang. Perlihatkan Health Check saat A berhenti menjawab. Lihat [simulasi](app/prototype/director/balancer.ts) dan [animasi](app/prototype/director/BalancerStage.tsx).
-- **04 · State.** Lanjutkan dari keranjang Budi yang terisi lewat A dan kosong saat dibaca lewat B. Ulangi urutan yang sama setelah lokasi penyimpanan berubah.
+- **04 · Kok keranjang Budi hilang pas refresh?** [Lengkap 03:17](http://localhost:3000/prototype/director/04/) dan [singkat 00:51](http://localhost:3000/prototype/director/04/?cut=short). X-Ray memperlihatkan Local State dan Shared State pada keranjang nomor 7. Rute A → B → A tetap sama. Bedakan keranjang kosong dan data yang gagal dimuat. Lihat [naskah](docs/episodes/04-state.md) dan [potongan vertikal](docs/episodes/04-keranjang.md).
+- **05 · Porsi terakhir.** Kembali ke kasus Budi dan Andi di trailer. Perlihatkan kapan kedua pembeli membaca stok terakhir dan bagaimana mencegah dua konfirmasi.
 - **Setelah publikasi.** Lihat retensi awal dan bagian yang sering diulang. Gunakan pertanyaan pemula sebagai masukan untuk materi berikutnya. Pilih tautan terbaik sesuai posisi pekerjaan yang dituju.

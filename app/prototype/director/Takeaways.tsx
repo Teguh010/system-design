@@ -40,6 +40,8 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, te
 }
 
 function TermIcon({ name }: { name: string }) {
+  if (name === 'Local State') return <path d="M-11 -11H11V11H-11ZM-5 -5H5V5H-5ZM-5 -15v4M5 -15v4M-5 11v4M5 11v4M-15 -5h4M-15 5h4M11 -5h4M11 5h4" />;
+  if (name === 'Shared State') return <path d="M-15 -14h10v9h-10ZM5 -14h10v9H5ZM-10 -5V1H10V-5M0 1V6M-8 6H8V15H-8Z" />;
   if (name === 'Load Balancer') return <path d="M-16 0H-5L6 -11H16M10 -16l6 5 -6 5M-5 0L6 11H16M10 6l6 5 -6 5" />;
   if (name === 'Round Robin') return <path d="M-13 -4A14 14 0 0 1 13 -4M13 -12v8H5M13 4A14 14 0 0 1 -13 4M-13 12V4H-5" />;
   if (name === 'Least Connections') return <path d="M-15 -10H14M-15 0H4M-15 10H-6M7 7l4 4 6 -8" />;
