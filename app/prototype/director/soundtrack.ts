@@ -31,7 +31,7 @@ const pressure: Tone[] = [[0, 294, 147, 0.34, 0.046, 'triangle'], [0.4, 220, 110
 // Seconds on the SVG shot clock, shared by both cuts.
 const effects = { tap, send, server, read, reply, received, pop, pressure };
 
-function play(ctx: AudioContext, tones: Tone[], at: number) {
+function play(ctx: AudioContext, output: GainNode, tones: Tone[], at: number) {
   return tones.map(([delay, from, to, duration, peak, wave]) => {
     const source = ctx.createOscillator();
     const amp = ctx.createGain();
@@ -42,7 +42,7 @@ function play(ctx: AudioContext, tones: Tone[], at: number) {
     amp.gain.setValueAtTime(0, start);
     amp.gain.linearRampToValueAtTime(peak, start + (tones === coin ? 0.002 : duration * 0.12));
     amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    source.connect(amp).connect(ctx.destination);
+    source.connect(amp).connect(output);
     source.start(start);
     source.stop(start + duration);
     return source;
@@ -51,14 +51,19 @@ function play(ctx: AudioContext, tones: Tone[], at: number) {
 
 export function useSoundtrack(
   program: Program, term: Term | undefined, shot: string, timeline: Timeline,
-  offset: number, running: boolean, short: boolean, enabled: boolean,
+  offset: number, running: boolean, short: boolean, enabled: boolean, volume: number,
 ) {
   const audio = useRef<AudioContext | null>(null);
+  const master = useRef<GainNode | null>(null);
   const [ready, setReady] = useState(false);
 
   const prepareSound = useCallback(() => {
     try {
       const ctx = (audio.current ??= new AudioContext());
+      if (!master.current) {
+        master.current = ctx.createGain();
+        master.current.connect(ctx.destination);
+      }
       const sync = () => {
         if (audio.current === ctx) setReady(ctx.state === 'running');
       };
@@ -83,6 +88,7 @@ export function useSoundtrack(
       window.removeEventListener('pointerdown', unlock);
       const ctx = audio.current;
       audio.current = null;
+      master.current = null;
       if (ctx) {
         ctx.onstatechange = null;
         void ctx.close();
@@ -91,9 +97,18 @@ export function useSoundtrack(
     };
   }, [enabled, prepareSound]);
 
+  // Change gain without restarting scheduled sounds.
   useEffect(() => {
     const ctx = audio.current;
-    if (!enabled || !ready || !running || !ctx || timeline.since === null) return;
+    if (ctx && master.current && ready) {
+      master.current.gain.setTargetAtTime(volume / 100, ctx.currentTime, 0.012);
+    }
+  }, [volume, ready]);
+
+  useEffect(() => {
+    const ctx = audio.current;
+    const output = master.current;
+    if (!enabled || !ready || !running || !ctx || !output || timeline.since === null) return;
     // Schedule once per shot, independent of the presenter's UI refresh rate.
     const elapsed = elapsedAt(timeline, Date.now()) - offset;
     const now = ctx.currentTime;
@@ -105,7 +120,7 @@ export function useSoundtrack(
       const late = elapsed - at;
       const start = now + Math.max(0, -late) / timeline.rate;
       if (sound === 'coin' || sound in effects) {
-        if (late <= 0.1) sources.push(...play(ctx, sound === 'coin' ? coin : effects[sound as keyof typeof effects], start));
+        if (late <= 0.1) sources.push(...play(ctx, output, sound === 'coin' ? coin : effects[sound as keyof typeof effects], start));
         continue;
       }
       // Resume the moving part of an effect on seek, without replaying past hits.
@@ -113,7 +128,7 @@ export function useSoundtrack(
       const source = ctx.createBufferSource();
       const variant = Math.round(at * 17 + Number(shot.split('.')[1])) % 4;
       source.buffer = digitalClip(ctx, sound as Digital, variant);
-      source.connect(ctx.destination);
+      source.connect(output);
       if (duration) source.playbackRate.value = timeline.rate / duration;
       source.start(start, duration ? Math.max(0, late) / duration : 0);
       sources.push(source);

@@ -22,6 +22,11 @@ type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portr
 type Playback = Timeline & { short: boolean };
 const start: Playback = { ...initial, short: false };
 const relayURL = (key: string) => 'http://127.0.0.1:3217/' + key;
+const volumeKey = 'scale-lab-effects-volume';
+const defaultVolume = 200;
+function safeVolume(value: number) {
+  return Number.isFinite(value) ? Math.min(350, Math.max(0, value)) : defaultVolume;
+}
 const relayKey = 'scale-lab-obs-source';
 
 function SoundButton({ label, enabled, shortcut, toggle }: {
@@ -55,6 +60,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const [size, setSize] = useState(26);
   const [connected, setConnected] = useState(false);
   const [warning, setWarning] = useState('');
+  const [volume, setVolume] = useState(defaultVolume);
   const [monitor, setMonitor] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [sourceKey, setSourceKey] = useState('');
@@ -74,7 +80,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const localAudio = mode === 'presenter' && (sourceKey ? monitor : soundOn);
   const prepareSound = useSoundtrack(
     program, term, beat.shot, timeline, offset, running, timeline.short,
-    localAudio || (mode === 'browser' && connected && soundOn),
+    localAudio || (mode === 'browser' && connected && soundOn), volume,
   );
   const toggleSound = useCallback(() => {
     if (!sourceKey && !soundOn) prepareSound();
@@ -97,7 +103,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       const stream = new EventSource(relayURL(source));
       stream.onerror = () => setSoundOn(false);
       stream.onmessage = (event) => {
-        const data = JSON.parse(event.data) as { id: EpisodeId; timeline: Playback; soundOn?: boolean };
+        const data = JSON.parse(event.data) as { id: EpisodeId; timeline: Playback; soundOn?: boolean; volume?: number };
         if (!episodeIds.includes(data.id)) return;
         if (data.id !== id) {
           stream.close();
@@ -109,14 +115,19 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         flushSync(() => {
           setNow(Date.now());
           setSoundOn(data.soundOn === true);
-          setTimeline(playback);
+          setVolume(safeVolume(data.volume ?? defaultVolume));
+          // A volume-only update must not restart the current cue in OBS.
+          setTimeline((prev) => JSON.stringify(prev) === JSON.stringify(playback) ? prev : playback);
           setConnected(true);
         });
       };
       return () => stream.close();
     }
     const token = hash.get('obs');
-    if (!token) setSourceKey(sessionStorage.getItem(relayKey) ?? '');
+    if (!token) {
+      setSourceKey(sessionStorage.getItem(relayKey) ?? '');
+      setVolume(safeVolume(Number(localStorage.getItem(volumeKey) ?? defaultVolume)));
+    }
     session.current = token || crypto.getRandomValues(new Uint32Array(4)).join('-');
     if (!token && new URLSearchParams(location.search).get('cut') === 'short') {
       latest.current = { ...start, short: true, portrait: true };
@@ -166,7 +177,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         if (!active) return;
         try {
           const response = await fetch(relayURL(sourceKey), {
-            method: 'POST', body: JSON.stringify({ id, timeline, soundOn }), signal: controller.signal,
+            method: 'POST', body: JSON.stringify({ id, timeline, soundOn, volume }), signal: controller.signal,
           });
           if (!response.ok) throw new Error('OBS relay');
           if (active) setRelayStatus('Relay siap');
@@ -183,7 +194,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       controller.abort();
       window.clearTimeout(retry);
     };
-  }, [mode, sourceKey, timeline, id, soundOn]);
+  }, [mode, sourceKey, timeline, id, soundOn, volume]);
 
   function disconnectSource() {
     const current = position(beats, timeline, Date.now());
@@ -290,7 +301,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     if (mode !== 'presenter') return;
     const key = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      if (e.target instanceof HTMLSelectElement) return;
+      if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
       switch (e.key.toLowerCase()) {
         case 'arrowleft':
           action('prev');
@@ -397,6 +408,17 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           </div>
           <SoundButton label={sourceKey ? 'Suara OBS' : 'Suara lokal'} enabled={soundOn} shortcut="S" toggle={toggleSound} />
           {sourceKey && <SoundButton label="Suara lokal" enabled={monitor} shortcut="L" toggle={toggleMonitor} />}
+          <label className="dr-volume" title="Volume efek lokal dan OBS. 100% = volume awal.">
+            Efek
+            <input type="range" min="0" max="350" step="5" value={volume}
+              aria-label="Volume efek suara" aria-valuetext={volume + '%'}
+              onPointerUp={(e) => e.currentTarget.blur()}
+              onChange={(e) => {
+                setVolume(e.currentTarget.valueAsNumber);
+                localStorage.setItem(volumeKey, e.currentTarget.value);
+              }} />
+            <output>{volume}%</output>
+          </label>
           <button onClick={() => setClean(true)} title="Tampilkan panggung saja (H)">
             ⛶ Panggung
           </button>

@@ -408,3 +408,20 @@ body:has(.dr, .dr-output) {
   text-decoration: underline;
   text-underline-offset: .18em;
 }
+.dr-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.dr-volume input {
+  width: 92px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.dr-volume output {
+  width: 4ch;
+  text-align: right;
+  font-family: var(--mono);
+}
