@@ -40,6 +40,7 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, te
 }
 
 function TermIcon({ name }: { name: string }) {
+  if (name === 'System Design') return <path d="M-6 -15H6V-6H-6ZM0 -6V1H-11V6M0 1H11V6M-16 6H-6V15H-16ZM6 6H16V15H6Z" />;
   if (name === 'Queue') return <path d="M-15 -5h7V5h-7ZM-4 -5h7V5h-7ZM7 -5h7V5H7Z" />;
   if (name === 'Capacity') return <path d="M-15 8a15 15 0 0 1 30 0M0 8l8 -13" />;
   if (name === 'Server') return <g transform="translate(0 9) scale(.15)"><Rack busy={false} /></g>;

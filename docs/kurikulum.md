@@ -1,11 +1,12 @@
 # Kurikulum channel Scale Lab
 
-Awali dengan perjalanan satu klik di JajanYuk. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 02 masih usulan produksi.
+Buka dengan trailer JajanYuk, lalu ikuti perjalanan satu klik. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 02 masih usulan produksi.
 
 ## Musim pembuka · Di balik pesanan Budi
 
 | Episode | Pertanyaan penonton | Demonstrasi dan target pemahaman |
 |---|---|---|
+| [00 · Trailer](episodes/00-kenapa-system-design.md) | Satu porsi, kok dua pembeli dapat konfirmasi? | Perlihatkan masalah stok, peta sistem yang bertumbuh, lalu perbaiki cara memesan porsi terakhir. |
 | [01 · Satu klik](episodes/01-kamu-klik-website.md) | Kok harga di dua HP beda? | Ikuti satu request dan response. Penonton bisa menjelaskan kenapa layar yang sudah terbuka masih menampilkan harga lama. |
 | [02 · Kapasitas](episodes/02-satu-server.md) | Satu server cukup nggak? | Ulangi enam pesanan dengan satu dan dua server. Bedakan waktu menunggu dan waktu memproses. |
 | 03 · Load balancer | Siapa yang milih server buat pesanan Budi? | Kirim enam request bergiliran ke A dan B. Perlambat B, lalu bandingkan jumlah request dengan pekerjaan yang masih aktif. |

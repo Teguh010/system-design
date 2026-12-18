@@ -172,12 +172,15 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 2. Tulis Markdown di [docs/episodes](docs/episodes). Ikuti [contoh Episode 02](docs/episodes/02-satu-server.md). Satu beat berisi ID, waktu mulai, durasi, arahan operator dan satu kutipan yang dibaca. ID scene dua digit, nomor beat berurutan.
 3. Buat konfigurasi bertipe `Program` seperti [capacity.ts](app/prototype/director/capacity.ts). Daftarkan durasi dan jumlah beat, waktu kata kunci, jeda, istilah serta suara. Setiap episode wajib punya versi lengkap dan singkat. Versi singkat merujuk shot naskah utama. Header selalu menampilkan durasi total versi aktif dan kedua pilihan beserta durasinya.
 4. Buat komponen visual jika kasus memerlukan tampilan baru. Gunakan aset bersama, koleksi istilah dan jam SVG. Turunkan angka dari parameter yang sama dengan animasi. Jadwalkan bunyi sesuai [standar efek suara](#33-efek-suara-digital). Jangan mengubah perilaku lesson lama.
-5. Daftarkan ID di `catalog.ts` dan komponen di `stages.ts`. Halaman statis mengikuti katalog. Episode 01 tetap di /prototype/director/ dan episode lain memakai /prototype/director/ID/.
+5. Daftarkan ID di `catalog.ts` dan komponen di `stages.ts`. Halaman statis mengikuti katalog. Setiap episode memakai /prototype/director/ID/. /prototype/director/ tetap menjadi alias Episode 01.
 6. Baca ulang angka, arah panah, istilah dan pengucapan. Periksa keterbacaan di HP saat kreator merekam. Setelah tayang, simpan tautan video, ringkasan kompetensi, dan catatan yang perlu diperbaiki.
 
 `episode.ts` mengurai naskah dan menghitung waktu. `load.tsx` membaca naskah di server saat build. `Director.tsx` menangani presenter dan sinkronisasi OBS. `Film.tsx` mengatur jam SVG dan transisi. `narration.ts`, `soundtrack.ts` dan `Takeaways.tsx` menangani sorotan, suara dan bubble bersama.
 
 ## 5. Urutan produksi terdekat
+
+- **00 · Trailer channel.** [Lengkap 02:00](http://localhost:3000/prototype/director/00/) dan [singkat 00:45](http://localhost:3000/prototype/director/00/?cut=short). Buka dengan konflik porsi terakhir, ajak penonton menyusun peta JajanYuk, lalu tunjukkan hasil perubahan aturan stok. Tutup dengan tombol Lihat menu. Lihat [naskah](docs/episodes/00-kenapa-system-design.md).
+- **Progres serial.** Gunakan [Architecture](app/prototype/director/Architecture.tsx) sebagai peta bersama. Level 0 menampilkan satu jalur pesanan. Level 1–5 memperkenalkan penambahan server, load balancer, cache, antrean notifikasi, dan pengalihan saat server gagal. Gunakan mode overview untuk menunjukkan komponen yang sudah dipelajari. Level menunjukkan urutan konsep di trailer, terpisah dari nomor episode.
 
 - **01 · Satu klik.** Rekam pilot memakai naskah lengkap. Pilih bagian yang paling jelas memperlihatkan dua harga untuk potongan vertikal.
 - **02 · Satu server cukup nggak?** Tinjau tempo dan contoh enam pesanan di [Director](http://localhost:3000/prototype/director/02/). Periksa apakah penonton bisa membedakan waktu tunggu dan proses. Simulasi memakai satu slot per server dan mengabaikan batas database.
