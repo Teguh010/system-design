@@ -10,7 +10,7 @@
 
 **01.2 · 00:08 · 7 detik** — Biarkan dua konfirmasi terlihat. Tahan satu detik setelah pertanyaan.
 
-> Loh, kok dua-duanya berhasil? Terus, yang satu lagi mau makan apa?
+> Loh, kok pesanan Budi sama Andi dua-duanya berhasil? Padahal nasi gorengnya tinggal satu porsi. Kok bisa?
 
 ## 02 · Jam makan siang · 00:15–00:35
 

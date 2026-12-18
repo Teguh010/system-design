@@ -8,7 +8,7 @@
 
 **01.2 · 00:08 · 7 detik** [01.2] — Tahan dua konfirmasi.
 
-> Loh, kok dua-duanya berhasil? Terus, yang satu lagi mau makan apa?
+> Loh, kok pesanan Budi sama Andi dua-duanya berhasil? Padahal nasi gorengnya tinggal satu porsi. Kok bisa?
 
 ## 02 · Ulangi pesanannya · 00:15–00:30
 
