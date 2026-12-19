@@ -36,7 +36,7 @@ export const Film = memo(function Film({
     const drawBubble = bindBubble(svg, beat.id, portrait, terms);
 
     let frame: number;
-    let clock = window;
+    let clock: Window = window;
     function render() {
       const t = elapsedAt(timeline, Date.now()) - offset;
       const seconds = Math.min(beat.seconds, Math.max(0, t));

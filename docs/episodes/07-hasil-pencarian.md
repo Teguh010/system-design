@@ -1,117 +1,149 @@
 # Episode 07 · Cari sepatu lari, kok muncul sepatu futsal?
 
-## 01 · Kok hasilnya berubah sendiri? · 00:00–00:26
+The Classroom · 05:00 · Instructor 00:30 · Hybrid 01:00 · Visual 03:30
 
-**01.1 · 00:00 · 10 detik** — Ikuti ketikan di HP Andi. Biarkan satu hasil muncul dulu, baru dua hasil tambahan.
+Target belajar — Penonton bisa memutuskan apakah sebuah balasan boleh mengubah layar, bahkan kalau hasil pencarian terbaru belum ada. Angka waktu di simulasi dihitung sejak request pertama dikirim.
 
-> Andi lagi cari sepatu lari. Nah, ketemu. Eh, kok tiba-tiba muncul sepatu futsal sama sepatu basket juga?
+## 01 · Dua jawaban benar, satu layar salah · 00:00–00:20
 
-**01.2 · 00:10 · 8 detik** — Bekukan layar dan sorot kata kuncinya. Sisakan dua detik untuk menebak.
+**01.1 · 00:00 · 10 detik** [Instructor] — Kamera penuh. Ajak kelas membayangkan mereka yang membangun fitur ini.
 
-> Tulisannya masih “shoes for running”. Kira-kira, dari mana datangnya sepatu futsal tadi?
+> Hari ini kita bakal belajar cara kerja fitur pencarian. Saya pakai Vision Store, toko sepatu yang kita bangun bareng.
 
-**01.3 · 00:18 · 8 detik** — Kenalkan frontend di HP Andi. Putar balik setelah istilah muncul.
+**01.2 · 00:10 · 10 detik** [Instructor] — Tatap lensa dan beri waktu kelas berpikir. Siapkan Hybrid.
 
-> Bagian aplikasi yang ngatur tampilan di HP ini namanya frontend. Yuk, kita putar balik.
+> Saya cari sepatu lari, kok muncul sepatu futsal? Kalau kalian yang bikin fiturnya, mau cek apa dulu?
 
-## 02 · Sepatu futsal itu jawaban buat pencarian yang mana? · 00:26–01:49
+## 02 · Baca diagram dari HP · 00:20–00:35
 
-**02.1 · 00:26 · 10 detik** — Tampilkan “shoes”. Ikuti request kuning lewat Load Balancer ke A.
+**02.1 · 00:20 · 7 detik** [Hybrid] — Tunjuk baris pertama di papan. Kamera di kanan untuk 16:9, di bawah untuk 9:16.
 
-> Andi ngetik “shoes”, artinya sepatu. Aplikasinya langsung minta daftar semua sepatu ke server A. Padahal Andi belum selesai ngetik.
+> Kita mulai dari sini. Saya ketik “shoes”. Aplikasi minta daftar sepatu ke server. Ini request.
 
-**02.2 · 00:36 · 11 detik** — Tambahkan “for running”. Ikuti request hijau ke B. Tahan kedua kata kunci.
+**02.2 · 00:27 · 8 detik** [Hybrid] — Ikuti panah balik. Buka Visual setelah mengucapkan “kapan”.
 
-> Terus Andi nambahin “for running”. Sekarang yang dia cari lebih spesifik, sepatu lari. Aplikasi ngirim request lagi, kali ini ke server B.
+> Server ngirim balik daftarnya. Ini response. Pertanyaan kita hari ini, kapan aplikasi boleh nampilin daftar itu?
 
-**02.3 · 00:47 · 9 detik** — Perlambat balasan B. Tahan satu hasil di HP.
+## 03 · Satu kolom, dua request · 00:35–01:15
 
-> Server B selesai duluan. Yang diminta tadi sepatu lari. Nah, yang muncul di HP juga sepatu lari. Pas, kan?
+**03.1 · 00:35 · 10 detik** [Visual] — Demokan pencarian seperti sedang memegang HP. Biarkan penonton membaca kata yang dilingkari.
 
-**02.4 · 00:56 · 9 detik** — Tahan hasil yang benar. Arahkan perhatian ke kata “shoes” di jalur kuning. Sisakan dua detik.
+> Saya ketik “shoes”, lalu “for running”. Nah, sepatu lari. Saya udah berhenti ngetik, lho. Kok daftarnya masih berubah?
 
-> Sekarang lihat jalur kuning. Tadi server A diminta nyari semua sepatu atau cuma sepatu lari?
+**03.2 · 00:45 · 10 detik** [Visual] — Ulangi dari awal. Tunjuk A, lalu alihkan perhatian ke HP.
 
-**02.5 · 01:05 · 10 detik** — Ikuti A. Sorot baris tambahan yang muncul sementara kata kunci di HP tetap sama.
+> Kita pelanin. Request pertama ke A. Nah, bagian yang ngatur tampilan di HP namanya frontend.
 
-> Semua sepatu. Begitu balasan A sampai, aplikasi langsung ganti daftar di layar. Nah, dari sinilah sepatu futsal tadi muncul.
+**03.3 · 00:55 · 10 detik** [Visual] — Ikuti paket hijau. Tekankan bahwa A belum menjawab.
 
-**02.6 · 01:15 · 10 detik** — Pasangkan setiap kata kunci dengan jawabannya. Tampilkan satu pasangan dulu, baru pasangan kedua.
+> Sebelum A jawab, saya tambahin “for running”. Aplikasi langsung ngirim request kedua. Di contoh kita, request ini masuk ke server B.
 
-> Sepatu futsal termasuk sepatu, kan? Jadi jawaban A benar. B juga benar, karena yang diminta cuma sepatu lari.
+**03.4 · 01:05 · 10 detik** [Visual] — Baca dua garis di bawah diagram. Beri dua detik untuk mencari baris yang cocok.
 
-**02.7 · 01:25 · 11 detik** — Kembali ke HP Andi. Sorot kata kunci terbaru dan hasil lama. Munculkan istilah Race Condition.
+> Ini namanya live search. Sambil saya ngetik, aplikasi nyari. Baris mana yang cocok sama pencarian saya?
 
-> Nah, masalahnya di frontend. Tiap ada balasan, langsung aja ditampilin. Akhirnya, isi layar tergantung urutan balasan. Ini contoh race condition.
+## 04 · Hitung bareng di papan · 01:15–02:10
 
-**02.8 · 01:36 · 13 detik** — Hubungkan rebutan stok di Episode 05 dengan dua balasan yang mengubah satu layar di Episode 07.
+**04.1 · 01:15 · 11 detik** [Visual] — Tunjuk 0 dan 100 sebagai waktu mulai. Diam dua detik untuk berhitung.
 
-> Ingat Andi sama Alex rebutan sepatu di episode lima? Dua server ngubah stok yang sama di database. Kali ini, race condition-nya di frontend. Dua balasan berebut ngubah layar Andi.
+> Betul, B. Sekarang coba hitung. B mulai di milidetik ke seratus. Butuh dua ratus milidetik. Kapan jawabannya sampai?
 
-## 03 · Gimana frontend milih hasil yang sesuai? · 01:49–02:39
+**04.2 · 01:26 · 11 detik** [Visual] — Ikuti perhitungan. Tunjuk hasil B, lalu ingatkan kelas bahwa A masih berjalan.
 
-**03.1 · 01:49 · 10 detik** — Mulai ulang. Beri nomor pada pencarian pertama di HP ketika “shoes” dikirim.
+> Kita tambahin waktu mulainya. Seratus tambah dua ratus, tiga ratus. Balasan B sampai duluan. Sepatu lari udah muncul. A masih jalan.
 
-> Ada beberapa cara buat ngatasinnya. Salah satunya, frontend ngasih nomor ke tiap request. Misalnya, pencarian “shoes” dapat nomor satu.
+**04.3 · 01:37 · 11 detik** [Visual] — Biarkan paket A tiba. Diam dua detik setelah pertanyaan.
 
-**03.2 · 01:59 · 11 detik** — Ganti nomor di HP saat pencarian berikutnya dikirim. Munculkan istilah Request ID.
+> A butuh delapan ratus milidetik. Nah, sekarang daftar sepatunya berubah. Menurut kalian, server A salah jawab nggak?
 
-> Pas Andi nambahin “for running”, pencarian sepatu lari dapat nomor dua. Nomor penanda ini namanya request ID.
+**04.4 · 01:48 · 11 detik** [Visual] — Pasangkan setiap pertanyaan dengan jawabannya. Biarkan kelas mengoreksi dugaan awal.
 
-**03.3 · 02:10 · 9 detik** — Perbesar HP. Buka catatan di frontend dan sorot pencarian terbaru.
+> Coba baca lagi. Ke A, saya minta semua sepatu. Ke B, cuma sepatu lari. Dua-duanya benar. Yang salah di mana?
 
-> Di sini, nomornya cukup disimpan di HP. Frontend ingat pencarian pertama buat semua sepatu, yang kedua buat sepatu lari.
+**04.5 · 01:59 · 11 detik** [Visual] — Bandingkan kata yang dicari dengan hasil yang ditandai. Beri nama masalahnya.
 
-**03.4 · 02:19 · 10 detik** — Tunjukkan balasan B beserta kata kuncinya. Cocokkan dengan pencarian terakhir.
+> Aplikasi langsung nampilin tiap balasan. Hasilnya tergantung urutan balasan yang masuk. Ini contoh race condition di frontend.
 
-> Balasan B sampai duluan. Frontend ngecek, ini jawaban buat request nomor dua. Cocok sama pencarian terakhir Andi. Hasilnya ditampilin.
+## 05 · Aturan mana yang perlu kita ubah? · 02:10–02:25
 
-**03.5 · 02:29 · 10 detik** — Tampilkan kata kunci dari A. Pertahankan hasil sepatu lari di HP.
+**05.1 · 02:10 · 7 detik** [Hybrid] — Coret aturan lama di papan. Ajak kelas mempertimbangkan satu server.
 
-> Sekarang giliran A. Ini jawaban buat nomor satu, semua sepatu. Andi udah nyari sepatu lari, jadi frontend nggak nampilin daftar lama ini.
+> Kalau dua request tadi masuk ke server yang sama, masalahnya hilang nggak?
 
-## 04 · Kalau daftar semua sepatu sampai duluan? · 02:39–03:08
+**05.2 · 02:17 · 8 detik** [Hybrid] — Tunjuk aturan pengganti. Tekankan apa yang harus diperiksa oleh aplikasi.
 
-**04.1 · 02:39 · 10 detik** — Ulangi dua pencarian. Jeda dua detik setelah pertanyaan, sebelum jawaban A sampai.
+> Belum tentu. Balasannya masih bisa kebalik. Saya mau aplikasi ngecek dulu, ini jawaban buat pencarian yang sekarang, nggak?
 
-> Kita coba lagi. Andi udah selesai ngetik “shoes for running”. Kalau daftar semua sepatu sampai duluan, perlu ditampilin nggak?
+## 06 · Beri nomor setiap pencarian · 02:25–03:30
 
-**04.2 · 02:49 · 10 detik** — Terima balasan A. Tunjukkan HP tetap menunggu pencarian terbaru.
+**06.1 · 02:25 · 10 detik** [Visual] — Ulangi percobaan tanpa mengubah server. Tunjuk nomor di HP ketika request dikirim.
 
-> Nggak perlu. Coba bayangin kalau ditampilin. Andi bakal lihat sepatu futsal sebentar, terus hilang lagi. Mending tunggu hasil sepatu larinya.
+> Kita coba satu cara. Saya kasih nomor urut tiap kali aplikasi ngirim pencarian. Untuk kata “shoes”, kita mulai dari nomor satu.
 
-**04.3 · 02:59 · 9 detik** — Terima balasan B. Tahan hasil yang cocok di HP.
+**06.2 · 02:35 · 11 detik** [Visual] — Ikuti angka terbaru di HP saat pencarian kedua dikirim.
 
-> Nah, sepatu larinya udah muncul. Sekarang, siapa pun yang jawab duluan, hasilnya tetap sesuai sama yang Andi cari.
+> Saya tambahin “for running”. Sekarang nomornya dua. Penanda tiap request ini kita sebut request ID.
 
-## 05 · Apa yang kita pelajari? · 03:08–03:37
+**06.3 · 02:46 · 10 detik** [Visual] — Buka catatan di HP. Hubungkan nomor di tiap baris dengan pencariannya.
 
-**05.1 · 03:08 · 9 detik** — Kumpulkan istilah. Pasangkan kedua jawaban yang benar dengan pencarian masing-masing.
+> Aplikasi di HP nyatet nomor tiap request waktu ngirim. Jadi, server nggak perlu ngirim balik nomornya.
 
-> Kedua server udah jawab dengan benar. Sepatu futsal muncul karena frontend nampilin jawaban buat pencarian yang lama.
+**06.4 · 02:56 · 11 detik** [Visual] — Kerjakan contoh pertama bersama kelas. Cocokkan kedua angka sebelum hasilnya muncul.
 
-**05.2 · 03:17 · 10 detik** — Perlihatkan aplikasi memberi tanda saat mengirim. Ikuti balasan yang cocok dan abaikan balasan lama.
+> Kita cek bareng. B jawab pencarian nomor dua. Di catatan kita, nomor terbaru berapa? Dua juga. Cocok. Sekarang boleh kita tampilkan.
 
-> Tadi kita pakai request ID di frontend. Pas balasannya masuk, aplikasi bisa ngecek, “Ini masih yang Andi cari, nggak?”
+**06.5 · 03:07 · 11 detik** [Visual] — Beri kesempatan kelas menjawab. Tunjuk nomor satu dan label LATEST di baris kedua.
 
-**05.3 · 03:27 · 10 detik** — Sejajarkan dua HP dengan ketikan yang sama. Putar balasan lama bersamaan, lalu tahan perbandingannya.
+> Sekarang giliran kalian. A jawab nomor satu. Nomor terbaru masih dua. Sama nggak? Beda, ya. Jadi, daftar di HP kita biarin.
 
-> Lihat bedanya. Dulu, isi layar ngikutin balasan yang datang terakhir. Sekarang, isi layar ngikutin apa yang terakhir Andi cari. Sepatu lari.
+**06.6 · 03:18 · 12 detik** [Visual] — Ulangi tanpa mengubah urutan. Tekankan beda waktu mengirim dan menerima.
 
-## 06 · Harga lama muncul lagi · 03:37–03:54
+> Coba lihat lagi kapan angka dua jadi nomor terbaru. Pas request dikirim, ya. Nanti, waktu jawabannya sampai, baru kita bandingin kedua nomor tadi.
 
-**06.1 · 03:37 · 12 detik** — Tampilkan promo Vision One di panel Sarah. Refresh HP Andi. Tahan dua harga berbeda dan beri jeda dua detik.
+## 07 · Uji aturan kalian · 03:30–04:20
 
-> Sarah udah nurunin harga Vision One jadi lima puluh dolar. Andi juga udah refresh. Kok yang muncul masih seratus dolar?
+**07.1 · 03:30 · 10 detik** [Visual] — Balik urutan balasan. Tahan dua detik. Saat latihan manual, tunggu jawaban sebelum Lanjut.
 
-**06.2 · 03:49 · 5 detik** — Tahan perbedaan harga dan judul Episode 08.
+> Sekarang saya balik urutannya. A jawab duluan. Kalian pilih mana, tampilin semua sepatu atau tetap nunggu B?
 
-> Nah, itu yang akan kita bahas di episode berikutnya.
+**07.2 · 03:40 · 10 detik** [Visual] — Tunjuk nomor terbaru dan tulisan Searching yang tetap terlihat.
 
-## Catatan produksi
+> Kalau kalian pilih nunggu, betul. Waktu A jawab, saya udah nyari sepatu lari. Nampilin semua sepatu, meski sebentar, tetap bikin bingung.
 
-- Dua jalur menunjukkan urutan kirim dan terima. Setengah jalur berarti request sudah sampai di server, jalur penuh berarti balasan sudah sampai di HP. Durasi diperlambat untuk ilustrasi. Warna kuning menandai “shoes”, hijau menandai “shoes for running”. Server A dan B bisa melayani kedua pencarian. Di sini A sengaja dibuat lebih lambat pada percobaan pertama. Database diredupkan karena yang diamati adalah respons di HP.
+**07.3 · 03:50 · 10 detik** [Visual] — Tunjuk hasil setelah B tiba.
 
-- Aplikasi mengingat nomor terbaru untuk satu kolom pencarian dan memasangkan tiap balasan dengan nomor yang disimpan saat mengirim request. Server tidak perlu membuat atau mengembalikan nomor itu. Nomor baru berlaku sejak pencarian dikirim, termasuk saat hasilnya masih ditunggu. Simulasi hanya mengirim dua pencarian dan menganggap keduanya berhasil.
+> Ini jawaban nomor dua. Cocok sama nomor terakhir yang kita kirim. Sekarang baru kita ganti tulisan “Searching” dengan hasilnya.
 
-- Mengabaikan hasil lama hanya mencegah perubahan layar. Request lama tetap bisa diproses. Di aplikasi nyata, saat kolom dikosongkan atau pencarian dibatalkan, batalkan juga hak hasil sebelumnya untuk mengubah layar.
+**07.4 · 04:00 · 10 detik** [Visual] — Bandingkan kedua HP saat balasan lama tiba.
+
+> Saya putar berdampingan. Sebelum kita cek, daftar lama nimpa hasil pencarian. Sesudah kita cek, sepatu larinya tetap di layar.
+
+**07.5 · 04:10 · 10 detik** [Visual] — Baca hasil kedua percobaan. Kaitkan dengan cara menguji fitur.
+
+> Kalau saya ngetes fitur ini, dua urutan ini saya coba. Mau B duluan atau A duluan, hasil akhirnya harus sama.
+
+## 08 · Apa cukup pakai debounce? · 04:20–04:35
+
+**08.1 · 04:20 · 7 detik** [Hybrid] — Kembali ke kamera. Bahas satu keputusan saat membangun fitur.
+
+> Kenapa nggak tunggu saya berhenti ngetik sebentar sebelum ngirim request? Cara ini namanya debounce.
+
+**08.2 · 04:27 · 8 detik** [Hybrid] — Tarik garis di bawah fungsi masing-masing. Bedakan jumlah request dan urutan balasan.
+
+> Debounce bisa ngurangin jumlah request. Tapi kalau dua request udah jalan, saya tetap perlu ngecek balasannya.
+
+## 09 · Latihan terakhir · 04:35–04:50
+
+**09.1 · 04:35 · 7 detik** [Hybrid] — Ajukan variasi yang belum dicontohkan. Diam dua detik sebelum pindah beat.
+
+> Terakhir, saya kosongin kolom pencarian. Balasan lama datang. Boleh muncul?
+
+**09.2 · 04:42 · 8 detik** [Hybrid] — Tunjuk nomor baru untuk kolom kosong. Hubungkan dengan aturan tadi.
+
+> Nggak. Saya naikin nomornya jadi tiga, meski nggak ngirim request baru. Nomor dua udah nggak cocok.
+
+## 10 · Satu pertanyaan lagi · 04:50–05:00
+
+**10.1 · 04:50 · 10 detik** [Instructor] — Kamera penuh. Beri jeda sebelum mengajak kelas kembali.
+
+> Jadi, ikuti pencarian terakhir. Nah, kalau harga lama masih muncul setelah kita refresh, kenapa? Kita bahas di kelas berikutnya.

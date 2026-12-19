@@ -1,10 +1,10 @@
-import { Phone, PhoneFrame, amber, cyan, mint, white } from './Objects';
+import { PhoneFrame, amber, cyan, mint, white } from './Objects';
 import { Reveal } from './Motion';
 import { Takeaways } from './Takeaways';
-import { LoadBalancer, MapDatabase, MapServer, Travel, mapLayout, type Point } from './VisionStoreMap';
+import { LoadBalancer, MapDatabase, MapServer, Travel, mapLayout } from './VisionStoreMap';
 import { bubbleDuration, type Beat } from './episode';
 import {
-  answerAt, comparison, frontendAt, insideApp, mismatchAt, priceAt, queries, refreshAt, search, searchScene, staleResults, verdictAt,
+  answerAt, comparison, insideApp, mismatchAt, outcomes, queries, requests, search, searchScene, verdictAt,
   type Query, type SearchFrame, type SearchScene,
 } from './search';
 
@@ -13,6 +13,17 @@ const ids = [1, 2] as const;
 const color = (id: Query) => id === 1 ? amber : mint;
 const lane = (id: Query) => id === 1 ? 'A' : 'B';
 const red = '#ff9187';
+
+// Draw a small chalk mark on the SVG clock so replay and manual seeking
+// reveal the same part of the stroke in the presenter and in OBS.
+function Chalk({ d, at, ink = amber }: { d: string; at: number; ink?: string }) {
+  return (
+    <path d={d} fill="none" stroke={ink} strokeWidth="4" strokeLinecap="round" pathLength="1"
+      strokeDasharray="1 1" strokeDashoffset="1">
+      <animate attributeName="stroke-dashoffset" from="1" to="0" begin={at + 's'} dur=".58s" fill="freeze" />
+    </path>
+  );
+}
 
 function ShoeList({ query }: { query: Query }) {
   return (
@@ -58,7 +69,7 @@ function Screen({ data, showID = data.checkID }: { data: SearchScene; showID?: b
             {previous && <set attributeName="opacity" to="1" begin={previous.at + 's'} fill="freeze" />}
             {next && <set attributeName="opacity" to="0" begin={next.at + 's'} fill="freeze" />}
             <Results frame={frame} checkID={showID} />
-            {previous && !data.rewind && (
+            {previous && (
               <rect x="-117" y={previous.kind === 'send' ? -112 : -42} width="234"
                 height={previous.kind === 'send' ? 49 : 168} rx="11" strokeWidth="3"
                 stroke={previous.kind === 'receive' && previous.id !== frame.latest ? (data.checkID ? mint : amber) : cyan}
@@ -74,22 +85,17 @@ function Screen({ data, showID = data.checkID }: { data: SearchScene; showID?: b
 }
 
 function CloseUp({ data, tall }: { data: SearchScene; tall: boolean }) {
-  const paused = !data.changes.length;
   return (
     <g transform={`translate(0 ${tall ? 572 : 363})`}>
       <text y={tall ? -370 : -279} fontSize={tall ? 27 : 32} fill={cyan}>{data.title}</text>
       <g transform={`scale(${tall ? 1.7 : 1.23})`}>
         <Screen data={data} />
-        {paused && <rect x="-116" y="-112" width="232" height="49" rx="9" fill="none" stroke={amber} strokeWidth="3">
-          <animate attributeName="opacity" values=".2;1;.2;1" dur="2.3s" fill="freeze" />
-        </rect>}
+        <Chalk at={5.9} ink={mint} d="M-105 -68 Q-8 -63 106 -69" />
+        <Chalk at={6.9} d="M76 22 C-125 1 -133 66 -4 65 S122 15 60 20" />
       </g>
-      {data.rewind && <Reveal at={data.changes[0]!.at}>
-        <text y={tall ? -419 : -317} fontSize="22" fill={amber}>◀◀ Rewind</text>
-      </Reveal>}
-      {!data.rewind && <Reveal at={paused ? 0 : 5.8}>
+      <Reveal at={5.8}>
         <text y={tall ? 500 : 310} fontSize="30" fill={amber}>Why are futsal shoes here?</text>
-      </Reveal>}
+      </Reveal>
     </g>
   );
 }
@@ -115,7 +121,7 @@ function LaneStatus({ id, data }: { id: Query; data: SearchScene }) {
   });
 }
 
-function Lane({ data, id, tall }: { data: SearchScene; id: Query; tall: boolean }) {
+function Lane({ data, id, tall, highlight }: { data: SearchScene; id: Query; tall: boolean; highlight: boolean }) {
   const sent = data.changes.find((e) => e.kind === 'send' && e.id === id);
   const reply = data.changes.find((e) => e.kind === 'receive' && e.id === id);
   if (!sent && (data.initial.latest ?? 0) < id) return null;
@@ -133,6 +139,8 @@ function Lane({ data, id, tall }: { data: SearchScene; id: Query; tall: boolean 
         <text x={-w + 14} y="7" textAnchor="start" fontSize={tall ? 18 : 23} fill={ink}>
           {lane(id)} · {queries[id]}
         </text>
+        {highlight && <Chalk at={id === 1 ? .5 : 2.1} ink={ink}
+          d={`M${-w + 15} 16 q40 4 ${tall ? 42 : 56} -1`} />}
         <path d={`M${left} 0H${right}`} stroke="#1f4452" strokeWidth="7" strokeLinecap="round" />
         {[sent, reply].map((move, i) => (
           <g key={i} transform={`translate(${left + half * i} 0)`}>
@@ -154,7 +162,7 @@ function Lane({ data, id, tall }: { data: SearchScene; id: Query; tall: boolean 
   );
 }
 
-function Network({ data, map }: { data: SearchScene; map: Layout }) {
+function Network({ data, map, highlight }: { data: SearchScene; map: Layout; highlight: boolean }) {
   return (
     <>
       <g opacity={data.checkID ? .55 : 1}><LoadBalancer map={map} /></g>
@@ -175,7 +183,7 @@ function Network({ data, map }: { data: SearchScene; map: Layout }) {
                 <animate attributeName="r" from="38" to="80" dur=".6s" begin={send.start + data.hop + 's'} />
               </circle>}
             </g>
-            <Lane id={id} data={data} tall={map.tall} />
+            <Lane id={id} data={data} tall={map.tall} highlight={highlight} />
           </g>
         );
       })}
@@ -200,8 +208,40 @@ function Network({ data, map }: { data: SearchScene; map: Layout }) {
   );
 }
 
+// Compare the two numbers first. The simulation commits the decision only
+// when the presenter finishes working through the example.
+function CheckID({ data, tall }: { data: SearchScene; tall: boolean }) {
+  const reply = data.changes[0]!;
+  const latest = data.initial.latest!;
+  const match = reply.id === latest;
+  const ink = match ? mint : amber;
+  return (
+    <g transform={`translate(0 ${tall ? 126 : 109}) scale(${tall ? .83 : 1})`}>
+      <g>
+        <set attributeName="opacity" to="0" begin="2s" fill="freeze" />
+        <text fontSize="33">{data.title}</text>
+      </g>
+      <Reveal at={2}>
+        <text x="-198" y="-19" fontSize="22" fill={cyan}>Reply from {lane(reply.id)}</text>
+        <text x="-198" y="32" fontSize="43" fill={color(reply.id)}>#{reply.id}</text>
+      </Reveal>
+      <Reveal at={match ? 4 : 3.8}>
+        <text x="198" y="-19" fontSize="22" fill={cyan}>Latest search</text>
+        <text x="198" y="32" fontSize="43" fill={mint}>#{latest}</text>
+        <text y="24" fontSize="40" fill={white}>
+          <set attributeName="opacity" to="0" begin={reply.at + 's'} fill="freeze" />?
+        </text>
+      </Reveal>
+      <Reveal at={reply.at}>
+        <text y="24" fontSize="52" fill={ink}>{match ? '=' : '≠'}</text>
+        <Chalk at={reply.at + .1} ink={ink} d="M-232 45 Q-83 52 232 44" />
+      </Reveal>
+    </g>
+  );
+}
+
 // The IDs live in the app. Only the server letters travel over the network.
-function AppMemory({ data, tall, inspect }: { data: SearchScene; tall: boolean; inspect: boolean }) {
+function AppMemory({ data, tall, inspect, checking }: { data: SearchScene; tall: boolean; inspect: boolean; checking: boolean }) {
   return (
     <>
       <g transform={`translate(${tall ? 0 : -338} 397) scale(${tall ? 1 : 1.06})`}>
@@ -228,9 +268,10 @@ function AppMemory({ data, tall, inspect }: { data: SearchScene; tall: boolean; 
                   {next && <set attributeName="opacity" to="0" begin={next.at + 's'} fill="freeze" />}
                   LATEST
                 </text>}
+                {inspect && id === 2 && <Chalk at={3.6} ink={mint} d="M132 -43 C97 -19 153 5 223 -1 S255 -53 141 -43" />}
                 {!arrived && <text y="31" fontSize="23" fill={cyan}>
                   {reply && <set attributeName="opacity" to="0" begin={reply.at + 's'} fill="freeze" />}
-                  Waiting for {lane(id)}
+                  {checking && reply ? 'Checking reply from ' : 'Waiting for '}{lane(id)}
                 </text>}
                 {(reply || arrived) && <Reveal at={reply?.at ?? 0} rise={0}>
                   <text y="31" fontSize="24" fill={visible ? mint : amber}>
@@ -246,32 +287,7 @@ function AppMemory({ data, tall, inspect }: { data: SearchScene; tall: boolean; 
   );
 }
 
-function RaceFlashback({ tall }: { tall: boolean }) {
-  return (
-    <>
-      <text y={tall ? 142 : 99} fontSize="36" fill={cyan}>Race Condition</text>
-      <g transform={`translate(${tall ? 0 : -286} ${tall ? 381 : 374})`}>
-        <Reveal at={.1}>
-          <text y="-163" fontSize="31">Episode 05</text>
-          <g transform="translate(0 -94) scale(1.03)"><MapDatabase /></g>
-        </Reveal>
-        <Reveal at={3.5}><text y="173" fontSize="27" fill={amber}>Two servers · One stock count</text></Reveal>
-      </g>
-      <g transform={`translate(${tall ? 0 : 286} ${tall ? 870 : 374})`}>
-        <Reveal at={frontendAt}>
-          <text y="-163" fontSize="31">Episode 07</text>
-          <g transform="translate(0 -20) scale(.62)">
-            <PhoneFrame focus><Results frame={staleResults} checkID={false} /></PhoneFrame>
-          </g>
-          <text y="147" fontSize="28" fill={cyan}>Frontend</text>
-        </Reveal>
-        <Reveal at={frontendAt + 2}><text y="200" fontSize="27" fill={mint}>Two replies · One screen</text></Reveal>
-      </g>
-    </>
-  );
-}
-
-// Show what each server was asked before judging the answer on Andi’s phone.
+// Show what each server was asked before judging the answer on the phone.
 function Answers({ tall }: { tall: boolean }) {
   return (
     <>
@@ -299,14 +315,14 @@ function Answers({ tall }: { tall: boolean }) {
   );
 }
 
-function BeforeAfter({ tall, short }: { tall: boolean; short: boolean }) {
+function BeforeAfter({ tall }: { tall: boolean }) {
   return (
     <>
       {comparison.map((data) => {
         const after = data.checkID;
         const reply = data.changes[0]!;
         const ink = after ? mint : red;
-        const verdict = after ? (short ? verdictAt.shortAfter : verdictAt.after) : verdictAt.before;
+        const verdict = after ? verdictAt.after : verdictAt.before;
         const x = tall ? 0 : after ? 280 : -280;
         const y = tall ? (after ? 963 : 439) : 419;
         return (
@@ -335,69 +351,134 @@ function BeforeAfter({ tall, short }: { tall: boolean; short: boolean }) {
   );
 }
 
-function PriceTeaser({ tall, end }: { tall: boolean; end: boolean }) {
+// Each Hybrid scene builds the same board over two beats. OBS overlays
+// the instructor on the right in landscape, or below the board in portrait.
+type Board = { title: string; rows: [[string, string], [string, string]] };
+const boards: Record<string, Board> = {
+  '02': {
+    title: 'How search works',
+    rows: [['REQUEST    ·    PHONE → SERVER', 'Find “shoes”'], ['RESPONSE   ·    SERVER → PHONE', 'Running, futsal, basketball']],
+  },
+  '05': {
+    title: 'Who can update the list?',
+    rows: [['CURRENT RULE', 'Show every reply'], ['NEW RULE', 'Only show the latest search']],
+  },
+  '08': {
+    title: 'Two different jobs',
+    rows: [['DEBOUNCE', 'Send fewer requests'], ['CHECK THE REQUEST ID', 'Ignore outdated replies']],
+  },
+  '09': {
+    title: 'What if I clear the search?',
+    rows: [['REPLY #2   ·   INPUT CLEARED', 'Show running shoes?'], ['CURRENT #3   ·   EMPTY INPUT', 'Ignore reply #2']],
+  },
+};
+
+function LessonBoard({ id, tall }: { id: string; tall: boolean }) {
+  const board = boards[id.slice(0, 2)]!;
+  const second = id.endsWith('.2');
   return (
-    <>
-      <text y={tall ? 130 : 96} fontSize={tall ? 29 : 37} fill={cyan}>{end ? 'Episode 08 · Cache' : 'Still the old price?'}</text>
-      {[false, true].map((owner) => (
-        <g key={String(owner)} transform={`translate(${tall ? 0 : owner ? 277 : -277} ${tall ? owner ? 928 : 413 : 385}) scale(${tall ? .99 : 1.09})`}>
-          <text y="-219" fontSize="27">{owner ? 'Sarah' : 'Andi'}</text>
-          <Phone display={owner || end ? 'katalog' : 'reload'} owner={owner} focus price={owner ? '$50' : '$100'} numbered={false} highlight={false} />
-          {!owner && !end && <>
-            <rect x="-114" y="104" width="228" height="48" rx="11" fill="none" stroke={amber} strokeWidth="4" opacity="0">
-              <set attributeName="opacity" to="1" begin={refreshAt + 's'} dur=".5s" />
-            </rect>
-            <g opacity="0">
-              <set attributeName="opacity" to="1" begin={refreshAt + .2 + 's'} dur={priceAt - refreshAt - .2 + 's'} />
-              <Phone display="waiting" owner={false} focus price="" numbered={false} highlight={false} />
-            </g>
-            <rect x="-90" y="44" width="180" height="51" rx="10" stroke={amber} strokeWidth="3" fill="none" opacity="0">
-              <set attributeName="opacity" to="1" begin={priceAt + 's'} fill="freeze" />
-            </rect>
-          </>}
-        </g>
-      ))}
-      <Reveal at={end ? 0 : priceAt}><text y={tall ? 681 : 397} fontSize="48" fill={amber}>≠</text></Reveal>
-    </>
+    <g transform={`translate(${tall ? 340 : 418} ${tall ? 432 : 392}) scale(${tall ? .86 : 1})`} textAnchor="start">
+      <text x="-336" y="-192" fontSize="22" fill={cyan} letterSpacing="3">SYSTEM VISION   /   07</text>
+      <text x="-336" y="-126" fontSize="38" fontWeight="700">{board.title}</text>
+      {board.rows.map(([label, line], i) => {
+        if (i === 1 && !second) return null;
+        const ink = i ? mint : amber;
+        return (
+          <g key={label} transform={`translate(-336 ${-78 + i * 156})`}>
+            <Reveal at={id === '05.2' && i ? 2.2 : 0} rise={i || !second ? 8 : 0}>
+              <rect width="672" height="132" rx="18" fill="#061d29" stroke={ink} strokeOpacity=".68" />
+              <rect x="16" y="22" width="5" height="88" rx="2" fill={ink} />
+              <text x="42" y="45" fontSize="21" letterSpacing="2" fill={ink}>{label}</text>
+              <text x="42" y="98" fontSize="31" fontWeight="600">{line}</text>
+              {id === '05.2' && !i && <Chalk at={.3} ink={red} d="M34 94 Q188 82 359 80" />}
+              {id === '05.2' && i === 1 && <Chalk at={5} ink={mint} d="M336 111 Q445 115 548 109" />}
+              {id === '08.2' && <Chalk at={i ? 4 : .8} ink={ink} d={i ? 'M165 111 Q245 115 342 109' : 'M136 111 Q190 115 228 109'} />}
+              {id === '09.2' && i === 1 && <Chalk at={2} ink={mint} d="M121 18 C215 4 220 67 144 58 Q99 48 121 18" />}
+            </Reveal>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function Trials({ tall, timing }: { tall: boolean; timing: boolean }) {
+  return (
+    <g transform={`translate(0 ${tall ? 600 : 354}) scale(${tall ? .72 : 1})`}>
+      <text y="-207" fontSize="24" fill={cyan} letterSpacing="3">VISION STORE   /   SIMULATION</text>
+      <text y="-131" fontSize="43" fontWeight="650">{timing ? 'When does B arrive?' : 'Same search, different timing'}</text>
+      <text x="-212" y="-46" fontSize="26" fill={cyan}>{timing ? 'Sent at' : 'Reply order'}</text>
+      <text x="160" y="-46" fontSize="26" fill={cyan}>{timing ? 'Round trip' : 'Final result'}</text>
+      {ids.map((id) => {
+        const ink = color(id);
+        const outcome = outcomes[id - 1]!;
+        const result = outcome.displayed === 2 ? 'Running shoes' : 'All shoes';
+        return (
+          <g key={id} transform={`translate(0 ${id === 1 ? 32 : 149})`}>
+            <Reveal at={id === 1 ? 0 : timing ? 3.2 : 3}>
+              <rect x="-420" y="-49" width="840" height="98" rx="16" fill="#061d29" stroke={timing ? ink : mint} />
+              {timing && <text x="-365" y="12" fontSize="38" fill={ink}>{lane(id)}</text>}
+              <text x="-212" y="12" fontSize="36">{timing ? requests[id].sent + ' ms' : outcome.arrivals.map(lane).join(' → ')}</text>
+              <text x="160" y="12" fontSize="36" fill={timing ? ink : mint}>
+                {timing ? requests[id].duration + ' ms' : result}
+              </text>
+            </Reveal>
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
 export function SearchStage({ beat, portrait, short }: { beat: Beat; portrait: boolean; short: boolean }) {
   const id = beat.shot;
   const x = portrait ? 340 : 640;
-  const recap = !short && id.startsWith('05.');
+  if (beat.presentation === 'Instructor') return (
+    <g transform={`translate(${x} ${portrait ? 600 : 360})`}>
+      <text y="-44" fontSize="24" fill={cyan} letterSpacing="4">SYSTEM VISION   /   07</text>
+      <text y="32" fontSize={portrait ? 38 : 55} fontWeight="650">
+        {id === '10.1' ? 'Up next · The old price' : 'Live search in Vision Store'}
+      </text>
+    </g>
+  );
+  if (beat.presentation === 'Hybrid') {
+    const center = portrait ? 340 : 418;
+    return (
+      <>
+        <LessonBoard id={id} tall={portrait} />
+        {!short && id.startsWith('09.') && <Takeaways id={id} portrait={portrait} terms={search.terms}
+          targets={{ Frontend: [center - 216, 99], 'Race Condition': [center, 99], 'Request ID': [center + 216, 99] }} />}
+      </>
+    );
+  }
   const term = short ? undefined : search.terms.find((t) => t.shot === id);
-  const targets: Record<string, Point> = { Frontend: [x - 216, 99], 'Race Condition': [x, 99], 'Request ID': [x + 216, 99] };
-  const special = id === '02.6' || id === '05.1' ? <Answers tall={portrait} />
-    : id === '02.8' ? <RaceFlashback tall={portrait} />
-    : id === '05.3' ? <BeforeAfter tall={portrait} short={short} />
-    : id.startsWith('06.') ? <PriceTeaser tall={portrait} end={id === '06.2'} /> : null;
+  const special = id === '04.4' ? <Answers tall={portrait} />
+    : id === '07.4' ? <BeforeAfter tall={portrait} />
+    : id === '04.1' || id === '07.5' ? <Trials tall={portrait} timing={id === '04.1'} />
+    : id === '03.1' ? <CloseUp data={searchScene(id, short)} tall={portrait} /> : null;
   if (special) return (
     <>
       <g transform={`translate(${x} 0)`}>{special}</g>
-      {!short && <Takeaways id={id} portrait={portrait} terms={search.terms} targets={recap ? targets : undefined} />}
+      {!short && <Takeaways id={id} portrait={portrait} terms={search.terms} />}
     </>
   );
 
   const data = searchScene(id, short);
   const map = mapLayout(portrait, 1);
-  if (id.startsWith('01.')) return (
-    <>
-      <g transform={`translate(${x} 0)`}><CloseUp data={data} tall={portrait} /></g>
-      {!short && <Takeaways id={id} portrait={portrait} terms={search.terms} />}
-    </>
-  );
+  const checking = id === '06.4' || id === '06.5';
   return (
     <>
       <g transform={`translate(${x} 0)`}>
-        <g>
+        {checking ? <CheckID data={data} tall={portrait} /> : <g>
           {term && <set attributeName="opacity" to="0" begin={term.at + 's'} dur={bubbleDuration + 's'} />}
-          <text y={recap ? 147 : portrait ? 120 : 89} fontWeight="650" fontSize={recap ? 24 : portrait ? 28 : 35}>
+          <text y={portrait ? 120 : 89} fontWeight="650" fontSize={portrait ? 28 : 35}>
             {data.title}
           </text>
-        </g>
-        {insideApp(id) ? <AppMemory data={data} tall={portrait} inspect={id === '03.3'} /> : <Network data={data} map={map} />}
-        {id === '02.7' && (
+        </g>}
+        {insideApp(id)
+          ? <AppMemory data={data} tall={portrait} inspect={id === '06.3'} checking={checking} />
+          : <Network data={data} map={map} highlight={id === '03.4'} />}
+        {id === '04.5' && (
           <g transform={map.route('A').phone} fill="none" strokeWidth="3">
             <rect x="-116" y="-112" width="232" height="49" rx="9" stroke={mint} />
             <Reveal at={mismatchAt} rise={0}>
@@ -417,7 +498,7 @@ export function SearchStage({ beat, portrait, short }: { beat: Beat; portrait: b
           );
         })}
       </g>
-      {!short && <Takeaways id={id} portrait={portrait} terms={search.terms} targets={recap ? targets : undefined} />}
+      {!short && <Takeaways id={id} portrait={portrait} terms={search.terms} />}
     </>
   );
 }

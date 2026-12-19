@@ -227,6 +227,21 @@ body:has(.dr, .dr-output) {
 .dr-bar strong {
   margin-right: auto;
 }
+.dr .dr-presentation {
+  display: inline-block;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 4px 7px;
+  font: 600 12px var(--mono);
+  white-space: nowrap;
+}
+.dr .dr-presentation[data-mode="Instructor"] {
+  color: #f8c675;
+}
+.dr .dr-presentation[data-mode="Hybrid"] {
+  color: #89f7bf;
+}
 .dr aside .dr-bar button {
   font: 15px var(--mono);
   padding: 5px 8px;
@@ -424,4 +439,31 @@ body:has(.dr, .dr-output) {
   width: 4ch;
   text-align: right;
   font-family: var(--mono);
+}
+
+.dr-chalkboard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dr-chalkboard[data-editable="true"] {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+.dr-board-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  color: #a5c6d6;
+  font-size: 13px;
+}
+.dr .dr-board-tools button {
+  white-space: nowrap;
+  padding: 5px 10px;
+  font-size: 13px;
 }

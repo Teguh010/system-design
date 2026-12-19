@@ -1,41 +1,41 @@
-# Episode 07 · Cari sepatu lari, kok muncul sepatu futsal? · Singkat
+# Episode 07 · Cari sepatu lari, kok muncul sepatu futsal?
 
-## 01 · Dari mana sepatu futsalnya? · 00:00–00:35
+The Classroom · 01:00 · Instructor 00:06 · Visual 00:42 · Hybrid 00:12
 
-**01.1 · 00:00 · 9 detik** [01.1] — Ikuti ketikan sampai hasilnya berubah.
+## 01 · Kalian yang tentukan · 00:00–00:06
 
-> Andi nyari sepatu lari. Nah, udah ketemu. Loh, kok tiba-tiba sepatu futsal ikut muncul?
+**01.1 · 00:00 · 6 detik** [01.1] [Instructor] — Kamera penuh. Ajak penonton memutuskan.
 
-**01.2 · 00:09 · 9 detik** [02.2] — Ulangi ketikan. Ikuti permintaan untuk semua sepatu lalu sepatu lari.
+> Saya cari sepatu lari. Kok muncul sepatu futsal? Coba kalian cari salahnya.
 
-> Tadi Andi ngetik “shoes”. Aplikasi langsung nyari semua sepatu. Andi lanjut ngetik “for running”. Aplikasi nyari lagi.
+## 02 · Kapan boleh mengubah layar? · 00:06–00:48
 
-**01.3 · 00:18 · 9 detik** [02.5] — Biarkan balasan B tiba lebih dulu. Sorot daftar yang ditimpa saat jawaban A masuk.
+**02.1 · 00:06 · 9 detik** [03.1] [Visual] — Ikuti kata yang dilingkari di HP.
 
-> Hasil sepatu lari sampai duluan. Eh, daftar semua sepatu datang belakangan. Aplikasi langsung ganti hasil di layar.
+> Saya ketik “shoes”, lalu “for running”. Nah, sepatu lari. Lihat, daftarnya berubah padahal saya udah berhenti ngetik.
 
-**01.4 · 00:27 · 8 detik** [02.6] — Pasangkan setiap kata kunci dengan jawabannya.
+**02.2 · 00:15 · 9 detik** [03.3] [Visual] — Ikuti paket kuning dan hijau.
 
-> Kedua server udah jawab dengan benar. Masalahnya di frontend, bagian aplikasi yang ngatur tampilan di HP.
+> Kita pelanin. Request “shoes” ke A, saya minta semua sepatu. Terus saya tambahin “for running”. B diminta nyari sepatu lari.
 
-## 02 · Apa yang Andi cari sekarang? · 00:35–00:58
+**02.3 · 00:24 · 8 detik** [04.3] [Visual] — Tunjuk urutan kedua balasan.
 
-**02.1 · 00:35 · 8 detik** [03.2] — Beri nomor saat masing-masing pencarian dikirim. Tahan nomor terbaru di HP.
+> B jawab duluan. Sepatu lari muncul. A jawab belakangan. Aplikasi malah nimpa hasilnya dengan semua sepatu.
 
-> Salah satu solusinya, frontend nyatet nomor di HP. Semua sepatu, nomor satu. Sepatu lari, nomor dua.
+**02.4 · 00:32 · 8 detik** [06.2] [Visual] — Tunjuk nomor di HP.
 
-**02.2 · 00:43 · 8 detik** [05.2] — Ikuti dua balasan. Tahan satu hasil yang sesuai dengan kata kunci.
+> Saya kasih nomor di HP. Semua sepatu, satu. Sepatu lari, dua. Ini namanya request ID.
 
-> Frontend cek nomornya dulu. Yang masih cocok cuma hasil sepatu lari. Daftar semua sepatu tadi diabaikan.
+**02.5 · 00:40 · 8 detik** [06.6] [Visual] — Ikuti catatan lokal. Tunjuk nomor terbaru saat balasan pertama menyusul.
 
-**02.3 · 00:51 · 7 detik** [05.3] — Sejajarkan kedua layar. Pertahankan kata kunci yang sama.
+> Yang terbaru nomor dua. Jawaban B cocok, tampilkan. A jawab nomor satu, jadi kita lewatin.
 
-> Dulu, layar ngikutin balasan terakhir. Sekarang, layar ngikutin pencarian terakhir Andi. Sepatu lari.
+## 03 · Giliran kalian · 00:48–01:00
 
-## Catatan produksi
+**03.1 · 00:48 · 6 detik** [09.1] [Hybrid] — Kamera di bawah untuk 9:16. Sisakan dua detik untuk menjawab.
 
-- Dua jalur menunjukkan urutan kirim dan terima. Setengah jalur berarti request sudah sampai di server, jalur penuh berarti balasan sudah sampai di HP. Durasi diperlambat untuk ilustrasi. Warna kuning menandai “shoes”, hijau menandai “shoes for running”. Server A dan B bisa melayani kedua pencarian. Di sini A sengaja dibuat lebih lambat pada percobaan pertama. Database diredupkan karena yang diamati adalah respons di HP.
+> Kalau saya kosongin pencariannya, balasan lama boleh muncul?
 
-- Aplikasi mengingat nomor terbaru untuk satu kolom pencarian dan memasangkan tiap balasan dengan nomor yang disimpan saat mengirim request. Server tidak perlu membuat atau mengembalikan nomor itu. Nomor baru berlaku sejak pencarian dikirim, termasuk saat hasilnya masih ditunggu. Simulasi hanya mengirim dua pencarian dan menganggap keduanya berhasil.
+**03.2 · 00:54 · 6 detik** [09.2] [Hybrid] — Tunjuk nomor tiga.
 
-- Mengabaikan hasil lama hanya mencegah perubahan layar. Request lama tetap bisa diproses. Di aplikasi nyata, saat kolom dikosongkan atau pencarian dibatalkan, batalkan juga hak hasil sebelumnya untuk mengubah layar.
+> Nggak. Saya naikkan nomornya juga. Cuma jawaban yang cocok yang boleh tampil.

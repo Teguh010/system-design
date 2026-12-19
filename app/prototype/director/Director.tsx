@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { flushSync } from 'react-dom';
 import { initial, position, type Program, type Beat, type Timeline } from './episode';
 import { phrasesFor } from './narration';
+import { Chalkboard, type Drawing } from './Chalkboard';
 import { Film } from './Film';
 import { useSoundtrack } from './soundtrack';
 import { catalog, episodeIds, episodeURL, type EpisodeId } from './catalog';
@@ -70,6 +71,13 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const session = useRef('');
   const output = useRef<Window | null>(null);
   const latest = useRef(start);
+  const [drawing, setDrawing] = useState<Drawing | null>(null);
+  const lastDrawing = useRef<Drawing | null>(null);
+  function annotate(value: Drawing | null) {
+    lastDrawing.current = value;
+    setDrawing(value);
+    channel.current?.postMessage({ type: 'drawing', drawing: value });
+  }
   const beats = timeline.short ? short : full;
   const { beat, index, elapsed, ended, running } = position(beats, timeline, now);
   const offset = beat.start - beats[timeline.index]!.start;
@@ -91,6 +99,9 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     setMonitor(!monitor);
   }, [monitor, prepareSound]);
   const next = beats[index + 1];
+  const classroom = beats.some((item) => item.presentation !== 'Visual');
+  const board = classroom && beat.presentation !== 'Instructor';
+  const marks = drawing?.beat === beat.id ? drawing.marks : [];
   const phrases = useMemo(() => phrasesFor(beat, cut, term), [beat, cut, term]);
   const waiting = elapsed >= beat.seconds - (cut.pauses?.[beat.id] ?? 0);
   const group = beats.filter((b) => b.scene === beat.scene);
@@ -103,7 +114,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       const stream = new EventSource(relayURL(source));
       stream.onerror = () => setSoundOn(false);
       stream.onmessage = (event) => {
-        const data = JSON.parse(event.data) as { id: EpisodeId; timeline: Playback; soundOn?: boolean; volume?: number };
+        const data = JSON.parse(event.data) as { id: EpisodeId; timeline: Playback; soundOn?: boolean; volume?: number; drawing?: Drawing | null };
         if (!episodeIds.includes(data.id)) return;
         if (data.id !== id) {
           stream.close();
@@ -116,7 +127,8 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           setNow(Date.now());
           setSoundOn(data.soundOn === true);
           setVolume(safeVolume(data.volume ?? defaultVolume));
-          // A volume-only update must not restart the current cue in OBS.
+          setDrawing(data.drawing ?? null);
+          // Changing volume or drawing must not restart the current cue in OBS.
           setTimeline((prev) => JSON.stringify(prev) === JSON.stringify(playback) ? prev : playback);
           setConnected(true);
         });
@@ -141,16 +153,19 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     const bus = new BroadcastChannel('scale-lab-' + session.current);
     channel.current = bus;
     bus.onmessage = ({ data }) => {
-      if (token && data.type === 'sync') {
+      if (token && data.type === 'drawing') {
+        setDrawing(data.drawing);
+      } else if (token && data.type === 'sync') {
         // Commit the incoming command before the output window's next paint.
         flushSync(() => {
           setNow(Date.now());
           setTimeline(data.timeline);
+          setDrawing(data.drawing ?? null);
           setConnected(true);
         });
       } else if (!token && data.type === 'ready') {
         setConnected(true);
-        bus.postMessage({ type: 'sync', timeline: latest.current });
+        bus.postMessage({ type: 'sync', timeline: latest.current, drawing: lastDrawing.current });
       }
     };
     if (token) {
@@ -168,7 +183,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
 
   useEffect(() => {
     if (mode !== 'presenter' || !sourceKey) return;
-    // Send only playback commands. OBS animates locally from the timestamp.
+    // OBS animates locally. Send completed marks, never individual pointer moves.
     let active = true;
     const controller = new AbortController();
     let retry: number;
@@ -177,7 +192,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         if (!active) return;
         try {
           const response = await fetch(relayURL(sourceKey), {
-            method: 'POST', body: JSON.stringify({ id, timeline, soundOn, volume }), signal: controller.signal,
+            method: 'POST', body: JSON.stringify({ id, timeline, soundOn, volume, drawing }), signal: controller.signal,
           });
           if (!response.ok) throw new Error('OBS relay');
           if (active) setRelayStatus('Relay siap');
@@ -194,7 +209,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       controller.abort();
       window.clearTimeout(retry);
     };
-  }, [mode, sourceKey, timeline, id, soundOn, volume]);
+  }, [mode, sourceKey, timeline, id, soundOn, volume, drawing]);
 
   function disconnectSource() {
     const current = position(beats, timeline, Date.now());
@@ -265,8 +280,13 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         if (command === 'bubble' && term) state.elapsed = term.at - 0.5;
         state.since = command === 'reset' ? null : at;
       }
+      const keepMarks = command === 'toggle' || command === 'auto' || (typeof command === 'object' && 'rate' in command);
+      if (lastDrawing.current && (!keepMarks || state.index !== current.index)) {
+        lastDrawing.current = null;
+        setDrawing(null);
+      }
       latest.current = state;
-      channel.current?.postMessage({ type: 'sync', timeline: state });
+      channel.current?.postMessage({ type: 'sync', timeline: state, drawing: lastDrawing.current });
       setTimeline(state);
       setNow(at);
       if (localAudio && state.since !== null) prepareSound();
@@ -353,16 +373,27 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   }
   if (!mode || (mode !== 'presenter' && !connected)) return null;
   const film = (
-    <Film
-      Stage={stages[id]}
-      terms={terms}
-      beat={beat}
-      short={timeline.short}
-      offset={offset}
-      running={running}
-      portrait={timeline.portrait}
-      timeline={timeline}
-    />
+    <>
+      <Film
+        Stage={stages[id]}
+        terms={terms}
+        beat={beat}
+        short={timeline.short}
+        offset={offset}
+        running={running}
+        portrait={timeline.portrait}
+        timeline={timeline}
+      />
+      {board && (
+        <Chalkboard
+          key={beat.id + String(timeline.portrait)}
+          portrait={timeline.portrait}
+          editable={mode === 'presenter' && !clean}
+          marks={marks}
+          onChange={(items) => annotate({ beat: beat.id, marks: items })}
+        />
+      )}
+    </>
   );
   if (clean || mode !== 'presenter')
     return (
@@ -485,10 +516,21 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               Otomatis
             </button>
           </div>
+          {board && (
+            <div className="dr-board-tools">
+              <span>Klik untuk menunjuk · Tarik lurus untuk garis, diagonal untuk lingkaran</span>
+              <button disabled={!marks.length} onClick={() => annotate(null)}>Hapus tanda</button>
+            </div>
+          )}
         </section>
         <aside>
           <div className="dr-bar">
             <strong>NARASI</strong>
+            {classroom && (
+              <span className="dr-presentation" data-mode={beat.presentation} title="Pilih scene ini secara manual di OBS">
+                OBS · {beat.presentation}
+              </span>
+            )}
             <button onClick={() => setSize((s) => Math.max(18, s - 2))} aria-label="Perkecil teks">
               A−
             </button>
@@ -545,7 +587,9 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           </div>
           {next && (
             <button className="dr-next" onClick={() => action('next')}>
-              <strong>BERIKUTNYA · {next.id} →</strong>
+              <strong>BERIKUTNYA · {next.id} → {next.presentation !== beat.presentation && (
+                <span className="dr-presentation" data-mode={next.presentation}>OBS · {next.presentation}</span>
+              )}</strong>
               <span>{next.speech}</span>
             </button>
           )}
@@ -568,7 +612,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               const intro = terms.find((item) => item.shot === b.id);
               return (
                 <option key={b.id} value={i}>
-                  {b.id} · {b.title}{intro ? ' · Bubble ' + intro.name : ''}
+                  {b.id} · {classroom && b.presentation + ' · '}{b.title}{intro ? ' · Bubble ' + intro.name : ''}
                 </option>
               );
             })}
@@ -578,7 +622,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           {beats.map((b, i) => (
             <button
               key={b.id}
-              title={b.id + ' · ' + b.title}
+              title={b.id + ' · ' + (classroom ? b.presentation + ' · ' : '') + b.title}
               aria-label={'Beat ' + b.id}
               onClick={() => action(i)}
               aria-current={index === i}

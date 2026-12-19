@@ -7,6 +7,7 @@ export interface Beat {
   title: string;
   start: number;
   seconds: number;
+  presentation: 'Instructor' | 'Hybrid' | 'Visual';
   cue: string;
   speech: string;
 }
@@ -50,12 +51,15 @@ export function parseEpisode(script: string, pilot?: Beat[], cut?: Cut) {
     const [, scene, title] = heading;
     let n = 0;
     for (const match of section.matchAll(
-      /^\*\*(\d+\.\d+) · (\d+):(\d+) · (\d+) detik\*\*(?: \[(\d+\.\d+)\])? — (.+)\r?\n\r?\n> (.+)$/gm,
+      /^\*\*(\d+\.\d+) · (\d+):(\d+) · (\d+) detik\*\*(?: \[(\d+\.\d+)\])?(?: \[(Instructor|Hybrid|Visual)\])? — (.+)\r?\n\r?\n> (.+)$/gm,
     )) {
-      const [, id, mm, ss, seconds, shot, cue, speech] = match;
+      const [, id, mm, ss, seconds, shot, presentation, cue, speech] = match;
       if (id !== scene + '.' + ++n || Number(mm) * 60 + Number(ss) !== start || !Number(seconds))
         throw new Error('Periksa urutan dan waktu beat ' + id);
-      if (pilot ? !pilot.some((b) => b.id === shot) : shot) throw new Error('Periksa referensi visual beat ' + id);
+      const source = pilot?.find((b) => b.id === shot);
+      if (pilot ? !source : shot) throw new Error('Periksa referensi visual beat ' + id);
+      if (source && presentation && presentation !== source.presentation)
+        throw new Error('Mode OBS berbeda dari visual asal di beat ' + id);
       beats.push({
         id,
         shot: shot ?? id,
@@ -63,6 +67,7 @@ export function parseEpisode(script: string, pilot?: Beat[], cut?: Cut) {
         title: title!,
         start,
         seconds: Number(seconds),
+        presentation: source?.presentation ?? (presentation === 'Instructor' || presentation === 'Hybrid' ? presentation : 'Visual'),
         cue: cue!,
         speech: speech!,
       });
