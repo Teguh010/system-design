@@ -1,3 +1,4 @@
+import { OrientationStage } from './OrientationStage';
 import { SearchStage } from './SearchStage';
 import { RetryStage } from './RetryStage';
 import { StockStage } from './StockStage';
@@ -7,4 +8,4 @@ import { ClickStage } from './ClickStage';
 import { CapacityStage } from './CapacityStage';
 import { BalancerStage } from './BalancerStage';
 
-export const stages = { '00': IntroStage, '01': ClickStage, '02': CapacityStage, '03': BalancerStage, '04': CartStage, '05': StockStage, '06': RetryStage, '07': SearchStage };
+export const stages = { 'sd-00': OrientationStage, '00': IntroStage, '01': ClickStage, '02': CapacityStage, '03': BalancerStage, '04': CartStage, '05': StockStage, '06': RetryStage, '07': SearchStage };

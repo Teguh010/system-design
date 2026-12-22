@@ -7,7 +7,7 @@ import { phrasesFor } from './narration';
 import { Chalkboard, type Drawing } from './Chalkboard';
 import { Film } from './Film';
 import { useSoundtrack } from './soundtrack';
-import { catalog, episodeIds, episodeURL, type EpisodeId } from './catalog';
+import { catalog, episodeIds, episodeName, episodeURL, type EpisodeId } from './catalog';
 import { stages } from './stages';
 
 const noTerms = [] as const;
@@ -415,7 +415,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
             output.current?.close();
             window.location.assign(episodeURL(e.target.value as EpisodeId));
           }}>
-            {episodeIds.map((key) => <option key={key} value={key}>Episode {key}</option>)}
+            {episodeIds.map((key) => <option key={key} value={key}>{episodeName(key)}</option>)}
           </select>
           <span className="dr-duration">Durasi total · {format(duration(beats))}</span>
           <div className="dr-switch" role="group" aria-label="Versi episode">
@@ -470,7 +470,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       <div className="dr-body">
         <section>
           <div className="dr-head">
-            <b>EP. {id}</b>
+            <b>{id === 'sd-00' ? 'SD · 00' : 'EP. ' + id}</b>
             <h1>
               {cut.title}
             </h1>

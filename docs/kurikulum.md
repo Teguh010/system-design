@@ -1,35 +1,170 @@
-# Kurikulum channel Scale Lab
+# Kurikulum System Vision
 
-Buka dengan trailer Vision Store, lalu ikuti perjalanan satu klik. Setelah empat episode pertama, pilih cabang sesuai pertanyaan penonton. Setiap playlist punya titik masuk sendiri. Nomor setelah 07 masih usulan produksi. Ikuti [acuan diksi, tempo narasi dan animasi khas](../PLAN.md#acuan-wajib-mulai-episode-03) serta [kontinuitas visual dan slow motion](../PLAN.md#acuan-tambahan-mulai-episode-05).
+**System Vision** adalah channel edukasi teknologi. Kelas pertamanya, **System Design — From Fundamentals to Advanced**, terdiri dari **7 chapter dan 51 episode (00–50)**. Vision Store, toko sepatu online, menjadi studi kasus utama. [Kelas lain](#kelas-lain-di-system-vision) punya silabus dan nomor episode sendiri.
 
-## Musim pembuka · Di balik pesanan Andi
+## Mulai dari nol
 
-| Episode | Pertanyaan penonton | Demonstrasi dan target pemahaman |
+**Prasyarat.** Kamu bisa mulai tanpa pengalaman menulis kode, menyiapkan server, atau mengelola database. Cukup bayangkan pengalaman membuka toko online, memasukkan barang ke keranjang, dan menunggu konfirmasi pesanan.
+
+**Apa itu System Design?** Kita menentukan bagian apa saja yang dibutuhkan aplikasi, bagaimana bagian itu bekerja sama, dan apa yang terjadi ketika pembeli bertambah atau salah satu bagian gagal. Setiap keputusan punya manfaat dan biaya. Misalnya, menyimpan salinan harga bisa mempercepat tampilan katalog. Saat promo mulai, bagaimana kita memastikan pembeli melihat harga baru?
+
+**Setelah kelas ini, penonton bisa**
+
+- Mengubah kebutuhan pengguna menjadi fungsi dan target yang bisa diuji.
+- Menggambar perjalanan satu pesanan serta menjelaskan siapa yang menyimpan dan mengubah data.
+- Memperkirakan beban, menemukan bagian yang membatasi kinerja (*bottleneck*), dan menguji perubahan.
+- Menelusuri kegagalan, menjaga kebenaran pesanan, dan menjelaskan cara memulihkan layanan.
+- Membandingkan dua rancangan dan menjelaskan kapan layak membayar biaya tambahan untuk kecepatan, keandalan, atau konsistensi.
+
+## Peta perjalanan kelas
+
+| Chapter | Episode | Pertanyaan utama |
 |---|---|---|
-| [00 · Trailer](episodes/00-kenapa-system-design.md) | Sepasang sepatu, kok dua pembeli dapat konfirmasi? | Perlihatkan masalah stok, peta sistem yang bertumbuh, lalu perbaiki cara memesan stok terakhir. |
-| [01 · Satu klik](episodes/01-kamu-klik-website.md) | Kok harga di dua HP beda? | Ikuti satu request dan response. Penonton bisa menjelaskan kenapa layar yang sudah terbuka masih menampilkan harga lama. |
-| [02 · Kapasitas](episodes/02-satu-server.md) | Satu server cukup nggak? | Ulangi enam pesanan dengan satu dan dua server. Bedakan waktu menunggu dan waktu memproses. |
-| [03 · Load Balancer](episodes/03-load-balancer.md) | Udah punya dua server, kok masih lemot? | Ikuti enam orang yang buka katalog saat A lambat. Bandingkan siapa yang masih menunggu dengan Round Robin dan Least Connections. Tunjukkan fungsi Health Check saat A mati. [Versi singkat](episodes/03-bagi-tugas.md). |
-| [04 · State](episodes/04-state.md) | Kok isi keranjang Andi hilang pas refresh? | Tulis di memori A, baca dari B, lalu ulangi dengan penyimpanan bersama. Jelaskan biaya akses tambahan. [Versi singkat](episodes/04-keranjang.md). |
-| [05 · Database](episodes/05-stok-terakhir.md) | Sepasang sepatu, kok dua orang berhasil pesan? | Putar balik dua konfirmasi. Perlambat dua pembacaan stok dan dua penulisan nol. Ulangi dengan pengurangan bersyarat yang atomik. [Versi singkat](episodes/05-dua-konfirmasi.md). |
-| [06 · Backend](episodes/06-pesanan-dobel.md) | Tombolnya kepencet dua kali, pesanannya dobel? | Hilangkan balasan pertama. Ulangi dengan kunci yang sama, lalu gunakan kunci baru untuk pesanan berikutnya. [Versi singkat](episodes/06-satu-ketukan.md). |
-| [07 · Frontend](episodes/07-hasil-pencarian.md) | Cari sepatu lari, kok muncul sepatu futsal? | Kenali Race Condition di frontend saat live search. Bandingkan dengan masalah stok di Episode 05. Gunakan Request ID lokal agar hanya hasil pencarian terbaru yang mengubah layar. [Versi singkat](episodes/07-sepatu-futsal.md). |
-| 08 · Cache | Harga lama masih muncul setelah refresh? | Bandingkan salinan layar di 01 dengan cache di server. Simpan promo, lalu hapus entri lama dan ulangi request. |
+| [1 · System Design Fundamentals](#chapter-1--system-design-fundamentals) | 00–07 | Apa yang bekerja di balik satu klik? |
+| [2 · Scalability](#chapter-2--scalability) | 08–14 | Bagaimana toko melayani lebih banyak pembeli? |
+| [3 · Data Architecture](#chapter-3--data-architecture) | 15–22 | Bagaimana menjaga data tetap benar saat jumlahnya bertambah? |
+| [4 · Asynchronous Architecture](#chapter-4--asynchronous-architecture) | 23–29 | Pekerjaan mana yang bisa menunggu? |
+| [5 · Reliability & Fault Tolerance](#chapter-5--reliability--fault-tolerance) | 30–36 | Bagaimana toko tetap melayani pembeli saat ada gangguan? |
+| [6 · Distributed Systems](#chapter-6--distributed-systems) | 37–44 | Bagaimana banyak layanan mengambil keputusan bersama? |
+| [7 · Real-World System Design](#chapter-7--real-world-system-design) | 45–50 | Bisakah kita merancang sistem baru dan mempertahankan pilihan kita? |
 
-## Jalur lanjutan
+Nomor di bawah adalah urutan belajar. Untuk memakai ulang naskah atau membuka simulasi, lihat [pemetaan ID Director di PLAN.md](../PLAN.md#pemetaan-materi-lama).
 
-| Playlist | Urutan materi | Kasus pembuka dan bukti di layar |
+## Chapter 1 · System Design Fundamentals
+
+Di EP 00, lihat dulu rancangan lengkap Vision Store dan pertanyaan utama dari tujuh chapter. Sederhanakan diagram sampai tersisa satu HP dan satu server. Mulai EP 01, ikuti satu klik dan susun peta **Client → Server → Database** sedikit demi sedikit. Kenalkan tiap istilah setelah penonton melihat tugasnya. Hitung dari angka kecil dan bacakan satuannya.
+
+| EP | Materi | Demonstrasi dan tujuan belajar |
 |---|---|---|
-| Dasar programming | Variabel → kondisi → perulangan → fungsi → struktur data | Hitung ongkir gratis dari isi keranjang. Tunjukkan nilai setiap langkah, termasuk batas tepat $50. |
-| Algoritma | Pencarian linear → pengurutan → binary search → hash map → kompleksitas | Cari kategori nomor 17. Hitung perbandingan pada daftar acak dan terurut, termasuk syarat pengurutan. |
-| Jaringan dan web | IP → DNS → paket → TCP → TLS → HTTP | Ketik alamat Vision Store. Pisahkan waktu mencari alamat, membuka koneksi, dan menerima data pada contoh HTTPS melalui TCP. |
-| Frontend | DOM → event loop → render → state → aksesibilitas → performa | Tombol tambah terasa macet. Lihat tugas panjang menahan pembaruan layar, lalu pecah pekerjaannya. |
-| Backend | API → validasi → autentikasi → otorisasi → retry → worker | Andi bisa lihat pesanan siapa? Perlihatkan beda pemeriksaan identitas dan izin akses. |
-| Database | Relasi → indeks → query plan → transaksi → isolasi → replikasi | Temukan riwayat Andi. Bandingkan baris yang dibaca sebelum dan sesudah indeks serta biaya saat menulis. |
-| System design | Estimasi beban → cache → antrean → backpressure → konsistensi → sharding | Promo viral. Ubah satu batas layanan tiap putaran dan tunjukkan ke mana antrean berpindah. |
-| DevOps dan Kubernetes | Image → container → Pod → Deployment → Service → readiness → autoscaling | Matikan satu replika saat flash sale. Bedakan penggantian Pod dari pengalihan trafik. |
-| AI | Token → konteks → embedding → retrieval → RAG → evaluasi | Asisten salah menyebut harga. Tampilkan sumber katalog yang diambil dan ukur jawaban dengan kumpulan pertanyaan yang sama. |
-| Agent orchestration | Tool calling → alur kerja → routing → state → persetujuan → evaluasi biaya dan hasil | Asisten menyusun pesanan. Bandingkan satu alur sederhana dengan beberapa agen. Pisahkan usulan dari aksi yang perlu persetujuan. |
+| 00 | [What is System Design?](episodes/system-design/00-what-is-system-design.md) · [Singkat](episodes/system-design/00-peta-kelas.md) · [Director](http://localhost:3000/prototype/director/sd-00/) | Kenalkan tujuan kelas dan tujuh chapter lewat peta Vision Store. Uji apakah membatasi satu ketukan di tiap HP cukup untuk mencegah stok terakhir terjual dua kali. Simpan mekanisme teknisnya untuk EP 20. |
+| 01 | Client, Server, Request & Response | Klik satu produk. Ikuti permintaan dari HP dan jawaban yang membawa harga. Jelaskan kenapa layar yang sudah terbuka bisa menunjukkan harga lama. |
+| 02 | How the Internet Works | Ketik alamat Vision Store. Ikuti pencarian alamat server, pembukaan koneksi, dan perjalanan data sampai kembali ke HP. |
+| 03 | API & Communication | Buka kategori Sneakers nomor 17. Tentukan informasi yang perlu dikirim aplikasi, apa yang dikembalikan server, dan jawaban saat kategori tidak ditemukan. |
+| 04 | Database Fundamentals | Simpan satu pesanan lalu buka lagi setelah server dinyalakan ulang. Tunjukkan hubungan antara pembeli, produk, dan pesanan. |
+| 05 | Functional & Non-Functional Requirements | Bedakan “pembeli bisa membuka katalog” dengan “katalog terbuka dalam waktu yang disepakati”. Tentukan cara menguji keduanya. |
+| 06 | Latency, Throughput & Availability | Ukur waktu tunggu satu pembeli, jumlah permintaan yang selesai per detik, dan proporsi permintaan yang berhasil dilayani. |
+| 07 | Capacity Estimation | Dalam simulasi, 60 orang masing-masing membuka 2 produk dalam 10 detik. Hitung rata-rata 12 permintaan produk per detik. Bandingkan dengan lonjakan jika semua klik terjadi bersamaan. |
+
+**Latihan akhir chapter** — Gambar perjalanan satu klik tanpa melihat contoh. Tentukan target waktu tunggu dan perkiraan beban promo. Apa yang terjadi kalau satu server tak sanggup mengikutinya?
+
+## Chapter 2 · Scalability
+
+Gunakan beban dari EP 07. Bandingkan beberapa cara menambah kapasitas. Ikuti jalur **Client → Load Balancer → Server**. Pada contoh pembacaan katalog, server mengecek cache dan mengambil data dari database jika salinannya belum ada.
+
+| EP | Materi | Demonstrasi dan tujuan belajar |
+|---|---|---|
+| 08 | Vertical vs Horizontal Scaling | Ulangi promo dengan satu server lebih kuat lalu dua server. Bandingkan waktu tunggu, biaya, dan batas masing-masing pilihan. |
+| 09 | Load Balancer | Bagi permintaan ke A dan B. Perlambat A, lalu matikan. Amati efek aturan pembagian dan pemeriksaan kesehatan server. |
+| 10 | Stateful vs Stateless | Tambah sepatu lewat A, buka keranjang lewat B. Pindahkan isi keranjang dari memori satu server ke penyimpanan bersama dan ukur tambahan aksesnya. |
+| 11 | Caching | Buka produk populer berulang kali. Hitung berapa kali server perlu membaca database sebelum dan sesudah menyimpan salinan. |
+| 12 | Cache Invalidation | Turunkan harga dari $100 ke $50. Bandingkan menunggu salinan kedaluwarsa dengan menghapusnya saat harga berubah. |
+| 13 | CDN | Ambil foto sepatu dari dua kota. Ikuti perjalanan ke server asal dan ke salinan terdekat. Bedakan foto dari data stok yang cepat berubah. |
+| 14 | Rate Limiting | Satu klien membanjiri katalog. Tetapkan batas permintaan per waktu dan lihat dampaknya pada pembeli lain. |
+
+**Latihan akhir chapter** — Pilih perubahan paling sederhana untuk memenuhi target promo. Jelaskan mengapa penambahan server bisa memindahkan antrean ke database.
+
+## Chapter 3 · Data Architecture
+
+Pisahkan kebutuhan katalog, keranjang, stok, dan pesanan. Tentukan data mana yang boleh sedikit tertinggal dan operasi mana yang harus menjaga satu aturan bersama.
+
+| EP | Materi | Demonstrasi dan tujuan belajar |
+|---|---|---|
+| 15 | SQL vs NoSQL | Susun produk dan varian ukuran sebagai tabel lalu dokumen. Bandingkan cara membaca katalog dan memperbarui stok. |
+| 16 | Database Indexing | Cari riwayat pesanan satu pembeli. Bandingkan jumlah baris yang diperiksa dengan biaya ruang dan penulisan indeks. |
+| 17 | Database Replication | Ubah harga di sumber utama, lalu baca dari replika yang belum menerima perubahan. Tentukan pembacaan mana yang boleh terlambat. |
+| 18 | Partitioning & Sharding | Bagi riwayat pesanan dengan dua pilihan kunci. Amati pembagian beban, bagian yang terlalu sibuk, dan pencarian lintas bagian. |
+| 19 | Transactions & ACID | Hentikan proses di antara pencatatan pesanan dan pengurangan stok. Tunjukkan arti empat sifat transaksi pada data yang tersisa. |
+| 20 | Race Condition & Concurrency Control | Jawab kasus EP 00. Perlambat dua pembelian ukuran EU 42, lalu bandingkan cek dan tulis terpisah dengan pengurangan stok bersyarat yang atomik. |
+| 21 | Strong vs Eventual Consistency | Baca data yang baru diubah dari dua lokasi. Bandingkan kebutuhan daftar rekomendasi dengan keputusan menjual stok terakhir. |
+| 22 | CAP Theorem | Putuskan komunikasi antarlokasi. Untuk stok yang sama, bandingkan menolak sementara permintaan dengan tetap menjawab dari data lokal yang mungkin berbeda. |
+
+**Latihan akhir chapter** — Tentukan tempat yang berwenang mengonfirmasi stok. Jelaskan kapan katalog boleh menampilkan salinan lama dan mengapa checkout tetap harus memeriksa stok.
+
+## Chapter 4 · Asynchronous Architecture
+
+Pisahkan konfirmasi pesanan dari pekerjaan susulan. Gambarkan jalur **Order Service → Queue → Worker** di samping jalur jawaban ke pembeli. Ikuti satu nomor pesanan di kedua jalur.
+
+| EP | Materi | Demonstrasi dan tujuan belajar |
+|---|---|---|
+| 23 | Synchronous vs Asynchronous | Perlambat pengiriman email. Tentukan kapan pembeli bisa mendapat konfirmasi pesanan dan pekerjaan apa yang masih berjalan sesudahnya. |
+| 24 | Message Queue | Masukkan pekerjaan lebih cepat daripada kemampuan memprosesnya. Hitung jumlah yang menunggu dan berapa lama antrean pulih. |
+| 25 | Background Workers | Tambah pekerja pengirim email. Hentikan satu pekerja di tengah tugas dan periksa apa yang terjadi saat tugas dikirim lagi. |
+| 26 | Publish & Subscribe | Terbitkan satu peristiwa pesanan. Ikuti notifikasi dan analitik yang menerima kabar yang sama secara terpisah. |
+| 27 | Event-Driven Architecture | Telusuri perubahan status pesanan sampai pengiriman. Tentukan layanan pemilik setiap perubahan dan dampak peristiwa yang terlambat. |
+| 28 | Backpressure | Perlambat pemrosesan di ujung jalur. Batasi pekerjaan yang masuk dan bandingkan panjang antrean serta waktu tunggu. |
+| 29 | Dead Letter Queue | Pisahkan pesan yang terus gagal setelah batas percobaan. Perbaiki penyebabnya dan tentukan cara memproses ulang dengan aman. |
+
+**Latihan akhir chapter** — Rancang pengiriman konfirmasi tanpa membuat pembeli menunggu email. Tunjukkan bagaimana operator menemukan pekerjaan yang gagal.
+
+## Chapter 5 · Reliability & Fault Tolerance
+
+Matikan satu komponen setiap percobaan. Catat apa yang dilihat pembeli, data yang sudah tersimpan, cara mendeteksi gangguan, dan langkah pemulihan.
+
+| EP | Materi | Demonstrasi dan tujuan belajar |
+|---|---|---|
+| 30 | Single Point of Failure | Hentikan satu komponen pada peta Vision Store. Tandai fungsi yang ikut berhenti meski komponen lain masih hidup. |
+| 31 | Redundancy & Failover | Tambahkan cadangan, matikan komponen utama, dan ukur waktu sampai permintaan kembali terlayani. |
+| 32 | Timeout & Retry | Hilangkan balasan setelah pesanan tersimpan. Bedakan kegagalan yang pasti dengan hasil yang belum diketahui. Batasi dan beri jeda pada percobaan ulang. |
+| 33 | Idempotency | Kirim ulang pesanan dengan kunci yang sama, lalu buat pesanan baru dengan kunci berbeda. Bandingkan jumlah request dan jumlah pesanan tercatat. |
+| 34 | Circuit Breaker | Buat layanan rekomendasi terus gagal. Hentikan panggilan sementara, tampilkan katalog, lalu uji pemulihannya. |
+| 35 | Observability | Cari penyebab checkout lambat dengan grafik metrik, catatan kejadian, dan jejak satu permintaan lintas layanan. |
+| 36 | Disaster Recovery | Pulihkan toko dari cadangan setelah data rusak. Tentukan berapa lama layanan boleh berhenti dan seberapa banyak data yang dapat dipulihkan. |
+
+**Latihan akhir chapter** — Simulasikan satu transaksi yang kehilangan balasan. Buktikan jumlah pesanan sesudah pemulihan dan jelaskan bukti yang bisa diperiksa tim.
+
+## Chapter 6 · Distributed Systems
+
+Mulai dari aplikasi tunggal. Pertimbangkan pemisahan layanan jika ada kebutuhan yang jelas, lalu hitung biaya koordinasi ketika data dan keputusan tersebar.
+
+| EP | Materi | Demonstrasi dan tujuan belajar |
+|---|---|---|
+| 37 | Monolith vs Microservices | Bandingkan rilis katalog dan checkout dalam satu aplikasi dengan rilis terpisah. Pertimbangkan kebutuhan tim, skala, dan tambahan komunikasi. |
+| 38 | API Gateway | Ikuti satu permintaan masuk menuju layanan yang sesuai. Tentukan tanggung jawab bersama di pintu masuk serta risiko jika pintu itu gagal. |
+| 39 | Service Discovery | Ganti lokasi satu replika katalog. Tunjukkan bagaimana layanan lain menemukan tujuan yang masih aktif. |
+| 40 | Distributed Transactions | Simpan stok dan pembayaran di layanan berbeda. Putuskan koneksi di tengah checkout lalu telusuri keadaan masing-masing layanan. |
+| 41 | Saga Pattern | Saat pembayaran gagal setelah reservasi stok, jalankan tindakan kompensasi dan tunjukkan status yang terlihat selama pemulihan. |
+| 42 | Distributed Locking | Dua pekerja mencoba menjalankan tugas yang sama. Uji apa yang terjadi ketika izin pekerja pertama kedaluwarsa saat tugasnya belum selesai. |
+| 43 | Leader Election & Consensus | Matikan pemimpin di kelompok tiga replika. Bedakan memilih pemimpin baru dengan menyepakati perubahan yang boleh dianggap tersimpan. |
+| 44 | Multi-Region Architecture | Layani pembeli dari dua wilayah dan putuskan hubungan antarkeduanya. Tentukan lokasi baca, lokasi tulis, serta cara pulih saat satu wilayah gagal. |
+
+**Latihan akhir chapter** — Pilih bagian Vision Store yang layak dipisah dan bagian yang tetap bersama. Jelaskan bagaimana menjaga pesanan ketika dua layanan tidak dapat berkomunikasi.
+
+## Chapter 7 · Real-World System Design
+
+Mulai setiap studi kasus dari kebutuhan pengguna dan perkiraan beban. Minta kelas membuat rancangan sederhana, menguji titik lemah, lalu membela satu keputusan dengan bukti.
+
+| EP | Materi | Tantangan rancangan |
+|---|---|---|
+| 45 | Design a URL Shortener | Buat tautan pendek untuk promo. Cegah benturan kode dan ukur beban saat satu tautan viral. |
+| 46 | Design a Notification System | Kirim pembaruan pesanan ke beberapa kanal. Hormati pilihan penerima dan tangani pengiriman ulang. |
+| 47 | Design a Chat Application | Kirim pesan antara pembeli dan penjual. Pertahankan urutan percakapan ketika salah satu perangkat sempat offline. |
+| 48 | Design a Video Streaming Platform | Ikuti video ulasan dari unggahan hingga pemutaran. Rancang pemrosesan dan distribusi saat kualitas koneksi berubah. |
+| 49 | Design a Payment System | Telusuri satu pembayaran dengan konfirmasi terlambat. Hindari pencatatan ganda dan cocokkan kembali catatan antarsistem. |
+| 50 | Design Vision Store at Scale | Kembali ke promo EP 00. Rancang alur katalog hingga checkout, simulasikan lonjakan dan satu kegagalan, lalu pertahankan pilihan arsitektur. |
+
+**Proyek akhir** — Bandingkan peta awal dan peta akhir Vision Store. Penonton menunjukkan kebutuhan, asumsi beban, alur baca dan tulis, titik kegagalan, serta satu alternatif yang ditinggalkan beserta alasannya. Periksa kembali bahwa sepasang sepatu terakhir hanya menghasilkan satu konfirmasi pembelian yang sah.
+
+## Kelas lain di System Vision
+
+Sembilan kelas berikut berdiri sendiri. Urutan di dalam setiap kelas masih berupa rancangan. Penonton bisa langsung memulai kelas System Design.
+
+| Kelas | Urutan materi | Contoh latihan |
+|---|---|---|
+| Programming Fundamentals | Variabel → kondisi → perulangan → fungsi → struktur data | Hitung ongkir gratis dari isi keranjang, termasuk nilai tepat $50. |
+| Data Structures & Algorithms | Pencarian linear → pengurutan → binary search → hash map → kompleksitas | Cari kategori nomor 17 dan hitung perbandingan pada daftar acak dan terurut. |
+| Networking & Web | IP → DNS → paket → TCP → TLS → HTTP | Pisahkan waktu mencari alamat, membuka koneksi, dan menerima data pada contoh HTTPS melalui TCP. |
+| Frontend Engineering | DOM → event loop → render → state → aksesibilitas → performa | [Pilot Live Search](#frontend-engineering--live-search) membahas balasan yang tiba di luar urutan. |
+| Backend Engineering | API → validasi → autentikasi → otorisasi → retry → worker | Periksa siapa yang boleh melihat pesanan Andi. |
+| Database | Relasi → indeks → query plan → transaksi → isolasi → replikasi | Telusuri biaya pembacaan dan penulisan riwayat pesanan. |
+| DevOps & Kubernetes | Image → container → Pod → Deployment → Service → readiness → autoscaling | Matikan satu replika dan bedakan penggantian Pod dari pengalihan trafik. |
+| Artificial Intelligence | Token → konteks → embedding → retrieval → RAG → evaluasi | Telusuri sumber katalog yang dipakai asisten saat menyebut harga. |
+| Agent Orchestration | Tool calling → alur kerja → routing → state → persetujuan → evaluasi biaya dan hasil | Pisahkan usulan pesanan dari aksi yang perlu persetujuan pembeli. |
+
+### Frontend Engineering · Live Search
+
+**Cari sepatu lari, kok muncul sepatu futsal?** Pilot The Classroom ini masuk kelas **Frontend Engineering**. Nomor urutnya di kelas tersebut belum ditetapkan. Materi tersedia di [Director ID 07](http://localhost:3000/prototype/director/07/), dengan [naskah lengkap](episodes/07-hasil-pencarian.md) dan [versi singkat](episodes/07-sepatu-futsal.md).
+
+Kelas menentukan balasan mana yang boleh mengubah layar. Cocokkan Request ID lokal, balik urutan balasan, lalu kosongkan kolom pencarian. Bandingkan peran debounce dan pemeriksaan ID. Di kelas System Design, **EP 07 membahas Capacity Estimation** dan **EP 20 membahas Race Condition pada stok bersama**.
 
 ## Cara belajar sambil mengajar
 
@@ -38,3 +173,5 @@ Buka dengan trailer Vision Store, lalu ikuti perjalanan satu klik. Setelah empat
 3. Buat satu prediksi yang bisa keliru. Tunjukkan bukti sebelum menyebut istilahnya.
 4. Setelah rekaman, jelaskan kembali tanpa naskah. Catat satu kondisi yang membuat kesimpulan berubah.
 5. Setelah tayang, pakai pertanyaan dan retensi penonton untuk memilih pengulangan atau topik berikutnya.
+
+Lihat [panduan produksi The Classroom](../PLAN.md#11-the-classroom) untuk narasi, papan hologram, komposisi kamera, suara, dan OBS.
