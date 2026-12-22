@@ -29,6 +29,7 @@ function safeVolume(value: number) {
   return Number.isFinite(value) ? Math.min(350, Math.max(0, value)) : defaultVolume;
 }
 const relayKey = 'scale-lab-obs-source';
+const prompterKey = 'scale-lab-teleprompter';
 
 function SoundButton({ label, enabled, shortcut, toggle }: {
   label: string;
@@ -59,6 +60,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const [timeline, setTimeline] = useState(start);
   const [now, setNow] = useState(0);
   const [size, setSize] = useState(26);
+  const [prompter, setPrompter] = useState(false);
   const [connected, setConnected] = useState(false);
   const [warning, setWarning] = useState('');
   const [volume, setVolume] = useState(defaultVolume);
@@ -103,7 +105,8 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const board = classroom && beat.presentation !== 'Instructor';
   const marks = drawing?.beat === beat.id ? drawing.marks : [];
   const phrases = useMemo(() => phrasesFor(beat, cut, term), [beat, cut, term]);
-  const waiting = elapsed >= beat.seconds - (cut.pauses?.[beat.id] ?? 0);
+  const speechEnd = beat.seconds - (cut.pauses?.[beat.id] ?? 0);
+  const waiting = elapsed >= speechEnd;
   const group = beats.filter((b) => b.scene === beat.scene);
 
   useEffect(() => {
@@ -138,6 +141,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     const token = hash.get('obs');
     if (!token) {
       setSourceKey(sessionStorage.getItem(relayKey) ?? '');
+      setPrompter(sessionStorage.getItem(prompterKey) === 'on');
       setVolume(safeVolume(Number(localStorage.getItem(volumeKey) ?? defaultVolume)));
     }
     session.current = token || crypto.getRandomValues(new Uint32Array(4)).join('-');
@@ -180,6 +184,10 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       bus.close();
     };
   }, [id, full, short]);
+
+  useEffect(() => {
+    if (mode === 'presenter') sessionStorage.setItem(prompterKey, prompter ? 'on' : 'off');
+  }, [mode, prompter]);
 
   useEffect(() => {
     if (mode !== 'presenter' || !sourceKey) return;
@@ -345,8 +353,13 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         case 'h':
           setClean((v) => !v);
           break;
+        case 't':
+          if (clean) return;
+          setPrompter((v) => !v);
+          break;
         case 'escape':
-          setClean(false);
+          if (clean) setClean(false);
+          else setPrompter(false);
           break;
         default:
           return;
@@ -355,7 +368,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [action, mode, toggleSound, sourceKey, toggleMonitor]);
+  }, [action, mode, toggleSound, sourceKey, toggleMonitor, clean]);
 
   function openOutput() {
     if (output.current && !output.current.closed) {
@@ -401,8 +414,51 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         {film}
       </div>
     );
+  const narration = (
+    <blockquote key={beat.id} style={{ fontSize: size }}>
+      {phrases.map(({ words, start }, i) => {
+        const active = !waiting && !ended && elapsed >= start && elapsed < (phrases[i + 1]?.start ?? beat.seconds);
+        return (
+          <Fragment key={start}>
+            {i > 0 && ' '}
+            <span
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  action({ seek: start });
+                }
+              }}
+              className="dr-phrase"
+              aria-current={active ? 'step' : undefined}
+              title={`Putar dari ${format(beat.start + start)}`}
+              onClick={(event) => { event.currentTarget.blur(); action({ seek: start }); }}
+            >
+              {words.trim()}
+            </span>
+          </Fragment>
+        );
+      })}
+    </blockquote>
+  );
   return (
     <main className="dr">
+      {prompter && (
+        <div className="dr-prompter" role="region" aria-label="Teleprompter">
+          <div className="dr-prompter-status">
+            <strong>{beat.id} · {beat.presentation}</strong>
+            <span>{ended ? (next ? 'Lanjut →' : 'Selesai') : waiting ? 'Jeda narasi' : running ? 'Berjalan' : elapsed ? 'Dijeda' : 'Siap'}</span>
+          </div>
+          {narration}
+          <div className="dr-prompter-tools">
+            <button onClick={() => setSize(s => Math.max(18, s - 2))} aria-label="Perkecil teks teleprompter">A−</button>
+            <button onClick={() => setSize(s => Math.min(42, s + 2))} aria-label="Perbesar teks teleprompter">A+</button>
+            <button onClick={() => setPrompter(false)} aria-label="Tutup teleprompter" title="Tutup (Esc)">✕</button>
+          </div>
+        </div>
+      )}
       <header>
         <div className="dr-brand">
           <svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -450,6 +506,10 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               }} />
             <output>{volume}%</output>
           </label>
+          <button aria-pressed={prompter} onClick={() => setPrompter(v => !v)}
+            aria-keyshortcuts="T" title="Narasi di dekat kamera (T)">
+            Teleprompter
+          </button>
           <button onClick={() => setClean(true)} title="Tampilkan panggung saja (H)">
             ⛶ Panggung
           </button>
@@ -553,33 +613,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           <div className="dr-progress">
             <div style={{ width: (100 * elapsed) / beat.seconds + '%' }} />
           </div>
-          <blockquote key={beat.id} style={{ fontSize: size }}>
-            {phrases.map(({ words, start }, i) => {
-              const active = !waiting && !ended && elapsed >= start && elapsed < (phrases[i + 1]?.start ?? beat.seconds);
-              return (
-                <Fragment key={start}>
-                  {i > 0 && ' '}
-                  <span
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        action({ seek: start });
-                      }
-                    }}
-                    className="dr-phrase"
-                    aria-current={active ? 'step' : undefined}
-                    title={`Putar dari ${format(beat.start + start)}`}
-                    onClick={(event) => { event.currentTarget.blur(); action({ seek: start }); }}
-                  >
-                    {words.trim()}
-                  </span>
-                </Fragment>
-              );
-            })}
-          </blockquote>
+          {narration}
           <div className="dr-cue">
             <strong>ARAHAN VISUAL</strong>
             <p>{beat.cue}</p>
@@ -637,7 +671,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       <footer>
         {timeline.auto ? 'Otomatis · lanjut saat waktu habis' : 'Manual · menunggu di akhir beat'}
         <br />
-        Klik frasa · putar dari sini　 Spasi · mulai / jeda / lanjut　 ← → · pindah beat　 R · ulangi　 {sourceKey ? 'S · suara OBS　 L · suara lokal' : 'S · suara lokal'}　 H · panggung　 Esc · keluar panggung
+        Klik frasa · putar dari sini　 Spasi · mulai / jeda / lanjut　 ← → · pindah beat　 R · ulangi　 {sourceKey ? 'S · suara OBS　 L · suara lokal' : 'S · suara lokal'}　 T · teleprompter　 H · panggung　 Esc · tutup
       </footer>
     </main>
   );

@@ -245,6 +245,8 @@ Pada contoh stok terakhir (Director ID 05, target EP 20), posisi Andi dan Alex t
 
 **Uji baca The Classroom.** Di Director, baca kutipan saja. Label OBS di panel narasi menunjukkan mode aktif. Saat mode akan berubah, bagian Berikutnya menampilkan nama scene tujuan. Latihan dulu dengan tombol Lanjut. Kamera dan perpindahan scene dikendalikan manual di OBS. Browser Source hanya menerima panggung beserta efek suara.
 
+**Teleprompter.** Buka Director di layar yang ada kameranya. Maksimalkan jendela, lalu tekan `T` atau klik **Teleprompter**. Seluruh narasi beat aktif tampil di tengah atas, tepat di bawah lensa, sama seperti di sidebar. Hanya sorotan frasa yang mengikuti tempo. Teks tetap di tempat sampai beat berganti. Gunakan **A−** dan **A+** untuk mengatur ukuran. Klik frasa untuk mengulang dari sana. Di mode manual, tekan panah kanan saat siap pindah beat. Tekan `T` lagi atau Esc untuk menutup. Teleprompter hanya tampil di Director. Rekam lewat Browser Source atau layar OBS terpisah agar teks tetap di luar rekaman.
+
 - **Instructor** memakai kamera penuh. Panggung menampilkan judul cadangan saat latihan tanpa kamera.
 - **Hybrid** memakai Browser Source ukuran penuh. Letakkan kamera di atas area kosong sebelah kanan (35% lebar untuk 16:9) atau di bawah (sepertiga bawah untuk 9:16). Biarkan ukuran papan mengikuti panggung.
 - **Visual** menampilkan Browser Source penuh. Gunakan sumber yang sama di Hybrid dan Visual agar waktu dan audio tetap satu. Jaga koneksi sumber tetap aktif saat kamera mengambil alih.

@@ -16,6 +16,61 @@ body:has(.dr, .dr-output) {
   --dim: #90aab8;
   --accent: #75e9fa;
 }
+/* Keep the full beat aligned with the laptop camera while the controls scroll. */
+body:has(.dr-prompter) {
+  overflow: visible;
+}
+.dr-prompter {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  background: #040a10;
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.dr-prompter-status {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.dr .dr-prompter blockquote {
+  margin: 0;
+  width: min(25em, 56vw);
+  text-align: center;
+  line-height: 1.3;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.dr-prompter-tools {
+  justify-self: end;
+  display: flex;
+  gap: 6px;
+}
+.dr .dr-prompter-tools button {
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .dr-prompter {
+    grid-template-columns: 1fr auto;
+  }
+  .dr .dr-prompter blockquote {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    width: min(25em, 92vw);
+    max-width: 100%;
+  }
+  .dr-prompter-status {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
 .dr header,
 .dr-brand,
 .dr-actions,
