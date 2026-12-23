@@ -117,9 +117,20 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     const source = hash.get('source');
     if (source) {
       setMode('browser');
-      const stream = new EventSource(relayURL(source));
-      stream.onerror = () => setSoundOn(false);
-      stream.onmessage = (event) => {
+      const url = relayURL(source);
+      let stream: EventSource;
+      let retry: number;
+      function connect() {
+        stream = new EventSource(url);
+        stream.onerror = () => {
+          setSoundOn(false);
+          // Chromium can close the stream permanently if OBS starts before the relay.
+          stream.close();
+          retry = window.setTimeout(connect, 2000);
+        };
+        stream.onmessage = receive;
+      }
+      function receive(event: MessageEvent) {
         const data = JSON.parse(event.data) as { id: EpisodeId; timeline: Playback; soundOn?: boolean; volume?: number; drawing?: Drawing | null };
         if (!episodeIds.includes(data.id)) return;
         if (data.id !== id) {
@@ -138,8 +149,12 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           setTimeline((prev) => JSON.stringify(prev) === JSON.stringify(playback) ? prev : playback);
           setConnected(true);
         });
+      }
+      connect();
+      return () => {
+        window.clearTimeout(retry);
+        stream.close();
       };
-      return () => stream.close();
     }
     const token = hash.get('obs');
     if (!token) {
@@ -206,7 +221,11 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
             method: 'POST', body: JSON.stringify({ id, timeline, soundOn, volume, drawing }), signal: controller.signal,
           });
           if (!response.ok) throw new Error('OBS relay');
-          if (active) setRelayStatus('Relay siap');
+          if (!active) return;
+          const clients = response.headers.get('X-Source-Clients');
+          setRelayStatus(clients === null ? 'Relay siap' : clients === '0' ? 'Menunggu Browser Source' : 'Layar terhubung');
+          // Repopulate an empty relay after restart, even while preparing a beat.
+          retry = window.setTimeout(publish, 5000);
         } catch {
           if (!active) return;
           setRelayStatus('Jalankan npm run obs di terminal kedua');
@@ -558,7 +577,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           <button className="dr-obs" onClick={openOutput} disabled={!channel.current}>
             {connected ? '● Layar OBS aktif' : 'Buka layar OBS ↗'}
           </button>
-          <button onClick={copySource} title="Untuk Browser Source, jalankan npm run obs di terminal kedua">
+          <button onClick={copySource} title="Tempel URL ini di Browser Source OBS">
             Salin URL OBS
           </button>
           {sourceKey && (

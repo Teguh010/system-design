@@ -267,12 +267,12 @@ Narasi lengkap tetap terlihat di bawah lensa. Kuning mengingatkan pengajar untuk
 
 Untuk rekaman satu monitor, gunakan **Browser Source** agar OBS merender animasi sendiri saat Director menutupi jendela lain.
 
-1. Jalankan aplikasi di localhost seperti biasa. Di terminal kedua, jalankan `npm run obs` dan biarkan proses aktif. Relay lokal menggunakan 127.0.0.1 port 3217.
-2. Di Director klik **Salin URL OBS**. Status **Relay siap** berarti perintah berhasil dikirim ke relay, belum memastikan OBS sudah menampilkan gambar.
+1. Jalankan `npm run dev`. Perintah ini juga menyalakan relay gambar di 127.0.0.1 port 3217. Untuk pratinjau hasil ekspor statis, jalankan `npm run obs` di terminal kedua.
+2. Di Director klik **Salin URL OBS**. **Menunggu Browser Source** berarti relay siap dan belum ada pembaca untuk URL ini. **Layar terhubung** berarti ada pembaca, termasuk jika URL dibuka di browser biasa. Periksa hasilnya di pratinjau OBS.
 3. Di OBS Studio buat sumber **Browser**, matikan **Local file**, tempel URL tadi dan pilih 1920 × 1080 atau 1080 × 1920 sesuai rasio. Biarkan sumber aktif di scene rekaman. Tidak perlu membuka popup atau merekam Window Capture sekaligus.
 4. Centang **Control audio via OBS** di Properties sumber Browser. Pastikan kanal Browser di Audio Mixer aktif dan masuk ke track rekaman. Mikrofon tetap kanal terpisah. Jika audio diblokir, buka **Interact** dan klik sekali di panggung.
 5. Setelah **Salin URL OBS**, **Suara OBS** (S) mengatur efek di Browser Source. **Suara lokal** (L) mengatur monitor Director secara terpisah dan awalnya mati. Saat monitor lokal aktif, gunakan headphone dan jangan rekam audio desktop yang sama. Setelah **Putus**, S kembali mengatur suara lokal.
-6. URL mengikuti episode dalam tab presenter yang sama. Jika pindah ke tab presenter baru, salin ulang URL. Jika relay dimulai ulang, tekan Play atau pindah beat untuk mengirim posisi terbaru. Setelah selesai, klik **Putus** dan hentikan relay dengan Ctrl+C.
+6. URL mengikuti episode dalam tab presenter yang sama. Jika pindah ke tab presenter baru, salin ulang URL. Setelah relay dimulai ulang, Browser Source mencoba tersambung kembali dan Director mengirim ulang posisi terakhir, termasuk saat dijeda. Setelah selesai, klik **Putus**. Ctrl+C menghentikan server dev dan relay yang dijalankannya.
 
 Alternatif dua monitor memakai **Buka layar OBS** dan Window Capture. Jaga popup tetap terlihat karena browser bisa menghentikan penggambaran jendela yang tertutup. Ganti episode akan menutup popup lama. Ambil audio dari presenter sekali agar suara tidak rangkap. Musik latar ditunda.
 

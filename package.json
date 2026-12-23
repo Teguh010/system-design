@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "obs": "node scripts/obs-relay.mjs",
     "obs:setup": "python3 scripts/setup-obs.py",
     "build": "next build",

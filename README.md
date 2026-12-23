@@ -52,7 +52,8 @@ the presenter after reloading the presenter page.
 
 ### Recording Mode
 
-For a single monitor, run `npm run obs` and use **Salin URL OBS** to set up the OBS Browser Source.
+For a single monitor, use **Salin URL OBS** to set up the OBS Browser Source. The local relay
+starts with `npm run dev`. For static previews, start it separately with `npm run obs`.
 For recording controls, enable the authenticated OBS WebSocket server and choose a separate recording
 encoder that supports pausing. Open **Recording Mode** in Director, enter the port and password from
 **Tools → WebSocket Server Settings → Show Connect Info**, and connect.
