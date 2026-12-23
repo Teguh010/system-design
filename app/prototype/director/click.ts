@@ -71,6 +71,7 @@ const cues: Program['sounds'] = {
 };
 
 export const click: Program = {
+  directions: { '05.1': 'Tunjuk server dengan spidol' },
   full: {
     title: 'Kamu klik website, lalu apa yang terjadi?', file: '01-kamu-klik-website.md',
     count: 37, seconds: 370, marks, pauses: { '10.1': 3, '12.1': 2 },

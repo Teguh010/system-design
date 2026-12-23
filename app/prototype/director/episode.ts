@@ -36,6 +36,8 @@ export interface Cut {
 export interface Program {
   full: Cut;
   short: Cut;
+  // Short and full cuts share the same stage directions by shot.
+  directions?: Record<string, string>;
   terms: readonly Term[];
   sounds: Record<string, SoundCue[]>;
   shortSounds?: Record<string, SoundCue[]>;

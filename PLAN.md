@@ -250,7 +250,18 @@ Pada contoh stok terakhir (Director ID 05, target EP 20), posisi Andi dan Alex t
 - **Instructor** memakai kamera penuh. Panggung menampilkan judul cadangan saat latihan tanpa kamera.
 - **Hybrid** memakai Browser Source ukuran penuh. Letakkan kamera di atas area kosong sebelah kanan (35% lebar untuk 16:9) atau di bawah (sepertiga bawah untuk 9:16). Biarkan ukuran papan mengikuti panggung.
 - **Visual** menampilkan Browser Source penuh. Gunakan sumber yang sama di Hybrid dan Visual agar waktu dan audio tetap satu. Jaga koneksi sumber tetap aktif saat kamera mengambil alih.
-- Pengajar memilih scene lewat hotkey OBS. Otomatisasi OBS WebSocket ditunda sampai alur manual nyaman.
+- Pengajar memilih scene lewat hotkey OBS saat persiapan. Recording Mode mengendalikan mulai, jeda, dan lanjut rekaman lewat OBS WebSocket.
+
+#### Recording Mode
+
+Narasi lengkap tetap terlihat di bawah lensa. Kuning mengingatkan pengajar untuk menatap kamera, biru mengarahkan perhatian ke papan, dan oranye menandai waktu berpikir penonton. Tulis arahan singkat di `Program.directions` berdasarkan ID visual. Versi singkat memakai arahan visual yang sama. Durasi jeda penonton mengikuti `Cut.pauses` pada masing-masing versi. Semua arahan hanya tampil di Director.
+
+1. Siapkan Browser Source atau popup sesuai petunjuk di bawah. Pilih episode, versi, tempo, rasio dan beat awal sebelum masuk **Recording Mode**. Mode ini membuka teleprompter dan menahan beat pada detik nol.
+2. Di OBS aktifkan **Tools → WebSocket Server Settings → Enable WebSocket server** dengan autentikasi. Di **Settings → Output → Advanced → Recording**, pilih encoder rekaman tersendiri agar OBS bisa menjeda rekaman. Di Mac dengan Apple VT H264 Hardware Encoder dan profil Advanced Standard, `npm run obs:setup` bisa melakukan pengaturan ini sekali saat OBS tertutup. File asli dicadangkan di sebelahnya dengan akhiran `.before-director`.
+3. Buka **Show Connect Info**. Isi port (biasanya 4455) dan password di Director, lalu klik **Hubungkan OBS**. Koneksi kendali langsung menuju 127.0.0.1. Password tidak disimpan di aplikasi atau dikirim ke relay visual port 3217.
+4. Baca naskah dan pilih scene kamera di OBS. Fokus ke Director. Tekan **Spasi** untuk mulai. Tunggu indikator merah **OBS merekam** sebelum bicara. Animasi berhenti di akhir beat dan mikrofon tetap direkam. Biarkan jeda oranye ikut terekam.
+5. Setelah selesai bicara tekan **Spasi** lagi. Tunggu indikator **OBS dijeda** sebelum membaca beat berikutnya. Siapkan posisi tubuh dan spidol, lalu tekan **Spasi** untuk melanjutkan file yang sama. Navigasi beat dan pemutaran otomatis terkunci selama mode ini aktif.
+6. Setelah beat terakhir tekan **Spasi**, lalu **Stop Recording** di OBS untuk menyimpan file. Jika koneksi putus, periksa status rekaman langsung di OBS. Menutup Director atau keluar dari mode ini tidak menghentikan rekaman di OBS.
 
 **Spidol di Director.** Saat Hybrid atau Visual, klik pratinjau untuk memberi titik, tarik lurus untuk garis, atau tarik diagonal untuk melingkari. Tanda masuk ke layar OBS setelah dilepas. Delapan tanda terakhir terlihat selama beat aktif. Pakai **Hapus tanda** untuk membersihkan coretan manual. Jeda mempertahankan tanda. Pindah beat, ulangi beat, mengubah rasio atau memilih frasa membersihkannya. Anotasi bawaan mengikuti waktu narasi secara terpisah.
 

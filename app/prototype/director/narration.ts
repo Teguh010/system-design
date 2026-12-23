@@ -1,4 +1,13 @@
-import type { Beat, Cut, Term } from './episode';
+import type { Beat, Cut, Program, Term } from './episode';
+
+export function directionFor(beat: Beat, program: Program) {
+  const direction = program.directions?.[beat.shot];
+  if (direction) return direction;
+  if (beat.presentation === 'Instructor') return 'Tatap kamera';
+  const instruction = beat.cue.split(/(?<=[.!?])\s+/).find(line =>
+    /^(Tunjuk |Lingkari |Ikuti |Bandingkan |Coret |Tarik garis |Sorot )/.test(line) && line.length <= 68);
+  return instruction ?? (beat.presentation === 'Hybrid' ? 'Arahkan perhatian ke papan' : 'Ikuti animasi di layar');
+}
 
 export function phrasesFor(beat: Beat, cut: Cut, term: Term | undefined) {
   const text = beat.speech;

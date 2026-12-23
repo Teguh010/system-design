@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { initial, parseEpisode, position } from '../app/prototype/director/episode.ts';
+import { recordingTimeline, stepRecording } from '../app/prototype/director/recording.ts';
 
 const script = readFileSync(new URL('../docs/episodes/01-kamu-klik-website.md', import.meta.url), 'utf8');
 const beats = parseEpisode(script);
@@ -48,4 +49,37 @@ test('the short uses the pilot visuals in its own sequence with time for the res
   assert.equal(position(short, timeline, 35000).beat.shot, '10.3');
   assert.equal(position(short, timeline, 41000).ended, true);
   assert.throws(() => parseEpisode(shortScript.replace('[10.2]', '[15.7]'), beats));
+});
+
+test('Recording Mode waits for Space even after the animation ends, then holds the next beat at zero', () => {
+  const ready = recordingTimeline({ ...initial, auto: true, since: 123, elapsed: 3 }, 'prepare', 400);
+  assert.deepEqual(ready, initial);
+  const live = recordingTimeline(ready, 'play', 1000);
+  const end = position(beats, live, 60000);
+  assert.equal(end.index, 0);
+  assert.equal(end.ended, true);
+  const next = recordingTimeline(live, 'advance', 61000);
+  assert.deepEqual(next, { ...initial, index: 1 });
+  assert.equal(position(beats, next, 180000).elapsed, 0);
+  assert.equal(position(beats, recordingTimeline(next, 'play', 180000), 181000).elapsed, 1);
+});
+
+test('Recording Mode confirms OBS state, never toggles blindly or opens a second file', async () => {
+  const commands: string[] = [];
+  let active = false;
+  let paused = false;
+  const obs = {
+    async call(command: string) {
+      if (command === 'GetRecordStatus') return { outputActive: active, outputPaused: paused };
+      commands.push(command);
+      if (command === 'StartRecord') active = true;
+      paused = command === 'PauseRecord';
+    },
+  } as Parameters<typeof stepRecording>[0];
+  assert.deepEqual(await stepRecording(obs, 'idle'), { status: 'live', changed: true });
+  assert.deepEqual(await stepRecording(obs, 'live'), { status: 'paused', changed: true });
+  assert.deepEqual(await stepRecording(obs, 'paused'), { status: 'live', changed: true });
+  active = false;
+  assert.deepEqual(await stepRecording(obs, 'live'), { status: 'idle', changed: false });
+  assert.deepEqual(commands, ['StartRecord', 'PauseRecord', 'ResumeRecord']);
 });

@@ -79,6 +79,32 @@ function mapSounds(steps: Step[]): SoundCue[] {
 }
 
 export const orientation: Program = {
+  directions: {
+    '01.1': 'Tatap kamera · tunggu sebentar setelah “pesan”',
+    '01.2': 'Tunjuk tempat papan akan muncul',
+    '02.1': 'Tunjuk sepatunya, lalu kedua HP',
+    '02.2': 'Lingkari dua konfirmasi dan satu pasang sepatu',
+    '03.1': 'Tunjuk peta Vision Store',
+    '03.2': 'Ikuti pesanan Andi dengan spidol',
+    '03.3': 'Tunjuk tujuh bab di peta',
+    '04.1': 'Tunjuk “View Catalog”, lalu ikuti jalur harga',
+    '04.2': 'Tunjuk antrean yang makin panjang',
+    '04.3': 'Lingkari stok terakhir untuk ukuran 42',
+    '04.4': 'Ikuti jalur email setelah pesanan dikonfirmasi',
+    '04.5': 'Tunjuk balasan yang terputus',
+    '04.6': 'Ikuti perubahan stok saat pembayaran gagal',
+    '04.7': 'Tekankan proyek akhir Vision Store',
+    '05.1': 'Tunjuk tombol Andi setelah diketuk',
+    '05.2': 'Tunjuk tombol di HP Alex',
+    '05.3': 'Tarik garis dari kedua HP ke stok yang sama',
+    '06.1': 'Tunjuk satu pasang sepatu dengan spidol',
+    '06.2': 'Ikuti jalur kedua HP ke stok',
+    '06.3': 'Tandai antrean dan jalur yang putus',
+    '06.4': 'Garisbawahi perbedaan kedua pilihan',
+    '07.1': 'Ikuti jalur utama di peta',
+    '07.2': 'Tunjuk server dengan spidol, lalu “View Catalog”',
+    '07.3': 'Tatap kamera · beri jeda setelah pertanyaan',
+  },
   full: {
     file: 'system-design/00-what-is-system-design.md', title: 'What is System Design?', count: 24, seconds: 240,
     pauses: { '02.2': 2, '05.2': 2, '06.1': 2 },

@@ -3,10 +3,12 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { initial, position, type Program, type Beat, type Timeline } from './episode';
-import { phrasesFor } from './narration';
+import { directionFor, phrasesFor } from './narration';
 import { Chalkboard, type Drawing } from './Chalkboard';
 import { Film } from './Film';
 import { useSoundtrack } from './soundtrack';
+import { useRecorder } from './useRecorder';
+import { recordingTimeline, type RecordingCommand } from './recording';
 import { catalog, episodeIds, episodeName, episodeURL, type EpisodeId } from './catalog';
 import { stages } from './stages';
 
@@ -18,7 +20,7 @@ const duration = (beats: Beat[]) => {
   return last.start + last.seconds;
 };
 type Mode = 'presenter' | 'output' | 'browser';
-type Action = 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number | { seek: number } | { rate: number };
+type Action = RecordingCommand | 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number | { seek: number } | { rate: number };
 
 type Playback = Timeline & { short: boolean };
 const start: Playback = { ...initial, short: false };
@@ -102,10 +104,11 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   }, [monitor, prepareSound]);
   const next = beats[index + 1];
   const classroom = beats.some((item) => item.presentation !== 'Visual');
-  const board = classroom && beat.presentation !== 'Instructor';
+  const board = (classroom || prompter || !!drawing) && beat.presentation !== 'Instructor';
   const marks = drawing?.beat === beat.id ? drawing.marks : [];
   const phrases = useMemo(() => phrasesFor(beat, cut, term), [beat, cut, term]);
-  const speechEnd = beat.seconds - (cut.pauses?.[beat.id] ?? 0);
+  const pause = cut.pauses?.[beat.id] ?? 0;
+  const speechEnd = beat.seconds - pause;
   const waiting = elapsed >= speechEnd;
   const group = beats.filter((b) => b.scene === beat.scene);
 
@@ -258,7 +261,9 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         elapsed: current.elapsed,
         since: current.running ? at : null,
       };
-      if (command === 'short' || command === 'full') {
+      if (command === 'prepare' || command === 'advance' || command === 'play' || command === 'hold') {
+        Object.assign(state, recordingTimeline(state, command, at));
+      } else if (command === 'short' || command === 'full') {
         const isShort = command === 'short';
         Object.assign(state, start, { short: isShort, portrait: isShort, auto: previous.auto, rate: previous.rate });
         const url = new URL(location.href);
@@ -288,7 +293,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         if (command === 'bubble' && term) state.elapsed = term.at - 0.5;
         state.since = command === 'reset' ? null : at;
       }
-      const keepMarks = command === 'toggle' || command === 'auto' || (typeof command === 'object' && 'rate' in command);
+      const keepMarks = command === 'toggle' || command === 'auto' || command === 'hold' || (typeof command === 'object' && 'rate' in command);
       if (lastDrawing.current && (!keepMarks || state.index !== current.index)) {
         lastDrawing.current = null;
         setDrawing(null);
@@ -301,6 +306,10 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     },
     [beats, term, localAudio, prepareSound],
   );
+
+  const recorder = useRecorder(action, !next);
+  const recordingMode = recorder.enabled;
+  const recordDisabled = recorder.busy || !recorder.status || recorder.finished;
 
   useEffect(() => {
     // Only the presenter needs periodic progress and narration updates.
@@ -328,8 +337,16 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   useEffect(() => {
     if (mode !== 'presenter') return;
     const key = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
+      if (recordingMode && !['s', 'l'].includes(e.key.toLowerCase())) {
+        if (e.key === ' ') {
+          e.preventDefault();
+          if (!e.repeat) void recorder.press();
+        }
+        return;
+      }
+      if (e.repeat) return;
       switch (e.key.toLowerCase()) {
         case 'arrowleft':
           action('prev');
@@ -368,7 +385,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [action, mode, toggleSound, sourceKey, toggleMonitor, clean]);
+  }, [action, mode, toggleSound, sourceKey, toggleMonitor, clean, recordingMode, recorder.press]);
 
   function openOutput() {
     if (output.current && !output.current.closed) {
@@ -415,7 +432,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       </div>
     );
   const narration = (
-    <blockquote key={beat.id} style={{ fontSize: size }}>
+    <blockquote key={beat.id} style={{ fontSize: size }} inert={recordingMode}>
       {phrases.map(({ words, start }, i) => {
         const active = !waiting && !ended && elapsed >= start && elapsed < (phrases[i + 1]?.start ?? beat.seconds);
         return (
@@ -444,19 +461,37 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     </blockquote>
   );
   return (
-    <main className="dr">
+    <main className="dr" data-recording={recordingMode}>
       {prompter && (
         <div className="dr-prompter" role="region" aria-label="Teleprompter">
           <div className="dr-prompter-status">
             <strong>{beat.id} · {beat.presentation}</strong>
-            <span>{ended ? (next ? 'Lanjut →' : 'Selesai') : waiting ? 'Jeda narasi' : running ? 'Berjalan' : elapsed ? 'Dijeda' : 'Siap'}</span>
+            {recordingMode ? (
+              <span role="status" className="dr-rec-status" data-status={recorder.status}>
+                {recorder.live ? '● OBS merekam' : recorder.status === 'paused' ? 'Ⅱ OBS dijeda' : recorder.status ? 'Siap · belum merekam' : 'OBS belum terhubung'}
+              </span>
+            ) : <span>{ended ? (next ? 'Lanjut →' : 'Selesai') : waiting ? 'Jeda narasi' : running ? 'Berjalan' : elapsed ? 'Dijeda' : 'Siap'}</span>}
+            {recordingMode && recorder.status && (
+              <button className="dr-rec-action" disabled={recordDisabled} onClick={recorder.press}>
+                {recorder.label}{!recordDisabled && ' · Spasi'}
+              </button>
+            )}
           </div>
-          {narration}
+          <div className="dr-script">
+            <div className="dr-directions">
+              <span data-camera={beat.presentation === 'Instructor'}>{directionFor(beat, program)}</span>
+              {pause > 0 && <span className="dr-pause" data-active={waiting && !ended}>
+                Jeda {pause} detik
+              </span>}
+            </div>
+            {narration}
+          </div>
           <div className="dr-prompter-tools">
             <button onClick={() => setSize(s => Math.max(18, s - 2))} aria-label="Perkecil teks teleprompter">A−</button>
             <button onClick={() => setSize(s => Math.min(42, s + 2))} aria-label="Perbesar teks teleprompter">A+</button>
-            <button onClick={() => setPrompter(false)} aria-label="Tutup teleprompter" title="Tutup (Esc)">✕</button>
+            {!recordingMode && <button onClick={() => setPrompter(false)} aria-label="Tutup teleprompter" title="Tutup (Esc)">✕</button>}
           </div>
+          {recorder.error && <div role="alert" className="dr-rec-error">{recorder.error}</div>}
         </div>
       )}
       <header>
@@ -467,14 +502,14 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           Scale Lab <span>Director</span>
         </div>
         <div className="dr-actions">
-          <select aria-label="Pilih episode" value={id} onChange={(e) => {
+          <select disabled={recordingMode} aria-label="Pilih episode" value={id} onChange={(e) => {
             output.current?.close();
             window.location.assign(episodeURL(e.target.value as EpisodeId));
           }}>
             {episodeIds.map((key) => <option key={key} value={key}>{episodeName(key)}</option>)}
           </select>
           <span className="dr-duration">Durasi total · {format(duration(beats))}</span>
-          <div className="dr-switch" role="group" aria-label="Versi episode">
+          <div className="dr-switch" inert={recordingMode} role="group" aria-label="Versi episode">
             <button aria-pressed={!timeline.short} onClick={() => timeline.short && action('full')}>
               Lengkap · {format(duration(full))}
             </button>
@@ -482,7 +517,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               Singkat · {format(duration(short))}
             </button>
           </div>
-          <div className="dr-switch">
+          <div className="dr-switch" inert={recordingMode}>
             {['16:9', '9:16'].map((v, i) => (
               <button
                 key={v}
@@ -506,11 +541,18 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               }} />
             <output>{volume}%</output>
           </label>
-          <button aria-pressed={prompter} onClick={() => setPrompter(v => !v)}
+          <button disabled={recordingMode} aria-pressed={prompter} onClick={() => setPrompter(v => !v)}
             aria-keyshortcuts="T" title="Narasi di dekat kamera (T)">
             Teleprompter
           </button>
-          <button onClick={() => setClean(true)} title="Tampilkan panggung saja (H)">
+          <button disabled={recorder.live || recorder.busy} aria-pressed={recordingMode}
+            onClick={() => {
+              if (!recordingMode) setPrompter(true);
+              recorder.toggle();
+            }}>
+            {recordingMode ? 'Keluar Recording Mode' : 'Recording Mode'}
+          </button>
+          <button disabled={recordingMode} onClick={() => setClean(true)} title="Tampilkan panggung saja (H)">
             ⛶ Panggung
           </button>
           <button className="dr-obs" onClick={openOutput} disabled={!channel.current}>
@@ -520,12 +562,30 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
             Salin URL OBS
           </button>
           {sourceKey && (
-            <button onClick={disconnectSource} title="Kembalikan suara ke Director dan hentikan pengiriman ke Browser Source">
+            <button disabled={recorder.live || recorder.busy} onClick={disconnectSource} title="Kembalikan suara ke Director dan hentikan pengiriman ke Browser Source">
               {relayStatus || 'Menghubungkan…'} · Putus
             </button>
           )}
         </div>
       </header>
+      {recordingMode && !recorder.status && (
+        <form className="dr-connect" onSubmit={event => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const data = new FormData(form);
+          void recorder.connect(Number(data.get('port')), String(data.get('password')));
+          form.querySelector<HTMLInputElement>('input[type=password]')!.value = '';
+          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        }}>
+          <div>
+            <strong>OBS WebSocket · 127.0.0.1</strong>
+            <p>OBS → Tools → WebSocket Server Settings → Show Connect Info</p>
+          </div>
+          <label>Port <input name="port" type="number" min="1" max="65535" defaultValue="4455" required /></label>
+          <label>Password <input name="password" type="password" autoComplete="off" /></label>
+          <button className="dr-primary" disabled={recorder.busy}>{recorder.label}</button>
+        </form>
+      )}
       {warning && <p role="alert">{warning}</p>}
       <div className="dr-body">
         <section>
@@ -536,7 +596,12 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
             </h1>
           </div>
           <div className="dr-preview">{film}</div>
-          <div className="dr-controls">
+          {recordingMode ? (
+            <div className="dr-controls">
+              <button className="dr-primary" disabled={recordDisabled} onClick={recorder.press}>{recorder.label}</button>
+              <span>{recorder.live ? 'Tekan Spasi setelah selesai bicara.' : recorder.finished ? 'Beat terakhir selesai.' : 'Baca dulu. Pilih scene di OBS sebelum merekam.'}</span>
+            </div>
+          ) : <div className="dr-controls">
             <button onClick={() => action('reset')} title="Kembali ke awal" aria-label="Kembali ke awal">
               ↤
             </button>
@@ -575,7 +640,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
             >
               Otomatis
             </button>
-          </div>
+          </div>}
           {board && (
             <div className="dr-board-tools">
               <span>Klik untuk menunjuk · Tarik lurus untuk garis, diagonal untuk lingkaran</span>
@@ -617,10 +682,10 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           <div className="dr-cue">
             <strong>ARAHAN VISUAL</strong>
             <p>{beat.cue}</p>
-            {term && <button onClick={() => action('bubble')}>▶ Lihat bubble {term.name}</button>}
+            {term && !recordingMode && <button onClick={() => action('bubble')}>▶ Lihat bubble {term.name}</button>}
           </div>
           {next && (
-            <button className="dr-next" onClick={() => action('next')}>
+            <button className="dr-next" disabled={recordingMode} onClick={() => action('next')}>
               <strong>BERIKUTNYA · {next.id} → {next.presentation !== beat.presentation && (
                 <span className="dr-presentation" data-mode={next.presentation}>OBS · {next.presentation}</span>
               )}</strong>
@@ -629,7 +694,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           )}
         </aside>
       </div>
-      <nav aria-label="Timeline">
+      <nav aria-label="Timeline" inert={recordingMode}>
         <div className="dr-bar">
           <strong>
             SCENE {beat.scene} / {beats.at(-1)!.scene}
@@ -668,11 +733,11 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           ))}
         </div>
       </nav>
-      <footer>
+      {recordingMode ? <footer>Spasi · mulai / jeda / lanjut rekaman　 Akhiri dengan Stop Recording di OBS.</footer> : <footer>
         {timeline.auto ? 'Otomatis · lanjut saat waktu habis' : 'Manual · menunggu di akhir beat'}
         <br />
         Klik frasa · putar dari sini　 Spasi · mulai / jeda / lanjut　 ← → · pindah beat　 R · ulangi　 {sourceKey ? 'S · suara OBS　 L · suara lokal' : 'S · suara lokal'}　 T · teleprompter　 H · panggung　 Esc · tutup
-      </footer>
+      </footer>}
     </main>
   );
 }

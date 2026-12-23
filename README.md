@@ -47,8 +47,20 @@ The 12-second reload sequence needs its full duration for the updated price to r
    Use ← / → to change beats and R to restart the current beat. **Otomatis** advances on the script timer.
 3. For a single window, H hides the presenter controls. Press Esc to restore them.
 
-The popup mirrors the presenter via a session-specific BroadcastChannel. The app does not record audio
-or control OBS. Reopen the output from the presenter after reloading the presenter page.
+The popup mirrors the presenter via a session-specific BroadcastChannel. Reopen the output from
+the presenter after reloading the presenter page.
+
+### Recording Mode
+
+For a single monitor, run `npm run obs` and use **Salin URL OBS** to set up the OBS Browser Source.
+For recording controls, enable the authenticated OBS WebSocket server and choose a separate recording
+encoder that supports pausing. Open **Recording Mode** in Director, enter the port and password from
+**Tools → WebSocket Server Settings → Show Connect Info**, and connect.
+
+Read the full beat first. Press Space to start recording and play the animation. Press Space again
+when you finish speaking. Director waits for OBS to confirm the pause before showing the next beat.
+Space resumes the same recording. Use **Stop Recording** in OBS to save it. See [PLAN.md](PLAN.md#32-rekaman)
+for setup, camera cues and troubleshooting.
 
 ## How it works
 
