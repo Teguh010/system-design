@@ -109,7 +109,7 @@ function Timeline({ id, portrait, short }: Shot) {
     </g>
     <g transform={portrait ? 'translate(345 1060) scale(.75)' : 'translate(640 632)'}>
       {intro || predict ? <text fontSize="28" fill={cyan}>{intro ? 'Example timings · same order' : 'Save → email → reply'}</text> :
-        compare ? <Reveal at={7.5}><text fontSize="24" fill={cyan}>Simplified · network and enqueue time omitted</text></Reveal> :
+        compare ? <Reveal at={10.5}><text fontSize="24" fill={cyan}>Simplified · network and enqueue time omitted</text></Reveal> :
         explain ? <Reveal at={7.3}><text fontSize="32" fill={amber}>What can we do in parallel?</text></Reveal> :
         <>
           <Reveal at={savedAt} rise={0}><text x="-163" fontSize="27" fill={mint}>Order saved</text></Reveal>

@@ -42,13 +42,13 @@ function Request({ step }: { step: number }) {
       </Reveal>
       <Reveal at={at(4.5)}><text x="-27" y="-51" textAnchor="start" fontSize="31">/orders</text></Reveal>
       {['product', 'size', 'quantity'].map((key,i) => <g key={key} transform={`translate(${(i-1)*269} 17)`}>
-        <Reveal at={at([9.1,10.6,12][i]!)}>
+        <Reveal at={at([11,12.5,13.5][i]!)}>
           <rect x="-124" y="-42" width="248" height="87" rx="11" fill="#0a2a38" stroke="#295360" />
           <text y="-10" fontSize="22" fill={cyan}>{key}</text>
           <text y="27" fontSize="29" fontWeight="700">{['V1','42','1'][i]}</text>
         </Reveal>
       </g>)}
-      {step === 6 && <Reveal at={3}>
+      {step === 6 && <Reveal at={3.8}>
         <text y="93" fontSize="22" fill={amber}>Stock comes from the database</text>
       </Reveal>}
     </>}
@@ -60,16 +60,16 @@ function StockRecord({ step }: { step: number }) {
   return <g>
     <Ground radius={128} active />
     <Database open={false} price="" />
-    <Reveal at={step === 3 ? 9 : 0} rise={0}>
+    <Reveal at={step === 3 ? 15 : 0} rise={0}>
       <rect x="-135" y="-118" width="270" height="139" rx="13" fill="#061c27" stroke={cyan} strokeWidth="2" />
       <text y="-82" fontSize="24" fill={cyan}>V1 · EU 42</text>
-      {step <= 7 && <text y="-38" fill={amber} fontSize="31">
-        {writing && <set attributeName="visibility" to="hidden" begin="5.7s" fill="freeze" />}
+      {step <= 7 && <Reveal at={step === 3 ? 17.6 : 0} rise={0}><text y="-38" fill={amber} fontSize="31">
+        {writing && <set attributeName="visibility" to="hidden" begin="8s" fill="freeze" />}
         Stock · 1
-      </text>}
+      </text></Reveal>}
       {step >= 7 && <>
-        <Reveal at={writing ? 5.7 : 0} rise={0}><text y="-38" fontSize="31">Stock · 0</text></Reveal>
-        <Reveal at={writing ? 8.8 : 0} rise={0}><text y="1" fontSize="25" fill={mint}>Order #101</text></Reveal>
+        <Reveal at={writing ? 8 : 0} rise={0}><text y="-38" fontSize="31">Stock · 0</text></Reveal>
+        <Reveal at={writing ? 13 : 0} rise={0}><text y="1" fontSize="25" fill={mint}>Order #101</text></Reveal>
       </>}
       {step === 6 && <rect x="-140" y="-123" width="280" height="149" rx="16" fill="none" stroke={amber} strokeWidth="5" opacity="0">
         <animate attributeName="opacity" begin="8.4s" values="0;1;.3;1" dur="1.3s" fill="freeze" />
@@ -83,8 +83,8 @@ export function OrderLab({ id, portrait }: { id: string; portrait: boolean }) {
   const pending = step >= 4 && step < 9;
   const returning = step === 8;
   const note: [number, string][] = [
-    [6.8, 'Vision One · V1'], [3, 'Receives and processes requests'], [8.2, 'Inventory · stock by size'],
-    [0,''], [0,''], [0,''], [8.8, '1 pair reserved · order #101'], [7.1, 'HTTP response · order #101'], [3, 'Order #101 · saved in the database'],
+    [11, 'Vision One · V1'], [3, 'Receives and processes requests'], [9, 'Inventory · stock by size'],
+    [0,''], [0,''], [0,''], [13, '1 pair reserved · order #101'], [7.1, 'HTTP response · order #101'], [3, 'Order #101 · saved in the database'],
   ];
   const [at,label] = note[step-1]!;
   const section: Record<number, string> = { 2: 'SERVER', 3: 'DATA', 8: 'RESPONSE', 9: 'ORDER #101' };
@@ -102,7 +102,7 @@ export function OrderLab({ id, portrait }: { id: string; portrait: boolean }) {
       {step >= 3 && <Reveal at={step === 3 ? .4 : 0} rise={0}>
         <path d="M110 0H293" stroke={cyan} strokeWidth="3" strokeDasharray="8 7" opacity=".54" />
         <g transform="translate(445 31)"><StockRecord step={step} /></g>
-        <Reveal at={step === 3 ? 8.2 : 0} rise={0}><text x="445" y="151" fontSize="28">Database</text></Reveal>
+        <Reveal at={step === 3 ? 9 : 0} rise={0}><text x="445" y="151" fontSize="28">Database</text></Reveal>
       </Reveal>}
       <g transform="translate(-468 9) scale(.75)">
         {step === 9 && <animate attributeName="opacity" from="1" to=".18" begin="6.3s" dur=".65s" fill="freeze" />}
@@ -137,9 +137,9 @@ export function OrderLab({ id, portrait }: { id: string; portrait: boolean }) {
       <rect x={portrait ? -445 : -545} y="-100" width={portrait ? 890 : 1090} height="208" rx="23" fill="#061821" stroke="#235464" strokeWidth="2" />
       {step >= 4 && step <= 6 ? <Request step={step} /> :
         step === 1 ? <>
-          <Reveal at={3.4}><text y="-58" fontSize="24" letterSpacing="3" fill={cyan}>CLIENT</text></Reveal>
+          <Reveal at={5}><text y="-58" fontSize="24" letterSpacing="3" fill={cyan}>CLIENT</text></Reveal>
           <Reveal at={at}><text y="-16" fontSize="34" fill={cyan}>{label}</text></Reveal>
-          <Reveal at={7.9}><text y="40" fontSize="30">Size 42 · Quantity 1</text></Reveal>
+          <Reveal at={12}><text y="40" fontSize="30">Size 42 · Quantity 1</text></Reveal>
         </> : step === 7 ? <>
           <text y="-20" fontSize="28" fill={cyan}>Check stock → reserve → record</text>
           <Reveal at={at}><text y="42" fontSize="31" fill={mint}>{label}</text></Reveal>

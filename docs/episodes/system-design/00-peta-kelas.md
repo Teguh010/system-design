@@ -18,7 +18,7 @@ Baca hanya kutipan. Jalankan dua simulasi untuk pesanan yang sama. Waktu simpan 
 
 **01.3 · 00:14 · 8 detik** [03.3] [Visual] — Ikuti dua baris sampai detik kelima.
 
-> Mulai. Pesanannya udah masuk, tapi kita tunggu emailnya dulu. Total, lima detik sampai nomor pesanan muncul.
+> Lihat HP-nya. Pesanannya udah masuk, tapi masih nunggu email. Baru setelah lima detik, nomornya muncul.
 
 ## 02 · Ubah urutannya · 00:22–00:38
 
@@ -28,7 +28,7 @@ Baca hanya kutipan. Jalankan dua simulasi untuk pesanan yang sama. Waktu simpan 
 
 **02.2 · 00:30 · 8 detik** [03.7] [Visual] — Tunjuk nomor di HP sebelum email selesai.
 
-> Mulai. Nah, baru satu detik, nomor pesanan udah muncul. Emailnya tetap selesai di detik kelima.
+> Lihat lagi HP-nya. Nah, baru satu detik, nomornya udah muncul. Emailnya masih diproses.
 
 ## 03 · Giliran kalian · 00:38–01:00
 
@@ -38,7 +38,7 @@ Baca hanya kutipan. Jalankan dua simulasi untuk pesanan yang sama. Waktu simpan 
 
 **03.2 · 00:45 · 8 detik** [03.10] [Visual] — Tunjuk nomor di HP dan antrean.
 
-> Iya. Tugasnya nunggu di antrean. Begitu programnya jalan lagi, baru emailnya dikirim.
+> Iya, lihat nomornya. Tugasnya masih di antrean. Begitu programnya jalan lagi, emailnya dikirim.
 
 **03.3 · 00:53 · 7 detik** [03.11] [Hybrid] — Bandingkan waktu tunggu dan tanggung jawab baru.
 

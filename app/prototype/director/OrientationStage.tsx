@@ -170,7 +170,7 @@ function Buyers({ id, portrait }: Shot) {
         <text y="-102" fontSize="24" fill={cyan}>Vision One · 42</text>
         <g transform="translate(13 -19) scale(.93)" opacity=".6"><Sneaker /></g>
         <g transform="translate(-13 8)"><Sneaker /></g>
-        <Reveal at={step === 1 ? 4.5 : 0} rise={0}><text y="93" fontSize="29" fill={amber}>1 pair left</text></Reveal>
+        <Reveal at={step === 1 ? 7.5 : 0} rise={0}><text y="93" fontSize="29" fill={amber}>1 pair left</text></Reveal>
       </> : <>
         <g transform="translate(0 32)"><Database open={false} price="" /></g>
         <rect x="-117" y="-65" width="234" height="112" rx="15" fill="#061c27" stroke={cyan} strokeWidth="2" />
@@ -186,7 +186,7 @@ function Buyers({ id, portrait }: Shot) {
       const tap = step === 2 && !i ? clicks.andi : step === 4 && i ? 2.5 : 0;
       const locked = step >= 4 || (step >= 2 && !i);
       return <g key={name} transform={`translate(${(i ? 1 : -1) * dx} 0) scale(.92)`}>
-        <Reveal at={step === 1 ? 7.4+i*.6 : 0} rise={step === 1 ? 12 : 0}>
+        <Reveal at={step === 1 ? 9.4+i*.6 : 0} rise={step === 1 ? 12 : 0}>
           <text y="-222" fontSize="32" fill={cyan}>{name}</text>
           <PhoneFrame focus>
             <text y="-82" fontSize="26">Vision One</text>

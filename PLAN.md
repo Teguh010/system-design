@@ -90,7 +90,7 @@ Pengajar memandu satu kelas kecil. Mulai dari pengalaman penonton, jelaskan apa 
 | P4 · Kurikulum | Disepakati | [System Design dari nol, 7 chapter, 51 episode](docs/kurikulum.md). Sembilan kelas lainnya memiliki jalur terpisah. |
 | P5 · Aset sebelumnya | Dipertahankan | Director ID 00–06 menjadi bahan adaptasi sesuai topik. Nomor lama tetap dipakai di aplikasi. |
 | P6 · Pilot The Classroom | Frontend Engineering | [Live Search lengkap](http://localhost:3000/prototype/director/07/) dan [singkat](http://localhost:3000/prototype/director/07/?cut=short) menjadi contoh format mengajar. |
-| P7 · Kelas System Design | Kelas percontohan EP 00 | Director ID `sd-00` · [Lengkap 09:33](http://localhost:3000/prototype/director/sd-00/) dan [singkat 01:00](http://localhost:3000/prototype/director/sd-00/?cut=short). ID `00` tetap memutar trailer lama. |
+| P7 · Kelas System Design | Kelas percontohan EP 00 | Director ID `sd-00` · [Lengkap 10:17](http://localhost:3000/prototype/director/sd-00/) dan [singkat 01:00](http://localhost:3000/prototype/director/sd-00/?cut=short). ID `00` tetap memutar trailer lama. |
 
 ## 2. Standar visual yang sudah disepakati
 
@@ -183,6 +183,8 @@ aksi, misalnya “Save”, “Find Product”, atau “Send Results”. Pastikan
 5. **Rangkum hasilnya.** Tampilkan peta hasil percobaan. Minta penonton menjelaskan keputusan itu dengan kata-kata sendiri, lalu ajukan kasus episode selanjutnya dalam kelas yang sama.
 
 #### Pedoman narasi
+
+- Hubungkan angka dan hasil dengan objek yang sedang dibahas. Arahkan perhatian ke layar, ingatkan pilihan sebelumnya, lalu jelaskan arti perubahan yang terlihat. Misalnya, “Lihat ukuran yang Andi pilih tadi. Untuk ukuran empat puluh dua, ternyata stoknya tinggal satu pasang.” Beri waktu untuk melihat angkanya sebelum pindah ke langkah berikutnya. Variasikan cara menunjuk agar narasi terdengar alami.
 
 - Pisahkan definisi umum dari contoh di narasi dan papan. Gunakan “pengguna” saat membahas kebutuhan secara umum. Setelah menyebut Vision Store, perjelas perannya dengan “Andi sebagai pembeli” atau “Sarah sebagai pengelola toko”. Tandai keputusan khusus dengan “di Vision Store” dan angka ilustrasi dengan “di simulasi ini”.
 - Buka dengan masalah yang terasa dekat. Peragakan sendiri di satu objek utama. Minta penonton menebak sebelum memperlihatkan hasil.
