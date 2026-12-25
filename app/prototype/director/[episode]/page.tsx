@@ -3,6 +3,8 @@ import { loadEpisode } from '../load';
 
 type Props = { params: Promise<{ episode: EpisodeId }> };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return episodeIds.map((episode) => ({ episode }));
 }

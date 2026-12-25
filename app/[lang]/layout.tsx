@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   icons: { icon: '/favicon.svg' },
 };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return routing.locales.map((lang) => ({ lang }));
 }
