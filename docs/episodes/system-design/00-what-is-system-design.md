@@ -1,133 +1,211 @@
 # System Design · EP 00 · What is System Design?
 
-**Orientasi · Prototipe visual** · Chapter 1 · System Design Fundamentals · 04:00 · 7 scene · 24 beat
+**The Classroom · System Design Fundamentals** · 09:33 · 7 scene · 47 beat · YouTube 16:9 Hybrid
 
-[Silabus 00–50](../../kurikulum.md) · [Versi singkat](00-peta-kelas.md) · [Panduan produksi](../../../PLAN.md)
+[Director](http://localhost:3000/prototype/director/sd-00/) · [Silabus](../../kurikulum.md) · [Panduan produksi](../../../PLAN.md) · [Versi singkat](00-peta-kelas.md)
 
-## Konsep kelas
+Baca hanya kutipan. Jalankan dua simulasi untuk pesanan yang sama. Waktu simpan satu detik dan waktu kirim empat detik adalah ilustrasi. Waktu jaringan dan pencatatan tugas diabaikan. Nomor pesanan mengonfirmasi pencatatan pesanan, bukan keberhasilan pembayaran.
 
-**Pertanyaan utama** — Di layar kita cuma pencet satu tombol. Apa saja yang perlu kita rancang supaya toko bisa menepati janji ke pembeli?
+**Tujuan kelas.** Penonton bisa membaca peta Vision Store, menjelaskan alasan memisahkan pekerjaan, dan menguji apakah aturan di satu HP cukup untuk melindungi stok bersama. Pembahasan teknis pemesanan serentak dilanjutkan di EP 20.
 
-**Tujuan** — Penonton bisa menjelaskan System Design dengan bahasa sendiri, mengenali masalah yang dipelajari di tujuh chapter, dan memahami kenapa kelas dimulai dari satu klik.
+## 01 · Kenalan dengan Vision Store · 00:00–01:27
 
-**Cara mengajar** — Mulai dari pengalaman belanja, buka peta lengkap Vision Store, lalu telusuri peta itu lewat tujuh pertanyaan. Ajak kelas menguji satu ide sederhana untuk pesanan ganda. Di akhir, sederhanakan peta sampai tinggal satu HP dan satu server.
+**01.1 · 00:00 · 13 detik** [Instructor] — Tatap kamera. Tekankan bahwa kita akan memakai satu studi kasus sepanjang kelas.
 
-Baca hanya kutipan. Judul chapter dan contoh istilah di papan memakai bahasa Inggris. Perkenalkan setiap chapter lewat masalahnya. Penonton belum perlu menghafal nama komponen. Buka [Director · System Design 00](http://localhost:3000/prototype/director/sd-00/) untuk uji baca. ID 00 tanpa awalan tetap memutar trailer lama.
+> Oke, di kelas ini kita akan belajar tentang System Design. Nah, supaya lebih gampang dipahami, sepanjang kelas ini kita akan pakai satu studi kasus yang sama.
 
-## 01 · Apa itu System Design? · 00:00–00:15
+**01.2 · 00:13 · 16 detik** [Visual] — Tunjuk layar HP. Ikuti pilihan ukuran, keranjang, lalu pembayaran.
 
-**01.1 · 00:00 · 8 detik** [Instructor] — Tatap lensa. Beri jeda setelah “pesan” seperti sedang menunggu jawaban kelas.
+> Di sini saya punya sebuah aplikasi toko sepatu online yang namanya Vision Store. Di aplikasi ini, kita bisa lihat katalog sepatu, pilih ukuran, masukin sepatu ke keranjang, sampai melakukan pembayaran.
 
-> Buat beli sepatu, kalian tinggal pencet “pesan”. Kalau kita yang bikin aplikasinya, apa aja yang perlu disiapkan?
+**01.3 · 00:29 · 13 detik** [Visual] — Ikuti diagram dari HP ke bagian lain saat peta terbentuk.
 
-**01.2 · 00:08 · 7 detik** [Instructor] — Tunjuk ruang tempat papan akan muncul. Beri tekanan pada “kerja bareng”.
+> Nah, di kelas ini kita akan belajar gimana cara ngerancang sistem di balik aplikasi ini. Kita mulai dari rancangan sederhana, lalu kita kembangkan supaya bisa melayani jutaan pengguna.
 
-> Menentukan bagian apa aja yang kita butuhin dan gimana semuanya kerja bareng, itulah System Design.
+**01.4 · 00:42 · 8 detik** [Instructor] — Tatap kamera. Beri jeda setelah bertanya.
 
-## 02 · Kenapa perlu dirancang? · 00:15–00:31
+> Tapi sebelum kita masuk lebih jauh, kita perlu pahami dulu, sebenarnya apa sih System Design itu?
 
-**02.1 · 00:15 · 8 detik** [Hybrid] — Tulis “System Design” di papan. Perlihatkan satu pasang Vision One ukuran EU 42. Dua HP masuk bergantian.
+**01.5 · 00:50 · 14 detik** [Hybrid] — Tunjuk kebutuhan pengguna, komponen, lalu alur komunikasi.
 
-> Misalnya, sepatu ukuran empat puluh dua tinggal sepasang. Andi sama Alex pencet tombol pesan barengan.
+> System Design itu proses merancang bagaimana sebuah sistem bekerja. Kita mulai dari memahami kebutuhan pengguna, kemudian menentukan komponen apa saja yang kita butuhkan dan bagaimana komponen-komponen tersebut saling berkomunikasi.
 
-**02.2 · 00:23 · 8 detik** [Hybrid] — Kedua HP menampilkan “Confirmed”. Lingkari dua konfirmasi dan satu kotak sepatu. Sisakan dua detik agar kelas menjawab.
+**01.6 · 01:04 · 13 detik** [Hybrid] — Tunjuk nomor pesanan di HP, lalu salinannya di email. Berhenti sebentar sebelum bertanya.
 
-> Dua-duanya dapat konfirmasi. Kalau kalian yang bungkus pesanannya, sepatunya kurang berapa pasang?
+> Di Vision Store, misalnya, Andi mau beli sepatu. Setelah pesan, dia mau lihat nomor pesanannya di HP dan dapat salinannya lewat email. Apa Andi perlu nunggu emailnya dulu?
 
-## 03 · Lihat dulu gambaran besarnya · 00:31–01:01
+**01.7 · 01:17 · 10 detik** [Visual] — Ikuti jalur yang menyala. Biarkan cabang lain meredup.
 
-**03.1 · 00:31 · 10 detik** [Visual] — Kamera menjauh dari dua HP. Buka peta “Vision Store · System overview”. Perlihatkan jalur masuk, layanan katalog dan pesanan, penyimpanan, pembayaran, serta pengiriman kabar. Gunakan siluet redup di luar fokus.
+> Kita akan coba dua rancangan buat menjawab pertanyaan tadi. Tapi sebelumnya, kita ikuti dulu satu pesanan dari HP Andi.
 
-> Kurang sepasang, ya. Sekarang coba perhatiin diagram ini. Ini salah satu rancangan toko sepatu yang akan kita bangun bareng, Vision Store.
+## 02 · Dari tombol ke nomor pesanan · 01:27–03:14
 
-**03.2 · 00:41 · 10 detik** [Visual] — Redupkan cabang lain. Tunjuk HP Andi, ikuti satu pesanan ke “Orders”, lalu sorot “Inventory” dan “Confirmation” sesuai urutan ucapan.
+**02.1 · 01:27 · 11 detik** [Visual] — Tunjuk ukuran 42 dan tombol Place Order.
 
-> Kelihatan rumit, ya? Coba ikuti satu pesanan aja. Siapa yang nerima pesanan Andi? Siapa yang ngecek stok? Siapa yang ngabarin Andi?
+> Aplikasi di HP Andi ini kita sebut client karena dia minta layanan ke server. Andi pilih Vision One ukuran empat puluh dua, satu pasang.
 
-**03.3 · 00:51 · 10 detik** [Visual] — Kembalikan peta lengkap. Tampilkan “7 chapters” dan tujuh penanda kecil. Terangkan bagian pertama tanpa memindahkan aset.
+**02.2 · 01:38 · 12 detik** [Visual] — Tunjuk server Orders yang muncul di tengah.
 
-> Kita akan pelajari bagian-bagiannya satu per satu dalam tujuh bab. Di akhir kelas, kalian bisa merancang sistem seperti ini sendiri.
+> Nah, di sebelah sini ada server. Di server ini ada program yang memproses permintaan dari client. Salah satu tugasnya ngecek stok sepatu.
 
-## 04 · Tujuh bab yang akan kita pelajari · 01:01–02:25
+**02.3 · 01:50 · 12 detik** [Visual] — Tunjuk database dan angka satu di catatan stok.
 
-**04.1 · 01:01 · 12 detik** [Visual] — “01 · System Design Fundamentals”. Tunjuk HP dan tombol “View Catalog”. Ikuti jalur permintaan sampai harga kembali. Label “Client”, “Server”, lalu “Database” menyala satu per satu.
+> Nah, dari mana server tahu berapa pasang sepatu yang masih tersedia? Di Vision Store, kita simpan data stok di database. Ukuran empat puluh dua tinggal sepasang.
 
-> Di bab pertama, kita ikuti perjalanan satu klik. Pas saya buka katalog, dari mana HP saya tahu harga sepatu? Kita telusuri sampai ketemu sumbernya.
+**02.4 · 02:02 · 11 detik** [Visual] — Ikuti paket biru sampai berhenti di tengah jalur.
 
-**04.2 · 01:13 · 12 detik** [Visual] — “02 · Scalability”. Gandakan pembeli. Antrean memanjang. Bandingkan satu server yang lebih kuat dengan dua server yang berbagi pekerjaan. Sorot “Load Balancer” saat jalur bercabang.
+> Saya klik Place Order. Sekarang aplikasi Andi ngirim permintaan ke server lewat HTTP. Kita berhenti sebentar. Ini yang kita sebut HTTP request.
 
-> Lalu kita bahas scalability. Kalau ribuan orang buka katalog barengan, gimana biar tokonya tetap lancar? Pakai satu server yang lebih kuat atau beberapa server?
+**02.5 · 02:13 · 14 detik** [Visual] — Tunjuk POST, /orders, lalu tiga nilai di bawahnya.
 
-**04.3 · 01:25 · 12 detik** [Visual] — “03 · Data Architecture”. Buka X-Ray database. Tunjuk dua catatan pesanan dan satu catatan stok yang sama. Tahan pertanyaan “Who gets the last pair?” tanpa memperlihatkan solusi.
+> Coba kita buka request tadi. Di Vision Store, POST ke /orders dipakai buat bikin pesanan baru. Aplikasi Andi ngirim kode sepatu, ukurannya, dan jumlah yang dipesan.
 
-> Di bab ketiga, kita belajar gimana nyimpen dan memperbarui data. Ingat sepatu terakhir tadi? Di sinilah kita bahas caranya supaya sepasang sepatu nggak terjual dua kali.
+**02.6 · 02:27 · 12 detik** [Visual] — Tunjuk ketiga data di request, lalu sorot stok di database.
 
-**04.4 · 01:37 · 12 detik** [Visual] — “04 · Asynchronous Architecture”. Mulai dari pesanan yang sudah tercatat. Pisahkan jalur “Confirmed” ke HP dan “Send email” ke antrean. Perlihatkan “Queue” saat tugas menunggu.
+> Coba perhatiin, aplikasi Andi nggak ngirim sisa stok. Kalau di HP masih tertulis satu pasang, bisa aja barusan ada orang lain yang beli.
 
-> Bab keempat, kita pilih pekerjaan yang bisa nyusul. Kalau pesanan udah tercatat, tapi email konfirmasinya telat semenit, apa kalian harus nunggu di depan layar?
+**02.7 · 02:39 · 13 detik** [Visual] — Ikuti request sampai ke Orders. Tunjuk stok yang berkurang dan baris pesanan yang muncul.
 
-**04.5 · 01:49 · 12 detik** [Visual] — “05 · Reliability & Fault Tolerance”. Tunjukkan pesanan tersimpan, lalu putuskan jalur balasan. HP masih menunggu. Tampilkan ketukan kedua tanpa menambah pesanan.
+> Makanya, server ngecek stok di database. Masih ada satu pasang. Server nyisihin sepasang buat Andi, lalu nyatet pesanannya dengan nomor seratus satu.
 
-> Di bab kelima, kita uji apa yang terjadi kalau koneksinya putus. Pesanan udah masuk. Kalau kalian pencet lagi, gimana caranya supaya pesanan nggak dobel?
+**02.8 · 02:52 · 11 detik** [Visual] — Ikuti paket hijau sampai nomor 101 muncul di HP.
 
-**04.6 · 02:01 · 12 detik** [Visual] — “06 · Distributed Systems”. Sorot “Orders”, “Inventory”, dan “Payments” sebagai tiga layanan terpisah. Tahan stok, lalu tampilkan “Payment failed”. Ikuti garis kembali ke stok.
+> Setelah pesanan tersimpan, server ngirim jawaban ke aplikasi Andi. Jawaban dari server ini disebut response. Nah, sekarang nomor pesanannya muncul.
 
-> Di bab keenam, beberapa layanan harus kerja bareng. Bagian stok udah nyisihin sepatu, tapi pembayaran gagal. Gimana bagian stok tahu sepatunya boleh dijual lagi?
+**02.9 · 03:03 · 11 detik** [Hybrid] — Bandingkan nomor di HP dengan catatan di database.
 
-**04.7 · 02:13 · 12 detik** [Visual] — “07 · Real-World System Design”. Tampilkan contoh “Chat”, “Video Streaming”, dan “Payments” bergantian. Kembali ke peta “Vision Store at Scale” dan tandai “Final project”.
+> Nomor seratus satu di HP Andi asalnya dari pesanan yang tercatat di database. Kalau Andi nutup aplikasinya, catatan pesanannya tetap ada.
 
-> Di bab terakhir, giliran kalian yang merancang. Kita latihan bikin rancangan aplikasi chat, layanan video, sampai sistem pembayaran. Proyek akhirnya? Vision Store saat promo besar.
+## 03 · Haruskah pembeli menunggu email? · 03:14–05:43
 
-## 05 · Giliran kalian merancang Vision Store · 02:25–02:59
+**03.1 · 03:14 · 12 detik** [Visual] — Tunjuk dua pekerjaan di penggaris waktu. Jelaskan bahwa ini angka simulasi.
 
-**05.1 · 02:25 · 10 detik** [Visual] — Kembali ke posisi dua HP di awal. Sorot “1 pair left”. Perbesar tombol “Place Order” di HP Andi, lalu ubah tombol menjadi nonaktif setelah satu ketukan.
+> Sekarang kita tambahin email. Biar gampang dibandingin, anggap nyimpen pesanan butuh satu detik, dan ngirim email butuh empat detik. Ini angka simulasi, ya.
 
-> Kita coba satu ide sekarang. Gimana kalau setelah Andi pencet pesan, saya matiin tombolnya supaya nggak bisa dipencet dua kali?
+**03.2 · 03:26 · 11 detik** [Visual] — Ikuti urutan A dari kiri ke kanan. Tahan jawaban selama tiga detik.
 
-**05.2 · 02:35 · 12 detik** [Visual] — Pertahankan tombol Andi dalam keadaan nonaktif. Nyalakan satu tombol di HP Alex. Tunjukkan masing-masing HP mengirim tepat satu pesanan. Tahan dua detik untuk jawaban.
+> Di rancangan pertama, server baru balas setelah email terkirim. Jadi, berapa detik Andi harus nunggu sampai nomor pesanannya muncul?
 
-> Andi pencet sekali. Sekarang lihat HP Alex. Dia juga bisa pencet sekali, kan? Apa cara tadi cukup buat mencegah dua konfirmasi?
+**03.3 · 03:37 · 12 detik** [Visual] — Tunjuk HP yang masih menunggu. Ikuti garis sampai detik kelima.
 
-**05.3 · 02:47 · 12 detik** [Visual] — Tulis “One tap per phone” di dekat kedua HP. Tarik dua garis ke catatan stok yang sama. Lingkari “One pair left”. Tandai “At most one confirmed order” sebagai target.
+> Kita jalankan. Satu detik, pesanan udah tercatat. Emailnya masih diproses. Nah, di detik kelima, baru nomor pesanannya muncul di HP Andi.
 
-> Belum. Tombol tadi cuma ngatur satu HP. Padahal Andi sama Alex berebut sepatu yang sama. Toko harus mastiin sepatunya cuma terjual sekali.
+**03.4 · 03:49 · 12 detik** [Hybrid] — Tunjuk selisih waktu dari pesanan tersimpan sampai nomor tampil.
 
-## 06 · Setelah kelas ini, kalian bisa apa? · 02:59–03:31
+> Coba perhatiin. Di detik pertama, pesanan udah tersimpan dan server udah punya nomor yang Andi butuhin. Kenapa kita masih minta Andi nunggu empat detik lagi?
 
-**06.1 · 02:59 · 8 detik** [Hybrid] — Kembali ke papan. Tulis “1 · Define the goal”. Tunjuk satu pasang sepatu. Sisakan dua detik untuk kelas menjawab.
+**03.5 · 04:01 · 14 detik** [Visual] — Tunjuk kartu tugas yang masuk Queue. Ikuti sampai diambil worker.
 
-> Coba jelasin balik. Aturan apa yang harus dijaga toko kita?
+> Kita ubah urutannya. Begitu pesanan tersimpan, server masukin tugas kirim email ke antrean. Istilahnya queue. Program yang ngambil dan ngerjain tugasnya disebut worker.
 
-**06.2 · 03:07 · 8 detik** [Hybrid] — Tulis “1 pair → 1 buyer”. Tambahkan “2 · Draw the flow”. Tunjuk jalur dua HP ke satu catatan stok.
+**03.6 · 04:15 · 12 detik** [Visual] — Tunjuk nomor di HP, lalu ikuti tugas menuju worker.
 
-> Sepasang sepatu cuma boleh terjual sekali. Dari situ, kalian bisa gambar bagian mana yang perlu kerja bareng.
+> Setelah tugasnya masuk antrean, server bisa langsung balas ke HP Andi. Sementara itu, worker yang ngurus pengiriman emailnya. Kita coba lagi, ya.
 
-**06.3 · 03:15 · 8 detik** [Hybrid] — Tambahkan “3 · Test the design”. Bubuhi satu tanda pada antrean dan satu pada jalur yang terputus.
+**03.7 · 04:27 · 12 detik** [Visual] — Tunjuk nomor di detik pertama. Tetap ikuti baris email sampai selesai.
 
-> Kalian bisa ngitung berapa pembeli yang bisa dilayani, nyari penyebab antrean, dan nguji sistem saat ada gangguan.
+> Kita mulai. Nah, nomornya udah muncul. Lihat baris emailnya. Baru sekarang emailnya terkirim. Selama empat detik tadi, Andi udah bisa lihat nomor pesanannya.
 
-**06.4 · 03:23 · 8 detik** [Hybrid] — Tulis “4 · Explain your choice”. Perlihatkan satu dan dua server berdampingan. Garisbawahi biaya dan waktu tunggu secara bergantian.
+**03.8 · 04:39 · 14 detik** [Hybrid] — Bandingkan panjang baris A dan B. Tunjuk durasi email.
 
-> Kalian juga bisa jelasin pilihan kalian. Misalnya, apa waktu tunggu yang lebih singkat sepadan sama biaya tambahan?
+> Andi sekarang cuma nunggu sekitar satu detik. Emailnya sendiri tetap butuh empat detik. Di simulasi ini, waktu kirim data dan waktu masukin tugas ke antrean kita abaikan dulu.
 
-## 07 · Mulai dari satu klik · 03:31–04:00
+**03.9 · 04:53 · 12 detik** [Hybrid] — Tunjuk worker yang dijeda. Beri tiga detik sebelum menampilkan hasil di beat berikutnya.
 
-**07.1 · 03:31 · 10 detik** [Visual] — Tampilkan kembali peta lengkap dengan posisi persis seperti 03.1. Sorot jalur HP Andi ke satu server. Redupkan cabang lain secara bertahap.
+> Sekarang giliran kalian. Kalau worker-nya saya matiin sebelum dia ngambil tugas, apa yang muncul di HP Andi? Terus, emailnya gimana?
 
-> Nah, ini diagram yang tadi kita lihat. Sekarang coba tunjuk, kalau kita cuma mau lihat harga satu sepatu, mulai bacanya dari mana?
+**03.10 · 05:05 · 13 detik** [Visual] — Tunjuk nomor 101 dan satu tugas yang masih menunggu. Nyalakan kembali worker.
 
-**07.2 · 03:41 · 10 detik** [Visual] — Lipat cabang yang redup hingga hanya tersisa HP Andi, satu server, dan garis penghubung. Sorot tombol “View Catalog”. Label “Start here” menandai bagian yang dipelajari dahulu.
+> Nomor pesanannya tetap muncul. Tugas kirim emailnya masih ada di antrean. Begitu worker-nya saya nyalain lagi, baru tugas itu diambil dan emailnya dikirim.
 
-> Kita mulai dari HP Andi dan satu server. Tiap kali kita ubah rancangannya, kita lihat apa pengaruhnya buat pembeli.
+**03.11 · 05:18 · 14 detik** [Hybrid] — Tunjuk waktu tunggu tugas paling depan.
 
-**07.3 · 03:51 · 9 detik** [Instructor] — Tatap lensa. Beri jeda pendek sesudah pertanyaan. Ulangi istilah di tombol saat membuka EP 01.
+> Kalau pakai antrean, ada satu hal yang perlu saya pantau. Berapa lama tugas paling depan udah nunggu? Bisa aja checkout lancar, tapi email pembeli telat semua.
 
-> Pas Andi pencet “View Catalog”, dari mana HP-nya tahu harga sepatu? Kita ikuti satu klik itu di episode berikutnya.
+**03.12 · 05:32 · 11 detik** [Visual] — Kembali ke peta lengkap. Ikuti jalur Orders ke Queue dan Email.
 
-## Catatan untuk produksi
+> Coba lihat lagi peta kita. Sekarang kita bisa lihat fungsi antrean ini. Andi bisa dapat nomor pesanan tanpa nunggu email terkirim.
 
-- Durasi pada tempo 1× mencakup jeda. Di YouTube 16:9, kamera tetap di kanan bawah sepanjang episode. Sisakan dua detik hening pada akhir 02.2, 05.2, dan 06.1.
-- Animasi utama memakai satu peta yang sama. Pada 03.1 buka seluruh rancangan contoh, di 04 sorot satu masalah per chapter, di 07 sisakan satu jalur. Dua bagian terakhir menunjukkan fokus pelajaran berikutnya. Komponen lain tetap ada dalam sistem lengkap.
-- Tampilkan satu judul chapter aktif beserta nomor dan ikon. Nama bab tetap di layar selama demonstrasi. Gunakan tujuh titik progres pada 9:16 agar judul tidak menutupi diagram. Simpan bubble istilah teknis untuk episode yang benar-benar mengajarkannya.
-- Bedakan dua masalah. Dua pembeli berbeda berebut stok terakhir dibahas di EP 20. Satu pembeli mengulang permintaan saat balasan hilang dibahas di EP 32–33. Menonaktifkan tombol hanya membantu mengurangi ketukan berulang pada perangkat itu.
-- Saat uji baca, minta pendengar memilih satu masalah pada peta, menunjukkan bagian yang terkait, dan menjelaskan kenapa memperbaiki satu tombol saja belum cukup.
+## 04 · Tujuh bab dalam kelas ini · 05:43–07:14
+
+**04.1 · 05:43 · 14 detik** [Visual] — Tunjuk HP dan ikuti jalur katalog sampai harga kembali.
+
+> Kita akan pakai peta ini sepanjang tujuh bab. Di bab pertama, kita mulai dari dasar. Waktu saya buka katalog, gimana caranya harga sepatu bisa muncul di HP saya?
+
+**04.2 · 05:57 · 13 detik** [Visual] — Bandingkan satu server besar dengan dua server yang berbagi beban.
+
+> Bab kedua, scalability. Gimana sistem kita menangani lonjakan pengunjung saat promo? Kita perlu server yang lebih kuat, atau lebih baik kita bagi bebannya ke beberapa server?
+
+**04.3 · 06:10 · 13 detik** [Visual] — Tunjuk satu catatan stok yang diakses dua pembeli.
+
+> Di bab ketiga kita belajar cara menyimpan dan memperbarui data. Misalnya, kalau Andi dan Alex pesan ukuran yang sama, gimana kita pastiin stok terakhir cuma terjual sekali?
+
+**04.4 · 06:23 · 12 detik** [Visual] — Ikuti balasan ke HP, lalu tugas yang masuk antrean.
+
+> Bab keempat, kita dalami contoh email tadi. Kita akan bahas pekerjaan apa aja yang bisa nyusul dan apa yang harus kita lakukan kalau pengirimannya gagal.
+
+**04.5 · 06:35 · 13 detik** [Visual] — Tunjuk pesanan tersimpan dan tanda silang pada jalur pulang.
+
+> Di bab kelima, pesanan Andi udah tercatat, tapi koneksinya putus sebelum jawaban sampai. Kita akan bahas caranya supaya Andi bisa coba lagi tanpa bikin pesanan kedua.
+
+**04.6 · 06:48 · 13 detik** [Visual] — Ikuti status stok, pembayaran gagal, lalu stok tersedia lagi.
+
+> Bab keenam, distributed systems. Beberapa komputer kerja bareng lewat jaringan. Misalnya, kalau pembayarannya gagal, gimana layanan pembayaran ngabarin layanan stok supaya sepatunya bisa dijual lagi?
+
+**04.7 · 07:01 · 13 detik** [Visual] — Tunjuk tiga contoh, lalu kembali ke Vision Store.
+
+> Di bab terakhir, kita latihan merancang aplikasi chat, layanan video, dan sistem pembayaran. Buat proyek akhirnya, kalian akan merancang Vision Store sendiri untuk menghadapi promo besar.
+
+## 05 · Latihan kelas · satu stok, dua HP · 07:14–08:25
+
+**05.1 · 07:14 · 11 detik** [Visual] — Tunjuk stok satu pasang di tengah, lalu kedua HP.
+
+> Sekarang kita latihan. Saya balikin dulu stoknya kayak di awal. Sepatu ukuran empat puluh dua tinggal sepasang. Kali ini, Andi dan Alex sama-sama mau beli.
+
+**05.2 · 07:25 · 11 detik** [Visual] — Klik sekali di HP Andi, lalu tunjuk tombol yang nonaktif.
+
+> Saya punya usul. Begitu Andi pencet tombol pesan, langsung saya matiin tombolnya. Sekarang Andi nggak bisa pencet dua kali.
+
+**05.3 · 07:36 · 11 detik** [Visual] — Tunjuk HP Alex. Sisakan tiga detik untuk jawaban.
+
+> Aturan yang sama juga berlaku di HP Alex. Kalau masing-masing klik sekali, berapa request yang sampai ke server?
+
+**05.4 · 07:47 · 12 detik** [Visual] — Hitung satu paket dari Andi, lalu satu dari Alex.
+
+> Dua. Satu dari Andi, satu dari Alex. Coba perhatiin, kedua tombolnya berfungsi persis seperti yang kita mau. Masing-masing cuma bisa dipencet sekali.
+
+**05.5 · 07:59 · 13 detik** [Visual] — Ikuti dua jalur ke server, lalu tunjuk stok terakhir di database.
+
+> Tombol tadi cuma membatasi klik di masing-masing HP. Di server, kita perlu pastiin dua pesanan ini nggak sama-sama berhasil kalau stoknya tinggal sepasang.
+
+**05.6 · 08:12 · 13 detik** [Visual] — Tunjuk hasil jika Andi berhasil lebih dulu. Bedakan target desain dari cara menerapkannya.
+
+> Misalnya, Andi dapat sepatu terakhir. Waktu giliran Alex, stoknya udah nol. Alex harus dikasih tahu kalau sepatunya habis. Gimana kalau request-nya barengan? Kita bahas di bab ketiga.
+
+## 06 · Cara menilai sebuah rancangan · 08:25–09:10
+
+**06.1 · 08:25 · 10 detik** [Hybrid] — Tatap kamera. Beri kelas waktu untuk mengingat latihan stok.
+
+> Kita rangkum, ya. Mulai dari kebutuhan pengguna. Di latihan stok tadi, apa yang perlu kita pastikan?
+
+**06.2 · 08:35 · 11 detik** [Hybrid] — Tunjuk satu pasang dan satu pembeli. Ikuti dua HP ke catatan yang sama.
+
+> Sepasang sepatu cuma boleh terjual sekali. Baru kita telusuri alurnya. Dua HP bisa ngirim dua request ke server untuk stok yang sama.
+
+**06.3 · 08:46 · 11 detik** [Hybrid] — Tunjuk worker yang berhenti dan tugas yang masih menunggu.
+
+> Lalu, kita uji saat ada gangguan. Tadi saya matiin worker. Andi tetap dapat nomor pesanan, tapi emailnya harus nunggu.
+
+**06.4 · 08:57 · 13 detik** [Hybrid] — Bandingkan waktu tunggu dengan tambahan tugas operasional.
+
+> Terakhir, jelasin alasan kita milih rancangan itu. Saya pilih antrean supaya Andi lebih cepat dapat konfirmasi. Konsekuensinya, saya perlu mantau antrean dan worker.
+
+## 07 · Mulai dari satu klik · 09:10–09:33
+
+**07.1 · 09:10 · 11 detik** [Visual] — Sorot jalur dari HP ke katalog. Biarkan bagian lain meredup.
+
+> Jadi, kita mulai dari kebutuhan pengguna, lalu kita rancang dan uji cara kerja sistemnya. Untuk sekarang, perhatiin jalur dari HP Andi ke katalog.
+
+**07.2 · 09:21 · 12 detik** [Visual] — Tunjuk tombol View Catalog dan server.
+
+> Di episode berikutnya saya akan klik View Catalog. Kita akan lihat apa yang sebenarnya dikirim browser ke server dan gimana jawabannya bisa muncul jadi daftar sepatu.

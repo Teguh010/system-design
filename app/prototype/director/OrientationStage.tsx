@@ -1,7 +1,10 @@
-import { amber, cyan, mint, PhoneFrame, Sneaker, white } from './Objects';
+import { amber, cyan, Database, mint, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
 import { CatalogPhone, OrientationMap, Server } from './OrientationMap';
-import { exercise } from './orientation';
+import { clicks, orientation, tour } from './orientation';
+import { Takeaways } from './Takeaways';
+import { OrderLab } from './OrderLab';
+import { MailLab } from './MailLab';
 import type { Beat } from './episode';
 
 type Shot = { id: string; portrait: boolean; short: boolean };
@@ -12,173 +15,6 @@ function Stroke({ at, d, color = amber }: { at: number; d: string; color?: strin
     pathLength="1" strokeDasharray="1 1" strokeDashoffset="1">
     <animate attributeName="stroke-dashoffset" from="1" to="0" begin={at+'s'} dur=".65s" fill="freeze" />
   </path>;
-}
-
-// Keep the title and diagram visible while the instructor addresses the camera.
-function Title({ id, portrait, short }: Shot) {
-  const closing = id === '07.3';
-  const intro = id === '01.1';
-  const title = closing ? 'One click' : short ? 'One tap per phone?' : intro ? 'What is System Design?' : 'System Design';
-  const subtitle = closing ? 'Where does the price come from?' : intro ? 'Vision Store' : 'How the parts work together';
-  return (
-    <g transform={portrait ? 'translate(345 520)' : 'translate(600 337)'}>
-      <text y="-210" fontSize="23" letterSpacing="5" fill={cyan}>SYSTEM VISION</text>
-      <path d="M-175 -162H175" stroke={cyan} opacity=".45" />
-      <text y="-62" fontSize={portrait ? 44 : 65} fontWeight="700">{title}</text>
-      <text y="5" fontSize={portrait ? 26 : 31} fill={mint}>{subtitle}</text>
-      <g transform={`translate(0 ${portrait ? 265 : 187}) scale(${portrait ? .93 : 1})`}>
-        <path d="M-203 0H203" stroke={cyan} strokeDasharray="6 7" strokeWidth="3" />
-        <g transform="translate(-228 0) scale(.47)"><CatalogPhone /></g>
-        <g transform="translate(225 0) scale(1.32)"><Server /></g>
-        <g transform="scale(1.1)"><Sneaker /></g>
-        <Stroke at={1} d="M-151 0H-114L-125 -10M-114 0L-125 10" />
-        <Stroke at={2.1} color={mint} d="M115 0H142L131 -10M142 0L131 10" />
-      </g>
-    </g>
-  );
-}
-
-function OrderPhone({ name, confirmed, tap, locked }: {
-  name: string; confirmed: boolean; tap: number | undefined; locked: boolean;
-}) {
-  return (
-    <>
-      <text y="-221" fontSize="31" fill={cyan}>{name}</text>
-      <PhoneFrame focus>
-        <text y="-86" fontSize="25">Vision One</text>
-        <g transform="translate(0 -12) scale(.95)"><Sneaker /></g>
-        <text y="74" fontSize="26" fill={amber}>EU 42</text>
-        <rect x="-116" y="100" width="232" height="54" rx="12" fill="#0e3543" stroke={cyan} />
-        <text y="136" fontSize="25" fill={cyan}>Place Order</text>
-        {(confirmed || locked) && <Reveal at={tap === undefined ? 0 : tap + (confirmed ? 0 : .25)} rise={0}>
-          <rect x="-117" y="99" width="234" height="56" rx="12" fill={confirmed ? mint : '#233844'} />
-          <text y="136" fontSize="25" fontWeight="700" fill={confirmed ? '#00261d' : '#b4ccd3'}>
-            {confirmed ? 'Confirmed' : 'Sent · 1 tap'}
-          </text>
-        </Reveal>}
-        {confirmed && <Stroke at={1.9} color={red} d="M100 96C-30 73 -140 98 -126 137S150 178 127 113Q124 99 93 96" />}
-        {tap !== undefined && !confirmed && <circle cy="127" r="6" opacity="0" stroke={amber} fill="none" strokeWidth="5">
-          <animate attributeName="r" from="7" to="82" begin={tap+'s'} dur=".7s" />
-          <animate attributeName="opacity" values="0;1;0" begin={tap+'s'} dur=".7s" />
-        </circle>}
-      </PhoneFrame>
-    </>
-  );
-}
-
-function Buyers({ id, portrait, short }: Shot) {
-  const hybrid = id.startsWith('02.');
-  const t = exercise(short);
-  const confirmed = id === '02.2';
-  const shared = id === '05.3';
-  const cx = portrait ? 345 : 550;
-  const cy = portrait ? (hybrid ? 425 : 594) : 353;
-  const scale = portrait ? (hybrid ? .97 : 1.02) : 1.16;
-  const dx = portrait ? 161 : 252;
-  const py = portrait ? (hybrid ? 110 : 137) : 18;
-  const sy = portrait ? (hybrid ? -183 : -210) : 0;
-  const phoneSize = portrait ? .89 : .78;
-  return (
-    <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
-      <text y={portrait ? (hybrid ? -338 : -417) : -208} fontWeight="700" fontSize={portrait ? 34 : 30}>
-        {hybrid ? 'System Design' : shared ? 'One tap per phone' : 'Disable the order button'}
-      </text>
-      {shared && [-1, 1].map(side => {
-        const d = portrait ? `M${dx*side} ${py-220}L${side*72} ${sy+79}` : `M${side*137} 20L${side*99} 0`;
-        return <g key={side}>
-          <Stroke at={t.shared} d={d} color={cyan} />
-          <circle r="7" fill={white} opacity="0">
-            <set attributeName="opacity" to="1" begin={t.shared+'s'} dur=".9s" />
-            <animateMotion path={d} begin={t.shared+'s'} dur=".9s" />
-          </circle>
-        </g>;
-      })}
-      <g transform={`translate(0 ${sy})`}>
-        <text y="-82" fontSize="22" fill={cyan} letterSpacing="2">EU 42</text>
-        <g transform="translate(15 -14) scale(.84)" opacity=".6"><Sneaker /></g>
-        <g transform="translate(-12 9) scale(.9)"><Sneaker /></g>
-        <text y="83" fill={amber} fontSize="26" fontWeight="700">1 pair left</text>
-        {(confirmed || shared) && <Stroke at={shared ? t.shared + .9 : 2.6} d="M72 56 C-100 31 -135 93 -20 102 S133 55 62 55" />}
-      </g>
-      {['Andi', 'Alex'].map((name, index) => {
-        const tap = confirmed ? .35 + .75 * index : hybrid ? t.tap
-          : id === '05.1' && index === 0 ? t.disable : id === '05.2' && index === 1 ? t.alex : undefined;
-        const arrival = id === '02.1' ? t.buyers + index * .55 : 0;
-        return (
-          <g key={name} transform={`translate(${(index ? 1 : -1)*dx} ${py}) scale(${phoneSize})`}>
-            <Reveal at={arrival} rise={arrival ? 22 : 0}>
-              <OrderPhone name={name} confirmed={confirmed} tap={tap} locked={!hybrid && (!index || id !== '05.1')} />
-              {id === '05.2' && index === 1 && <Stroke at={short ? .4 : 2} d="M-119 162Q-40 168 118 162" />}
-            </Reveal>
-          </g>
-        );
-      })}
-      {confirmed && <Reveal at={2.6}><text y={portrait ? 386 : 270} fontSize="28" fill={red}>2 orders · 1 pair</text></Reveal>}
-      {shared && <Reveal at={t.goal}><text y={portrait ? 463 : 229} fontSize={portrait ? 29 : 27} fill={mint}>Goal · At most 1 confirmed order</text></Reveal>}
-    </g>
-  );
-}
-
-function OpenMap({ portrait }: { portrait: boolean }) {
-  // Pull back from the two orders while the shared map comes into view.
-  return <>
-    <OrientationMap id="03.1" portrait={portrait} />
-    <g transform={portrait ? 'translate(345 601)' : 'translate(640 386)'}>
-      <g>
-        <animateTransform attributeName="transform" type="scale" from="1" to=".4" begin="1.25s" dur="1s" fill="freeze" />
-        <animate attributeName="opacity" from="1" to="0" begin="1.4s" dur=".7s" fill="freeze" />
-        {['Andi','Alex'].map((name, i) => <g key={name} transform={`translate(${i ? 162 : -162} 0) scale(.9)`}>
-          <OrderPhone name={name} confirmed locked tap={undefined} />
-        </g>)}
-        <text y="275" fontSize="30" fill={red}>2 orders · 1 pair</text>
-      </g>
-    </g>
-  </>;
-}
-
-const goals = ['Define the goal', 'Draw the flow', 'Test the design', 'Explain your choice'];
-
-function Blackboard({ id, portrait }: Shot) {
-  const count = Number(id.slice(3));
-  return (
-    <g transform={portrait ? 'translate(345 386) scale(.9)' : 'translate(555 340) scale(1.06)'}>
-      <text y="-239" fill={cyan} letterSpacing="4" fontSize="21">SYSTEM DESIGN</text>
-      <text y="-172" fontSize="39" fontWeight="700">What you’ll learn</text>
-      {goals.slice(0, count).map((goal, i) => {
-        const active = i === count - 1;
-        return (
-          <g key={goal} transform={`translate(0 ${-87 + i * 108})`}>
-            <Reveal at={active && count === 2 ? 3 : 0} rise={active ? 8 : 0}>
-              <rect x="-342" y="-44" width="684" height="88" rx="16" fill={active ? '#0a3340' : '#061b26'} stroke={active ? cyan : '#205065'} />
-              <text x="-294" y="10" fontSize="26" fill={active ? amber : cyan}>0{i+1}</text>
-              <text x="-243" y="10" textAnchor="start" fontSize="27">{goal}</text>
-              <g transform="translate(221 0)">
-                {i === 0 && (count === 1 ? <g transform="scale(.75)"><Sneaker /></g> :
-                  <text y="7" fontSize="20" fill={mint}>1 pair → 1 buyer</text>)}
-                {i === 1 && <>
-                  <path d="M-87 -19H-40L5 0H50M-87 19H-40L5 0" fill="none" stroke={cyan} strokeWidth="3" />
-                  {[-19,19].map(y => <rect key={y} x="-96" y={y-13} width="18" height="27" rx="4" fill="#123544" stroke={cyan} strokeWidth="2" />)}
-                  <text x="62" y="7" fontSize="22" fill={mint}>1 pair</text>
-                </>}
-                {i === 2 && <>
-                  {[0,1,2,3,4,5].map(n => <g key={n} transform={`translate(${n*17-82} 0)`}>
-                    <Reveal at={active ? 3+n*.2 : 0} rise={active ? 6 : 0}>
-                      <rect x="-6" y="-15" width="12" height="30" rx="4" fill={n < 3 ? mint : amber} />
-                    </Reveal>
-                  </g>)}
-                  <Stroke at={active ? 5 : 0} color={red} d="M47 -15L77 15M77 -15L47 15" />
-                </>}
-                {i === 3 && <Reveal at={3}>
-                  <text x="12" y="7" fontSize="21" fill={mint}>Wait vs. cost</text>
-                  <Stroke at={4} d="M-70 18h52" /><Stroke at={6} d="M42 18h53" />
-                </Reveal>}
-              </g>
-            </Reveal>
-          </g>
-        );
-      })}
-    </g>
-  );
 }
 
 function StartHere({ portrait }: Shot) {
@@ -195,25 +31,234 @@ function StartHere({ portrait }: Shot) {
         <Stroke at={2} color={mint} d={portrait ? 'M0 18V106M-14 92L0 106L14 92' : 'M-90 0H93M79 -14L93 0L79 14'} />
         <g transform={portrait ? 'translate(0 -250) scale(1.07)' : 'translate(-320 0) scale(1.28)'}>
           <CatalogPhone />
-          <Stroke at={4} d="M-115 160Q-24 168 115 160" />
+          <Stroke at={3} d="M-115 160Q-24 168 115 160" />
         </g>
         <g transform={portrait ? 'translate(0 300) scale(2.2)' : 'translate(324 0) scale(2.3)'}><Server /></g>
         <text x={portrait ? 0 : 324} y={portrait ? 520 : 218} fontSize="31">Server</text>
       </Reveal>
-      <Reveal at={4}><text y={portrait ? -516 : -296} fontSize="34" fill={mint}>Start here</text></Reveal>
+      <Reveal at={3}><text y={portrait ? -516 : -296} fontSize="34" fill={mint}>Start here</text></Reveal>
     </g>
   </>;
 }
 
-export function OrientationStage(props: { beat: Beat; portrait: boolean; short: boolean }) {
-  const shot = { id: props.beat.shot, portrait: props.portrait, short: props.short };
-  switch (props.beat.shot.slice(0, 2)) {
-    case '01': return <Title {...shot} />;
-    case '02': case '05': return <Buyers {...shot} />;
-    case '03': case '04': return shot.id === '03.1' ? <OpenMap portrait={props.portrait} />
-      : <OrientationMap id={shot.id} portrait={props.portrait} />;
-    case '06': return <Blackboard {...shot} />;
-    case '07': return shot.id === '07.1' ? <OrientationMap id={shot.id} portrait={props.portrait} />
-      : shot.id === '07.2' ? <StartHere {...shot} /> : <Title {...shot} />;
+function Opening({ id, portrait, short }: Shot) {
+  if (!short) {
+    const question = id === '01.4';
+    return <g transform={portrait ? 'translate(345 520) scale(.78)' : 'translate(615 343)'}>
+      <text y="-187" fontSize="24" fill={cyan} letterSpacing="5">SYSTEM VISION   /   00</text>
+      <text y="-92" fontSize="63" fontWeight="700">{question ? 'Vision Store' : 'System Design'}</text>
+      {question && <Sneaker />}
+      <Reveal at={question ? 4.3 : 10}>
+        <text y="113" fontSize="39" fill={mint}>{question ? 'What is System Design?' : 'One case study'}</text>
+        <Stroke at={question ? 4.6 : 10.3} d="M-155 139Q-62 126 155 139" />
+      </Reveal>
+    </g>;
   }
+  return <g transform={portrait ? 'translate(345 510)' : 'translate(610 318)'}>
+    <text y="-216" fontSize="22" fill={cyan} letterSpacing="5">SYSTEM VISION   /   00</text>
+    <text y="-130" fontSize={portrait ? 37 : 55} fontWeight="700">
+      Wait for the email?
+    </text>
+    <Reveal at={1}>
+      <text y="10" fontSize="33" fill={mint}>Order #101</text>
+    </Reveal>
+    <g transform={`translate(0 ${portrait ? 252 : 169}) scale(${portrait ? .93 : 1})`}>
+      <g transform="translate(-238 0) scale(.5)"><CatalogPhone /></g>
+      <Reveal at={1}><Sneaker /></Reveal>
+      <g transform="translate(238 0) scale(1.32)"><Reveal at={2.1}><Server /></Reveal></g>
+      <Stroke at={1} d="M-151 0H-114L-125 -10M-114 0L-125 10" />
+      <Stroke at={2.1} color={mint} d="M115 0H142L131 -10M142 0L131 10" />
+    </g>
+  </g>;
+}
+
+function StoreTour({ portrait }: { portrait: boolean }) {
+  const steps = [
+    [tour.catalog, 'Catalog', 'Vision One · $100'],
+    [tour.size, 'Select size', 'EU 42'],
+    [tour.cart, 'Cart', '1 pair · $100'],
+    [tour.payment, 'Payment', 'Pay $100'],
+  ] as const;
+  return <>
+    <g transform={portrait ? 'translate(345 408) scale(1.3)' : 'translate(332 346) scale(1.24)'}>
+      <Reveal at={.2}>
+        <PhoneFrame focus>
+          <text y="-88" fontSize="25">Vision One</text>
+          <g transform="translate(0 -20)"><Sneaker /></g>
+          <text y="66" fill={mint} fontSize="28">$100</text>
+          <rect x="-115" y="90" width="230" height="59" rx="12" fill="#0b3545" stroke={cyan} />
+          {['View Catalog', 'Select size', 'EU 42', 'Cart · 1 pair', 'Pay $100'].map((label, i) =>
+            <g key={label}>
+              {steps[i] && <set attributeName="visibility" to="hidden" begin={steps[i][0]+'s'} fill="freeze" />}
+              <Reveal at={steps[i-1]?.[0] ?? 0} rise={0}>
+                <text y="128" fontSize="25" fill={i ? mint : cyan}>{label}</text>
+              </Reveal>
+            </g>
+          )}
+        </PhoneFrame>
+      </Reveal>
+    </g>
+    <g transform={portrait ? 'translate(345 783) scale(.91)' : 'translate(861 185)'}>
+      <Reveal at={5}><text fontSize="46" fontWeight="700">Vision Store</text></Reveal>
+      {steps.map(([at, label, detail], i) => <g key={label} transform={`translate(0 ${88 + i*82})`}>
+        <Reveal at={at}>
+          <rect x="-309" y="-33" width="618" height="66" rx="14" fill="#072432" stroke="#28627a" strokeWidth="2" />
+          <text x="-278" y="9" fontSize="25" fill={cyan} textAnchor="start">{label}</text>
+          <text x="278" y="9" fontSize="25" fill={mint} textAnchor="end">{detail}</text>
+        </Reveal>
+      </g>)}
+    </g>
+  </>;
+}
+
+function Goal({ id, portrait }: Shot) {
+  const example = id === '01.6';
+  const items: [number, string, string][] = example ? [
+    [3.6, 'Phone', 'Show order number'], [7.5, 'Email', 'Send a copy'], [10.2, 'Decision', 'Wait for email?'],
+  ] : [
+    [4.3, 'Users', 'What do users need?'],
+    [7.7, 'Components', 'Which parts do we need?'],
+    [11, 'Flow', 'How do they communicate?'],
+  ];
+  return <g transform={portrait ? 'translate(345 422) scale(.75)' : 'translate(570 326)'}>
+    <text y="-189" fontSize="42" fontWeight="700">{example ? 'Vision Store · Andi’s order' : 'System Design'}</text>
+    {items.map(([at,key,label],i) => <g key={key} transform={`translate(0 ${i*129-81})`}>
+      <Reveal at={at}>
+        <rect x="-396" y="-48" width="792" height="96" rx="17" fill="#072432" stroke="#28627a" strokeWidth="2" />
+        <text x="-355" y="10" fill={cyan} textAnchor="start" fontSize="26">0{i+1} · {key}</text>
+        <text x="354" y="10" textAnchor="end" fontSize="28" fill={i === 2 ? amber : white}>{label}</text>
+      </Reveal>
+    </g>)}
+  </g>;
+}
+
+function Buyers({ id, portrait }: Shot) {
+  const step = Number(id.split('.')[1]);
+  const db = step >= 5;
+  const result = step === 6;
+  const dx = portrait ? 163 : 323;
+  const y = portrait ? db ? 819 : 690 : 350;
+  const center = portrait ? 345 : 544;
+  const stockY = portrait ? 295 - y : db ? 120 : 0;
+  const serverY = portrait ? 503 - y : -106;
+  return <g transform={`translate(${center} ${y})`}>
+    <text y={portrait ? 135 - y : -245} fontSize={portrait ? 32 : 40} fontWeight="700">
+      {['One pair · two shoppers', 'Disable after one tap', 'How many requests?', 'One tap per phone', 'One stock record', 'If Andi gets the last pair'][step-1]}
+    </text>
+    {step >= 4 && [-1,1].map((side,i) => {
+      const d = portrait
+        ? `M${dx*side} -245L${side*78} ${db ? serverY : stockY+103}`
+        : `M${side*185} 0L${side*90} ${db ? serverY : 0}`;
+      const at = step === 4 ? i ? 2.5 : .8 : step === 5 ? 5 : i ? 3.6 : .1;
+      return <g key={side}>
+        <Stroke at={at} d={d} color={cyan} />
+        <circle r="9" fill={white} opacity="0">
+          <set attributeName="opacity" to="1" begin={at+'s'} dur={clicks.flight+'s'} />
+          <animateMotion path={d} begin={at+'s'} dur={clicks.flight+'s'} />
+        </circle>
+      </g>;
+    })}
+    {db && <g transform={`translate(0 ${serverY})`}>
+      <Server />
+      <Stroke at={result ? .2 : 5.3} d={portrait ? 'M0 -62V-104M-9 -93L0 -104L9 -93' : 'M0 47V90M-9 79L0 90L9 79'} color={mint} />
+    </g>}
+    <g transform={`translate(0 ${stockY})`}>
+      {step === 4 ? <>
+        <g transform="scale(1.45)"><Server /></g>
+        <text y="111" fontSize="27" fill={cyan}>Orders · Server</text>
+      </> : !db ? <>
+        <text y="-102" fontSize="24" fill={cyan}>Vision One · 42</text>
+        <g transform="translate(13 -19) scale(.93)" opacity=".6"><Sneaker /></g>
+        <g transform="translate(-13 8)"><Sneaker /></g>
+        <Reveal at={step === 1 ? 4.5 : 0} rise={0}><text y="93" fontSize="29" fill={amber}>1 pair left</text></Reveal>
+      </> : <>
+        <g transform="translate(0 32)"><Database open={false} price="" /></g>
+        <rect x="-117" y="-65" width="234" height="112" rx="15" fill="#061c27" stroke={cyan} strokeWidth="2" />
+        <text y="-23" fontSize="25" fill={cyan}>V1 · EU 42</text>
+        <text y="21" fontSize="30" fill={amber}>
+          {result && <set attributeName="visibility" to="hidden" begin="1.2s" fill="freeze" />}Stock · 1
+        </text>
+        {result ? <Reveal at={1.2}><text y="21" fontSize="30">Stock · 0</text></Reveal>
+          : <Stroke at={10.8} d="M-89 3C-101 61 117 61 91 0S-90 -11 -89 3" />}
+      </>}
+    </g>
+    {['Andi','Alex'].map((name,i) => {
+      const tap = step === 2 && !i ? clicks.andi : step === 4 && i ? 2.5 : 0;
+      const locked = step >= 4 || (step >= 2 && !i);
+      return <g key={name} transform={`translate(${(i ? 1 : -1) * dx} 0) scale(.92)`}>
+        <Reveal at={step === 1 ? 7.4+i*.6 : 0} rise={step === 1 ? 12 : 0}>
+          <text y="-222" fontSize="32" fill={cyan}>{name}</text>
+          <PhoneFrame focus>
+            <text y="-82" fontSize="26">Vision One</text>
+            <Sneaker />
+            <text y="78" fontSize="27" fill={amber}>EU 42</text>
+            <rect x="-116" y="98" width="232" height="58" rx="11" stroke={cyan} fill="#0b3545" />
+            <text y="136" fontSize="25">Place Order</text>
+            {locked && <Reveal at={tap ? tap+.25 : 0} rise={0}>
+              <rect x="-117" y="97" width="234" height="60" rx="11" fill="#233844" />
+              <text y="136" fontSize="25" fill="#c1d6df">Sent · 1 tap</text>
+            </Reveal>}
+            {!!tap && <circle cy="127" r="6" opacity="0" stroke={amber} fill="none" strokeWidth="5">
+              <animate attributeName="r" from="7" to="82" begin={tap+'s'} dur=".7s" />
+              <animate attributeName="opacity" values="0;1;0" begin={tap+'s'} dur=".7s" />
+            </circle>}
+            {step === 3 && i === 1 && <Stroke at={3.4} d="M-112 164Q-24 172 112 164" />}
+            {result && <Reveal at={i ? 6 : 2} rise={0}>
+              <rect x="-117" y="97" width="234" height="60" rx="11" fill={i ? red : mint} />
+              <text y="136" fontSize="25" fill="#031d29" fontWeight="700">{i ? 'Sold out' : 'Confirmed'}</text>
+            </Reveal>}
+          </PhoneFrame>
+        </Reveal>
+      </g>;
+    })}
+    {step >= 4 && <Reveal at={step === 4 ? 3.6 : step === 5 ? 6.1 : 6.3}>
+      <text y={portrait ? 323 : 300} fontSize="30" fill={step === 4 ? amber : mint}>
+        {step === 4 ? '2 taps → 2 requests' : result ? '2 requests → 1 order' : '2 requests → 1 shared record'}
+      </text>
+    </Reveal>}
+  </g>;
+}
+
+const recap = [
+  ['Identify user needs', '1 pair → 1 buyer'], ['Trace the flow', '2 phones → same stock'],
+  ['Test a failure', 'Worker off → email waits'], ['Explain the choice', 'Less waiting · monitor queue'],
+];
+function Recap({ id, portrait }: Shot) {
+  const count = Number(id.split('.')[1]);
+  return <g transform={portrait ? 'translate(345 399) scale(.68)' : 'translate(510 355)'}>
+    <text y="-227" fontSize="40" fontWeight="700">How to evaluate a design</text>
+    {recap.slice(0,count).map(([key,value], i) => {
+      const active = i+1 === count;
+      return <g key={key} transform={`translate(0 ${-113+i*114})`}>
+        <Reveal at={active && i ? [0,3.5,3,3.8][i]! : 0}>
+          <rect x="-452" y="-47" width="904" height="94" rx="18" fill={active ? '#0a3340' : '#061b26'} stroke={active ? cyan : '#205065'} />
+          <text x="-418" y="10" fontSize="26" textAnchor="start" fill={active ? amber : cyan}>0{i+1} · {key}</text>
+          {i === 0 && count === 1 ? <g transform="translate(206 0) scale(.73)"><Sneaker /></g>
+            : <text x="194" y="9" fontSize="24" fill={mint}>{value}</text>}
+          {i === 2 && active && <Stroke at={7.5} d="M225 25h130" />}
+          {i === 3 && <Stroke at={8} d="M206 25h194" />}
+        </Reveal>
+      </g>;
+    })}
+  </g>;
+}
+
+function Lesson(shot: Shot) {
+  const { id, portrait } = shot;
+  if (id === '01.1' || id === '01.4') return <Opening {...shot} />;
+  if (id === '01.2') return <StoreTour portrait={portrait} />;
+  if (id === '01.5' || id === '01.6') return <Goal {...shot} />;
+  if (id.startsWith('02.')) return <OrderLab id={id} portrait={portrait} />;
+  if (id.startsWith('03.') && id !== '03.12') return <MailLab {...shot} />;
+  if (id.startsWith('05.')) return <Buyers {...shot} />;
+  if (id.startsWith('06.')) return <Recap {...shot} />;
+  if (id === '07.2') return <StartHere {...shot} />;
+  return <OrientationMap id={id} portrait={portrait} />;
+}
+
+export function OrientationStage({ beat, portrait, short }: { beat: Beat; portrait: boolean; short: boolean }) {
+  return <>
+    <Lesson id={beat.shot} portrait={portrait} short={short} />
+    {!short && <Takeaways id={beat.id} portrait={portrait} terms={orientation.terms} />}
+  </>;
 }

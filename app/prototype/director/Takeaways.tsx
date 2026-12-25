@@ -85,7 +85,7 @@ export function Takeaways({ id, portrait, terms, targets, stagger = 0.12 }: {
   return (
     <g>
       {terms.map(({ name, meaning, shot }, i) => {
-        if (id < shot) return null;
+        if (id.localeCompare(shot, 'en', { numeric: true }) < 0) return null;
         const pop = id === shot;
         const gather = recap && id.endsWith('.1');
         const dock = slot(i, portrait);

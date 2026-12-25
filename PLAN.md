@@ -90,7 +90,7 @@ Pengajar memandu satu kelas kecil. Mulai dari pengalaman penonton, jelaskan apa 
 | P4 · Kurikulum | Disepakati | [System Design dari nol, 7 chapter, 51 episode](docs/kurikulum.md). Sembilan kelas lainnya memiliki jalur terpisah. |
 | P5 · Aset sebelumnya | Dipertahankan | Director ID 00–06 menjadi bahan adaptasi sesuai topik. Nomor lama tetap dipakai di aplikasi. |
 | P6 · Pilot The Classroom | Frontend Engineering | [Live Search lengkap](http://localhost:3000/prototype/director/07/) dan [singkat](http://localhost:3000/prototype/director/07/?cut=short) menjadi contoh format mengajar. |
-| P7 · Kelas System Design | Prototipe visual EP 00 | Director ID `sd-00` · [Lengkap 04:00](http://localhost:3000/prototype/director/sd-00/) dan [singkat 01:00](http://localhost:3000/prototype/director/sd-00/?cut=short). ID `00` tetap memutar trailer lama. |
+| P7 · Kelas System Design | Kelas percontohan EP 00 | Director ID `sd-00` · [Lengkap 09:33](http://localhost:3000/prototype/director/sd-00/) dan [singkat 01:00](http://localhost:3000/prototype/director/sd-00/?cut=short). ID `00` tetap memutar trailer lama. |
 
 ## 2. Standar visual yang sudah disepakati
 
@@ -176,7 +176,7 @@ aksi, misalnya “Save”, “Find Product”, atau “Send Results”. Pastikan
 
 #### Hubungkan setiap episode dengan rancangan sistem
 
-1. **Tunjuk posisi kita.** Sebutkan kelas dan masalah yang tersisa dari percobaan sebelumnya. Buka peta terakhir Vision Store dan sorot bagian yang akan diuji. EP 00 membuka kelas dengan definisi sederhana, masalah pembeli, dan peta tujuan belajar. Pada episode berikutnya, sorot posisi materi hari ini di peta itu.
+1. **Kenalkan konteks sebelum konsep dan demonstrasi.** Jelaskan dulu apa yang akan dipelajari, aplikasi apa yang dipakai, dan apa yang ingin dilakukan penggunanya. Di EP 00, kenalkan Vision Store sebagai toko sepatu online yang akan dipakai sepanjang kelas. Tunjukkan pengalaman pembeli di HP, lalu perlihatkan gambaran sistem dan tujuan belajar sebelum membahas definisi System Design. Di episode berikutnya, cukup ingatkan aktivitas pembeli yang relevan dan sorot bagian peta yang akan diuji.
 2. **Nyatakan keputusan yang akan dipelajari.** Contoh untuk EP 08, “Kemarin kita hitung berapa orang yang datang saat promo. Sekarang, kita perlu satu server yang lebih kuat atau beberapa server?”
 3. **Uji satu perubahan.** Pakai beban dan satuan yang sama. Minta kelas memprediksi hasil. Perlihatkan perubahan pada waktu tunggu, data, biaya, atau dampak kegagalan.
 4. **Pertahankan pilihan.** Tanyakan kapan solusi layak dipakai dan kapan sistem yang lebih sederhana sudah cukup. Tambahkan komponen ke peta hanya setelah kebutuhan dan akibatnya terlihat.
@@ -184,6 +184,7 @@ aksi, misalnya “Save”, “Find Product”, atau “Send Results”. Pastikan
 
 #### Pedoman narasi
 
+- Pisahkan definisi umum dari contoh di narasi dan papan. Gunakan “pengguna” saat membahas kebutuhan secara umum. Setelah menyebut Vision Store, perjelas perannya dengan “Andi sebagai pembeli” atau “Sarah sebagai pengelola toko”. Tandai keputusan khusus dengan “di Vision Store” dan angka ilustrasi dengan “di simulasi ini”.
 - Buka dengan masalah yang terasa dekat. Peragakan sendiri di satu objek utama. Minta penonton menebak sebelum memperlihatkan hasil.
 - Pakai kalimat yang nyaman diucapkan, seperti “Coba perhatiin harga di HP Andi.” Gunakan “udah”, “ngirim” atau “nurunin” saat wajar. Pertahankan istilah umum seperti server, request, response dan database.
 - Jelaskan tindakan lebih dulu. Saat istilah dikenalkan, munculkan bubble beserta arti pendek dan ikon, tahan sekitar dua detik lalu pindahkan ke koleksi. Pakai denting koin sekali saat muncul.
@@ -315,7 +316,7 @@ Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan si
 
 ## 5. Urutan produksi terdekat
 
-1. **System Design EP 00 · What is System Design?** Tinjau [konsep dan naskah](docs/episodes/system-design/00-what-is-system-design.md) serta [versi singkat](docs/episodes/system-design/00-peta-kelas.md) bersama [prototipe visual](http://localhost:3000/prototype/director/sd-00/). Gunakan tujuh scene untuk mengenalkan System Design, menunjukkan alasan mempelajarinya, membuka peta besar, menelusuri tujuh chapter, menguji satu keputusan di Vision Store, merangkum kemampuan yang dituju, lalu memulai dari satu klik. Saat uji baca, cek apakah pemula bisa menjelaskan kenapa menonaktifkan satu tombol belum cukup untuk menjaga stok bersama. Mekanisme teknisnya masuk EP 20.
+1. **System Design EP 00 · What is System Design?** Tinjau [konsep dan naskah](docs/episodes/system-design/00-what-is-system-design.md) serta [versi singkat](docs/episodes/system-design/00-peta-kelas.md) bersama [prototipe visual](http://localhost:3000/prototype/director/sd-00/). Kenalkan Vision Store dari sisi pembeli, mulai dari katalog sampai pembayaran. Perlihatkan peta sistem, jelaskan tujuan kelas, lalu bahas arti System Design. Ikuti satu pesanan, buka request, lalu tunjukkan asal nomor pesanan. Jalankan checkout dua kali dengan beban yang sama. Ajak penonton memprediksi hasilnya saat worker berhenti, lalu perlihatkan bukti di HP dan antrean. Hubungkan eksperimen ini dengan tujuh chapter. Tutup dengan latihan stok, rangkuman cara menilai rancangan, dan satu klik menuju EP 01. Saat uji baca, cek apakah pemula bisa menjelaskan kenapa konfirmasi pesanan lebih cepat walau durasi kirim email tetap sama.
 2. **EP 01–04 · Ikuti satu klik.** Gunakan satu produk yang sama untuk mengenalkan client dan server, perjalanan melalui internet, pertukaran data lewat API, lalu database. Mulai setiap episode dengan menyorot bagian yang sudah dikenal.
 3. **EP 05–07 · Ukur kebutuhan.** Ubah harapan pembeli menjadi target, ukur waktu tunggu dan kapasitas, lalu hitung beban promo. Bedakan rata-rata dan lonjakan sebelum membandingkan pilihan scaling di EP 08.
 4. **Chapter 2–7.** Ikuti urutan [silabus](docs/kurikulum.md). Di akhir tiap chapter, simpan peta arsitektur terakhir, asumsi, hasil percobaan, dan masalah berikutnya sebagai awal chapter selanjutnya.
@@ -326,7 +327,7 @@ Ini rencana pemakaian ulang. Aplikasi, nama berkas naskah, dan URL OBS masih men
 
 | Sumber di Director | Tujuan kurikulum | Bagian yang dipakai ulang |
 |---|---|---|
-| [00 · Trailer](docs/episodes/00-kenapa-system-design.md) | System Design EP 00 dan 20 | Konflik stok membuka kelas. Percobaan perbaikan masuk ke pembahasan konkurensi. |
+| [00 · Trailer](docs/episodes/00-kenapa-system-design.md) | System Design EP 00 dan 20 | Latihan stok di EP 00 membuka pertanyaan tentang konkurensi. Pembahasan teknisnya masuk EP 20. |
 | [01 · Satu klik](docs/episodes/01-kamu-klik-website.md) | System Design EP 01 | Perjalanan satu request dan response. Simpan contoh harga untuk perbandingan di EP 12. |
 | [02 · Kapasitas](docs/episodes/02-satu-server.md) | System Design EP 06–08 | Ukur antrean dan waktu proses, perkirakan kapasitas, lalu uji scaling. |
 | [03 · Load Balancer](docs/episodes/03-load-balancer.md) | System Design EP 09 | Pembagian beban dan health check. |
@@ -338,7 +339,7 @@ Ini rencana pemakaian ulang. Aplikasi, nama berkas naskah, dan URL OBS masih men
 
 ### Inventaris simulasi dan naskah berdasarkan ID Director
 
-- **sd-00 · Orientasi System Design.** Di [Director](http://localhost:3000/prototype/director/sd-00/), pilih beat 03.1 untuk membuka [peta lengkap](app/prototype/director/OrientationMap.tsx), 04.1–04.7 untuk tur tujuh chapter, 05.1–05.3 untuk percobaan tombol pesan, dan 07.2 untuk kembali ke satu HP dan server. [Panggung](app/prototype/director/OrientationStage.tsx) memakai [waktu narasi dan efek](app/prototype/director/orientation.ts) bersama untuk 16:9 dan 9:16. Kamera YouTube tetap di kanan bawah selama tujuh scene.
+- **sd-00 · Orientasi System Design.** Di [Director](http://localhost:3000/prototype/director/sd-00/), pilih 01.2 untuk tur toko di HP, 01.3 untuk [peta lengkap](app/prototype/director/OrientationMap.tsx), 02.4–02.8 untuk [membedah request dan response](app/prototype/director/OrderLab.tsx), dan 03.1–03.12 untuk [eksperimen email](app/prototype/director/MailLab.tsx). Beri penonton waktu menjawab di 03.2, 03.9, 05.3 dan 06.1. Tur tujuh chapter dimulai di 04.1, latihan stok di 05.1, rangkuman di 06.1 dan pengantar EP 01 di 07.1. Versi singkat fokus pada eksperimen email. [Panggung](app/prototype/director/OrientationStage.tsx) memakai [waktu narasi dan efek](app/prototype/director/orientation.ts) bersama untuk 16:9 dan 9:16. Kamera YouTube tetap di kanan bawah selama tujuh scene.
 
 - **00 · Trailer channel.** [Lengkap 02:00](http://localhost:3000/prototype/director/00/) dan [singkat 00:45](http://localhost:3000/prototype/director/00/?cut=short). Buka dengan konflik stok terakhir, ajak penonton menyusun peta Vision Store, lalu tunjukkan hasil perubahan aturan stok. Tutup dengan tombol View Catalog. Lihat [naskah](docs/episodes/00-kenapa-system-design.md).
 - **Progres serial.** Gunakan [Architecture](app/prototype/director/Architecture.tsx) sebagai peta bersama. Level 0 menampilkan satu jalur pesanan. Level 1–5 memperkenalkan penambahan server, load balancer, cache, antrean notifikasi, dan pengalihan saat server gagal. Gunakan mode overview untuk menunjukkan komponen yang sudah dipelajari. Level menunjukkan urutan konsep di trailer, terpisah dari nomor episode.

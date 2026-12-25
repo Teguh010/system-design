@@ -2,7 +2,7 @@ import { Ground, Rack } from '../Art';
 import { Splitter } from './Architecture';
 import { amber, cyan, Database, mint, Phone, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
-import { chapters, lessons, links, nodes, trip, type Part, type Link } from './orientation';
+import { chapters, lessons, links, mapAt, nodes, trip, type Part, type Link } from './orientation';
 
 type Point = [number, number];
 type Layout = Record<Part, Point>;
@@ -30,10 +30,10 @@ export function Server() {
 }
 
 function Shopper({ id }: { id: string }) {
-  if (!['03.2','04.1','04.4','04.5'].includes(id)) return <CatalogPhone />;
+  if (!['01.7','04.1','04.4','04.5'].includes(id)) return <CatalogPhone />;
   const lost = id === '04.5';
   const price = id === '04.1';
-  const arrival = price ? 8.7 + trip : lost ? 4 + trip : id === '04.4' ? 2 + trip : 8 + trip;
+  const arrival = lessons[id]!.find(step => step[2] === 'entry' && step[3])![0] + trip;
   return (
     <PhoneFrame focus>
       <g transform="translate(0 -40)"><Sneaker /></g>
@@ -44,7 +44,7 @@ function Shopper({ id }: { id: string }) {
       <Reveal at={arrival} rise={0}>
         <rect x="-116" width="232" y="25" height="97" fill={lost ? red : mint} rx="14" />
         <text y="86" fill="#052331" fontSize={price ? 54 : 35} fontWeight="700">
-          {price ? '$100' : lost ? 'Retry' : 'Confirmed'}
+          {price ? '$100' : lost ? 'Retry' : '#101'}
         </text>
         {lost && <circle cy="76" r="8" stroke={amber} strokeWidth="9" fill="none" opacity="0">
           <animate attributeName="r" from="7" to="110" begin="7s" dur=".7s" />
@@ -107,19 +107,19 @@ function pathFor(key: Link, portrait: boolean, reverse = false) {
 }
 
 function Header({ chapter, id, x, portrait }: { chapter: number; id: string; x: number; portrait: boolean }) {
-  const showSteps = chapter > 0 || id === '03.3';
-  const title = chapters[chapter - 1] ?? (id === '03.3' ? '7 chapters' : 'Vision Store');
+  const showSteps = chapter > 0;
+  const title = chapters[chapter - 1] ?? (id === '03.12' ? 'Order confirmation' : 'Vision Store');
   return (
     <g transform={`translate(${x} 0)`}>
-      <text y="39" fontSize="18" fill={cyan} letterSpacing="3">
+      <text visibility={portrait ? 'hidden' : 'visible'} y="39" fontSize="18" fill={cyan} letterSpacing="3">
         {chapter ? `CHAPTER   0${chapter}   /   07` : 'SYSTEM OVERVIEW'}
       </text>
-      <text y="86" fontWeight="700" fontSize={portrait ? 32 : 39}>{title}</text>
+      <text y={portrait ? 112 : 86} fontWeight="700" fontSize={portrait ? 32 : 39}>{title}</text>
       {showSteps && Array.from({ length: 7 }, (_, i) => (
-        <g key={i} transform={`translate(${(i - 3) * 47} 110)`}>
-          <Reveal at={chapter ? 0 : 3.1 + .17 * i} rise={chapter ? 0 : 4}>
+        <g key={i} transform={`translate(${(i - 3) * 47} ${portrait ? 134 : 110})`}>
+          <Reveal at={chapter === 1 ? .25 + .17 * i : 0} rise={chapter === 1 ? 4 : 0}>
             <rect x="-18" y="-3" width="36" height="6" rx="3"
-              fill={chapter === i + 1 ? amber : i < chapter || !chapter ? cyan : '#244654'} />
+              fill={chapter === i + 1 ? amber : i < chapter ? cyan : '#244654'} />
           </Reveal>
         </g>
       ))}
@@ -138,7 +138,7 @@ function Status({ label, at, ink = amber }: { label: string; at: number; ink?: s
 }
 
 function ChapterDetail({ chapter, part }: { chapter: number; part: Part }) {
-  if (chapter === 1 && part === 'stock') return <Status at={5} label="$100" ink={mint} />;
+  if (chapter === 1 && part === 'stock') return <Status at={8 + trip} label="$100" ink={mint} />;
   if (chapter === 2 && part === 'hub') return (
     <g transform="translate(0 -74)">
       {Array.from({ length: 12 }, (_, i) => (
@@ -225,7 +225,7 @@ export function OrientationMap({ id, portrait }: { id: string; portrait: boolean
   const layout = portrait ? tall : wide;
   const chapter = id.startsWith('04.') ? Number(id.slice(3)) : 0;
   const steps = lessons[id] ?? [];
-  const open = id === '03.1';
+  const open = id === '01.3';
   const focus = id === '07.1' || id === '07.2';
   const active = new Set<Part>();
   for (const [, , edge] of steps) if (edge) links[edge].forEach(part => active.add(part));
@@ -237,9 +237,9 @@ export function OrientationMap({ id, portrait }: { id: string; portrait: boolean
         const lit = steps.some(step => step[2] === key);
         return (
           <g key={key} opacity={open ? 0 : lit ? .72 : steps.length && chapter !== 7 ? .13 : .52}>
-            {open && <animate attributeName="opacity" from="0" to=".52" begin="2.1s" dur="1.8s" fill="freeze" />}
+            {open && <animate attributeName="opacity" from="0" to=".52" begin={mapAt(nodes.indexOf(links[key][1]))+'s'} dur=".7s" fill="freeze" />}
             {focus && <animate attributeName="opacity" from=".52" to={key === 'entry' || key === 'read' ? '.9' : '.09'}
-              begin={id === '07.1' ? '3s' : '0s'} dur={id === '07.1' ? '1.1s' : '.01s'} fill="freeze" />}
+              begin={id === '07.1' ? '6s' : '0s'} dur={id === '07.1' ? '1.1s' : '.01s'} fill="freeze" />}
             <path d={pathFor(key, portrait)} stroke={lit ? cyan : '#54b5c5'} strokeWidth={lit ? 3 : 2} strokeDasharray="7 7" fill="none" />
           </g>
         );
@@ -264,8 +264,8 @@ export function OrientationMap({ id, portrait }: { id: string; portrait: boolean
         return (
           <g key={part} transform={`translate(${layout[part].join(' ')}) scale(${scale})`} opacity={dim ? .24 : 1}>
             {focus && !main && <animate attributeName="opacity" from="1" to=".16"
-              begin={id === '07.1' ? '3s' : '0s'} dur={id === '07.1' ? '1s' : '.01s'} fill="freeze" />}
-            <Reveal at={open ? 1.6 + i * .37 : 0} rise={open ? 20 : 0}>
+              begin={id === '07.1' ? '6s' : '0s'} dur={id === '07.1' ? '1s' : '.01s'} fill="freeze" />}
+            <Reveal at={open ? mapAt(i) : 0} rise={open ? 20 : 0}>
               {steps.map(([at, , edge, direction]) => {
                 if (!edge || direction === 'failed' || links[edge][direction ? 0 : 1] !== part) return null;
                 return <circle key={at} r="55" stroke={direction ? mint : cyan} fill="none" strokeWidth="4" opacity="0">

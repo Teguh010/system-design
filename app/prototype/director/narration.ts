@@ -14,13 +14,16 @@ export function phrasesFor(beat: Beat, cut: Cut, term: Term | undefined) {
   const anchors = cut.marks?.[beat.id] ?? [];
   const cuts = [{ index: 0, at: 0 }];
   const end = beat.seconds - (cut.pauses?.[beat.id] ?? 0);
-  if (term) {
-    const index = text.toLowerCase().indexOf(term.name.toLowerCase());
-    if (index > 0) cuts.push({ index, at: term.at });
-  }
   for (const [word, at] of anchors) {
     const index = text.indexOf(word);
     if (index > cuts.at(-1)!.index) cuts.push({ index, at });
+  }
+  if (term) {
+    const index = text.toLowerCase().indexOf(term.name.toLowerCase());
+    if (index > 0 && !cuts.some(cut => cut.index === index)) {
+      cuts.push({ index, at: term.at });
+      cuts.sort((a, b) => a.index - b.index);
+    }
   }
   cuts.push({ index: text.length, at: end });
   // Distribute the rest of the spoken sentences between the fixed visual cues.

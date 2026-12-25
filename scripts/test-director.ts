@@ -4,17 +4,41 @@ import test from 'node:test';
 import { initial, parseEpisode, position } from '../app/prototype/director/episode.ts';
 import { camera, presentationFor } from '../app/prototype/director/hybrid.ts';
 import { recordingTimeline, stepRecording } from '../app/prototype/director/recording.ts';
+import { orientation } from '../app/prototype/director/orientation.ts';
+import { phrasesFor } from '../app/prototype/director/narration.ts';
 
 const script = readFileSync(new URL('../docs/episodes/01-kamu-klik-website.md', import.meta.url), 'utf8');
 const beats = parseEpisode(script);
 test('all teaching cues use one camera layout in landscape and retain their portrait layouts', () => {
   const lesson = readFileSync(new URL('../docs/episodes/system-design/00-what-is-system-design.md', import.meta.url), 'utf8');
   const shots = parseEpisode(lesson);
-  assert.deepEqual([...new Set(shots.map(beat => presentationFor(beat, true)))], ['Instructor', 'Hybrid', 'Visual']);
+  assert.deepEqual(new Set(shots.map(beat => presentationFor(beat, true))), new Set(['Instructor', 'Hybrid', 'Visual']));
   assert.ok([...shots, ...beats].every(beat => presentationFor(beat, false) === 'Hybrid'));
   assert.equal(camera.width / 1280, 0.2);
   assert.equal(camera.width / camera.height, 16 / 9);
   assert.equal(1280 - camera.x - camera.width, 720 - camera.y - camera.height);
+});
+test('EP 00 narration, pauses and sound cues fit both cuts', () => {
+  const read = (file: string) => readFileSync(new URL('../docs/episodes/' + file, import.meta.url), 'utf8');
+  const full = parseEpisode(read(orientation.full.file), undefined, orientation.full);
+  const short = parseEpisode(read(orientation.short.file), full, orientation.short);
+  for (const shots of [full, short]) {
+    const cut = shots === full ? orientation.full : orientation.short;
+    for (const beat of shots) {
+      const term = shots === full ? orientation.terms.find(t => t.shot === beat.shot) : undefined;
+      const phrases = phrasesFor(beat, cut, term);
+      const end = beat.seconds - (cut.pauses?.[beat.id] ?? 0);
+      assert.equal(phrases.map(p => p.words).join(''), beat.speech);
+      for (const [word, at] of cut.marks?.[beat.id] ?? []) {
+        assert.ok(phrases.some(p => p.words.startsWith(word) && p.start === at), beat.id + ' ' + word);
+      }
+      assert.ok(phrases.every((p, i) => p.start < end && (!i || p.start > phrases[i - 1]!.start)), beat.id);
+      const sounds = shots === full ? orientation.sounds : orientation.shortSounds!;
+      for (const [at, sound, duration = 0] of sounds[beat.shot]!) {
+        assert.ok(at + duration <= beat.seconds, beat.id + ' ' + sound);
+      }
+    }
+  }
 });
 test('the pilot contains only timed narration and separate operator cues', () => {
   assert.equal(new Set(beats.map((b) => b.scene)).size, 12);

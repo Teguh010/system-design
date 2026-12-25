@@ -1,0 +1,152 @@
+import { Ground } from '../Art';
+import { Database, PhoneFrame, Sneaker, amber, cyan, mint, white } from './Objects';
+import { Server } from './OrientationMap';
+import { Reveal } from './Motion';
+
+const headings = [
+  'Vision One', 'Orders', 'Where is stock stored?', 'Place Order', 'Inside the request',
+  'Who knows the stock?', 'Record the order', 'Return the order number', 'One order · two views',
+];
+
+function Packet({ from, to, at, duration, hold = false }: {
+  from: number; to: number; at: number; duration: number; hold?: boolean;
+}) {
+  const color = to > from ? cyan : mint;
+  return <g opacity="0">
+    <set attributeName="opacity" to="1" begin={at+'s'} dur={hold ? 'indefinite' : duration+'s'} />
+    <animateTransform attributeName="transform" type="translate" from={from+' 0'} to={to+' 0'}
+      begin={at+'s'} dur={duration+'s'} fill="freeze" />
+    <circle r="33" opacity=".13" fill={color} />
+    <path d="M-20 -11L0 -22L20 -11V11L0 22L-20 11ZM-20 -11L0 0L20 -11M0 0V22"
+      fill="#083141" stroke={color} strokeWidth="3" />
+  </g>;
+}
+
+function Request({ step }: { step: number }) {
+  const open = step >= 5;
+  const before = step === 5;
+  const at = (time: number) => before ? time : 0;
+  return <g>
+    {step === 4 && <g>
+      <set attributeName="visibility" to="hidden" begin="7.5s" fill="freeze" />
+      <text y="10" fontSize="32" fill={cyan}>Place Order → Server</text>
+    </g>}
+    {step === 4 && <Reveal at={7.5}>
+      <text y="10" fontSize="34" fill={cyan}>HTTP request · paused</text>
+    </Reveal>}
+    {open && <>
+      <text x="-398" y="-52" textAnchor="start" fontSize="23" fill={cyan}>HTTP request</text>
+      <Reveal at={at(3.7)}>
+        <rect x="-151" y="-82" width="100" height="43" rx="9" fill="#124658" />
+        <text x="-101" y="-51" fontSize="28" fontWeight="700" fill={cyan}>POST</text>
+      </Reveal>
+      <Reveal at={at(4.5)}><text x="-27" y="-51" textAnchor="start" fontSize="31">/orders</text></Reveal>
+      {['product', 'size', 'quantity'].map((key,i) => <g key={key} transform={`translate(${(i-1)*269} 17)`}>
+        <Reveal at={at([9.1,10.6,12][i]!)}>
+          <rect x="-124" y="-42" width="248" height="87" rx="11" fill="#0a2a38" stroke="#295360" />
+          <text y="-10" fontSize="22" fill={cyan}>{key}</text>
+          <text y="27" fontSize="29" fontWeight="700">{['V1','42','1'][i]}</text>
+        </Reveal>
+      </g>)}
+      {step === 6 && <Reveal at={3}>
+        <text y="93" fontSize="22" fill={amber}>Stock comes from the database</text>
+      </Reveal>}
+    </>}
+  </g>;
+}
+
+function StockRecord({ step }: { step: number }) {
+  const writing = step === 7;
+  return <g>
+    <Ground radius={128} active />
+    <Database open={false} price="" />
+    <Reveal at={step === 3 ? 9 : 0} rise={0}>
+      <rect x="-135" y="-118" width="270" height="139" rx="13" fill="#061c27" stroke={cyan} strokeWidth="2" />
+      <text y="-82" fontSize="24" fill={cyan}>V1 · EU 42</text>
+      {step <= 7 && <text y="-38" fill={amber} fontSize="31">
+        {writing && <set attributeName="visibility" to="hidden" begin="5.7s" fill="freeze" />}
+        Stock · 1
+      </text>}
+      {step >= 7 && <>
+        <Reveal at={writing ? 5.7 : 0} rise={0}><text y="-38" fontSize="31">Stock · 0</text></Reveal>
+        <Reveal at={writing ? 8.8 : 0} rise={0}><text y="1" fontSize="25" fill={mint}>Order #101</text></Reveal>
+      </>}
+      {step === 6 && <rect x="-140" y="-123" width="280" height="149" rx="16" fill="none" stroke={amber} strokeWidth="5" opacity="0">
+        <animate attributeName="opacity" begin="8.4s" values="0;1;.3;1" dur="1.3s" fill="freeze" />
+      </rect>}
+    </Reveal>
+  </g>;
+}
+
+export function OrderLab({ id, portrait }: { id: string; portrait: boolean }) {
+  const step = Number(id.split('.')[1]);
+  const pending = step >= 4 && step < 9;
+  const returning = step === 8;
+  const note: [number, string][] = [
+    [6.8, 'Vision One · V1'], [3, 'Receives and processes requests'], [8.2, 'Inventory · stock by size'],
+    [0,''], [0,''], [0,''], [8.8, '1 pair reserved · order #101'], [7.1, 'HTTP response · order #101'], [3, 'Order #101 · saved in the database'],
+  ];
+  const [at,label] = note[step-1]!;
+  const section: Record<number, string> = { 2: 'SERVER', 3: 'DATA', 8: 'RESPONSE', 9: 'ORDER #101' };
+  return <>
+    <g transform={portrait ? 'translate(345 146)' : 'translate(640 97)'}>
+      <text y="-32" fontSize="18" letterSpacing="4" fill={cyan}>VISION STORE  /  CHECKOUT</text>
+      <text y="17" fontSize={portrait ? 33 : 40} fontWeight="700">{headings[step-1]}</text>
+    </g>
+    <g transform={portrait ? 'translate(345 423) scale(.55)' : 'translate(640 285)'}>
+      {step >= 2 && <Reveal at={step === 2 ? .5 : 0} rise={0}>
+        <path d="M-360 0H-112" stroke={cyan} strokeWidth="3" strokeDasharray="8 7" opacity=".54" />
+        <g transform="scale(1.46)"><Server /></g>
+        <text y="151" fontSize="28">Orders · Server</text>
+      </Reveal>}
+      {step >= 3 && <Reveal at={step === 3 ? .4 : 0} rise={0}>
+        <path d="M110 0H293" stroke={cyan} strokeWidth="3" strokeDasharray="8 7" opacity=".54" />
+        <g transform="translate(445 31)"><StockRecord step={step} /></g>
+        <Reveal at={step === 3 ? 8.2 : 0} rise={0}><text x="445" y="151" fontSize="28">Database</text></Reveal>
+      </Reveal>}
+      <g transform="translate(-468 9) scale(.75)">
+        {step === 9 && <animate attributeName="opacity" from="1" to=".18" begin="6.3s" dur=".65s" fill="freeze" />}
+        <PhoneFrame focus>
+          <text y="-86" fontSize="26">Vision One</text>
+          <g transform="translate(0 -18)"><Sneaker /></g>
+          <text y="68" fontSize="26" fill={amber}>EU 42 · 1 pair</text>
+          <rect x="-117" y="92" width="234" height="63" rx="12" fill="#0b3545" stroke={cyan} />
+          {step < 5 && <text y="132" fontSize="26" fill={cyan}>
+            {step === 4 && <set attributeName="visibility" to="hidden" begin="1.5s" fill="freeze" />}Place Order
+          </text>}
+          {pending && <g><Reveal at={step === 4 ? 1.5 : 0} rise={0}>
+            {returning && <set attributeName="visibility" to="hidden" begin="8.3s" fill="freeze" />}
+            <text y="132" fontSize="25" fill={amber}>Sending…</text>
+          </Reveal></g>}
+          {step >= 8 && <Reveal at={returning ? 8.3 : 0} rise={0}>
+            <text y="132" fontSize="30" fontWeight="700" fill={mint}>Order #101</text>
+          </Reveal>}
+        </PhoneFrame>
+      </g>
+      {step >= 4 && step <= 6 && <Packet from={step === 4 ? -350 : -230} to={-230} at={step === 4 ? 4 : 0} duration={step === 4 ? 1.35 : .01} hold />}
+      {step === 7 && <>
+        <Packet from={-230} to={-85} at={.1} duration={1} />
+        <Packet from={86} to={298} at={1.7} duration={1.1} />
+      </>}
+      {returning && <>
+        <Packet from={296} to={87} at={.1} duration={1.1} />
+        <Packet from={-92} to={-358} at={3} duration={5.3} />
+      </>}
+    </g>
+    <g transform={portrait ? 'translate(345 822) scale(.74)' : 'translate(510 589)'}>
+      <rect x="-445" y="-100" width="890" height="208" rx="23" fill="#061821" stroke="#235464" strokeWidth="2" />
+      {step >= 4 && step <= 6 ? <Request step={step} /> :
+        step === 1 ? <>
+          <Reveal at={3.4}><text y="-58" fontSize="24" letterSpacing="3" fill={cyan}>CLIENT</text></Reveal>
+          <Reveal at={at}><text y="-16" fontSize="34" fill={cyan}>{label}</text></Reveal>
+          <Reveal at={7.9}><text y="40" fontSize="30">Size 42 · Quantity 1</text></Reveal>
+        </> : step === 7 ? <>
+          <text y="-20" fontSize="28" fill={cyan}>Check stock → reserve → record</text>
+          <Reveal at={at}><text y="42" fontSize="31" fill={mint}>{label}</text></Reveal>
+        </> : <>
+          <text y="-27" fontSize="23" letterSpacing="3" fill={cyan}>{section[step]}</text>
+          <Reveal at={at}><text y="34" fontSize="32" fill={step >= 8 ? mint : white}>{label}</text></Reveal>
+        </>}
+    </g>
+  </>;
+}

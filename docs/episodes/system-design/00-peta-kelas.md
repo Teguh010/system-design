@@ -1,53 +1,45 @@
-# System Design · EP 00 · Satu tombol, dua pembeli
+# System Design · EP 00 · Haruskah pembeli menunggu email?
 
-**Versi singkat · Prototipe visual** · 01:00 · 4 scene · 9 beat · [Buka di Director](http://localhost:3000/prototype/director/sd-00/?cut=short) · [Naskah lengkap](00-what-is-system-design.md)
+**The Classroom · Versi singkat** · 01:00 · 3 scene · 8 beat · YouTube 16:9 Hybrid
 
-Pembuka mandiri untuk Shorts, Reels, dan TikTok. Angka dalam kurung siku mengacu pada shot naskah lengkap. Baca hanya kutipan.
+[Director](http://localhost:3000/prototype/director/sd-00/?cut=short) · [Silabus](../../kurikulum.md) · [Panduan produksi](../../../PLAN.md) · [Naskah lengkap](00-what-is-system-design.md)
 
-## 01 · Coba jadi perancangnya · 00:00–00:06
+Baca hanya kutipan. Jalankan dua simulasi untuk pesanan yang sama. Waktu simpan satu detik dan waktu kirim empat detik adalah ilustrasi. Waktu jaringan dan pencatatan tugas diabaikan. Nomor pesanan mengonfirmasi pencatatan pesanan, bukan keberhasilan pembayaran.
 
-**01.1 · 00:00 · 6 detik** [01.1] [Instructor] — Tatap lensa. Ajak penonton menilai satu ide.
+## 01 · Dua rancangan checkout · 00:00–00:22
 
-> Kalau tombol pesan cuma bisa dipencet sekali, apa pesanan pasti aman?
+**01.1 · 00:00 · 7 detik** [01.1] [Instructor] — Tatap kamera. Tunjuk nomor pesanan dan email.
 
-## 02 · Satu pasang, dua pembeli · 00:06–00:18
+> Saya pesan sepatu di Vision Store. Apa saya harus nunggu email dulu buat lihat nomor pesanan?
 
-**02.1 · 00:06 · 6 detik** [02.1] [Hybrid] — Tunjuk satu pasang, lalu dua HP.
+**01.2 · 00:07 · 7 detik** [03.1] [Visual] — Tunjuk satu detik dan empat detik.
 
-> Sepatu ini tinggal sepasang. Andi sama Alex mau beli ukuran yang sama.
+> Anggap nyimpen pesanan butuh satu detik. Ngirim emailnya butuh empat detik.
 
-**02.2 · 00:12 · 6 detik** [02.2] [Hybrid] — Tahan dua konfirmasi. Lingkari kotak sepatu.
+**01.3 · 00:14 · 8 detik** [03.3] [Visual] — Ikuti dua baris sampai detik kelima.
 
-> Dua-duanya berhasil pesan. Padahal tokonya cuma punya satu pasang buat dikirim.
+> Mulai. Pesanannya udah masuk, tapi kita tunggu emailnya dulu. Total, lima detik sampai nomor pesanan muncul.
 
-## 03 · Uji tombolnya · 00:18–00:39
+## 02 · Ubah urutannya · 00:22–00:38
 
-**03.1 · 00:18 · 7 detik** [05.1] [Visual] — Ulangi simulasi. Nonaktifkan tombol setelah satu ketukan.
+**02.1 · 00:22 · 8 detik** [03.5] [Visual] — Tunjuk kartu tugas saat masuk Queue.
 
-> Coba saya matiin tombolnya begitu Andi pencet. Sekarang dia nggak bisa pencet lagi.
+> Sekarang server masukin tugas kirim email ke antrean. Program lain yang ngambil tugas itu dan ngirim emailnya.
 
-**03.2 · 00:25 · 7 detik** [05.2] [Visual] — Tunjuk HP Alex. Sisakan dua detik untuk jawaban.
+**02.2 · 00:30 · 8 detik** [03.7] [Visual] — Tunjuk nomor di HP sebelum email selesai.
 
-> Tapi coba lihat HP Alex. Tombolnya masih bisa dipencet, kan?
+> Mulai. Nah, baru satu detik, nomor pesanan udah muncul. Emailnya tetap selesai di detik kelima.
 
-**03.3 · 00:32 · 7 detik** [05.3] [Visual] — Satukan dua jalur pada satu catatan stok.
+## 03 · Giliran kalian · 00:38–01:00
 
-> Masing-masing cuma pencet sekali. Toko tetap harus mastiin sepatunya nggak terjual dua kali.
+**03.1 · 00:38 · 7 detik** [03.9] [Hybrid] — Beri dua detik untuk menebak.
 
-## 04 · Apa itu System Design? · 00:39–01:00
+> Kalau program pengirim emailnya berhenti, apa pembeli masih dapat nomor pesanan?
 
-**04.1 · 00:39 · 7 detik** [03.1] [Visual] — Buka peta Vision Store. Pertahankan satu jalur terang agar mudah diikuti.
+**03.2 · 00:45 · 8 detik** [03.10] [Visual] — Tunjuk nomor di HP dan antrean.
 
-> Nah, merancang cara bagian-bagian aplikasi ini kerja bareng namanya System Design.
+> Iya. Tugasnya nunggu di antrean. Begitu programnya jalan lagi, baru emailnya dikirim.
 
-**04.2 · 00:46 · 7 detik** [07.1] [Visual] — Sorot jalur utama dan redupkan sisanya.
+**03.3 · 00:53 · 7 detik** [03.11] [Hybrid] — Bandingkan waktu tunggu dan tanggung jawab baru.
 
-> Di kelas ini kita belajar merancang toko yang tetap jalan saat promo besar.
-
-**04.3 · 00:53 · 7 detik** [07.2] [Visual] — Sisakan HP dan server. Akhiri di “View Catalog”.
-
-> Kita mulai dari satu klik. Dari mana HP Andi tahu harga sepatu?
-
-## Catatan untuk produksi
-
-Di YouTube 16:9, kamera tetap di kanan bawah sepanjang episode. Jeda dua detik di akhir 03.2 sudah termasuk dalam durasi. Versi singkat mengajak penonton mencoba satu keputusan desain. Peta tujuh bab dijelaskan di versi lengkap.
+> Di contoh ini, pembeli lebih cepat dapat konfirmasi. Sekarang kita perlu mantau waktu tunggu di antrean.
