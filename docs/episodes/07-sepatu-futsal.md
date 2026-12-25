@@ -1,10 +1,10 @@
 # Episode 07 · Cari sepatu lari, kok muncul sepatu futsal?
 
-The Classroom · 01:00 · Instructor 00:06 · Visual 00:42 · Hybrid 00:12
+The Classroom · 01:00 · YouTube 16:9 · Hybrid sepanjang episode
 
 ## 01 · Kalian yang tentukan · 00:00–00:06
 
-**01.1 · 00:00 · 6 detik** [01.1] [Instructor] — Kamera penuh. Ajak penonton memutuskan.
+**01.1 · 00:00 · 6 detik** [01.1] [Instructor] — Tatap lensa. Ajak penonton memutuskan.
 
 > Saya cari sepatu lari. Kok muncul sepatu futsal? Coba kalian cari salahnya.
 
@@ -32,7 +32,7 @@ The Classroom · 01:00 · Instructor 00:06 · Visual 00:42 · Hybrid 00:12
 
 ## 03 · Giliran kalian · 00:48–01:00
 
-**03.1 · 00:48 · 6 detik** [09.1] [Hybrid] — Kamera di bawah untuk 9:16. Sisakan dua detik untuk menjawab.
+**03.1 · 00:48 · 6 detik** [09.1] [Hybrid] — Tatap lensa. Sisakan dua detik untuk menjawab.
 
 > Kalau saya kosongin pencariannya, balasan lama boleh muncul?
 

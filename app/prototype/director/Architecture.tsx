@@ -11,7 +11,7 @@ const names: Record<Part, string> = {
 };
 const wide: Record<Part, Point> = {
   phone: [113, 374], balancer: [348, 374], a: [620, 258], b: [620, 503],
-  cache: [925, 200], queue: [925, 556], db: [1140, 374],
+  cache: [925, 200], queue: [880, 556], db: [1140, 374],
 };
 const tall: Record<Part, Point> = {
   phone: [340, 265], balancer: [340, 460], a: [167, 666], b: [513, 666],

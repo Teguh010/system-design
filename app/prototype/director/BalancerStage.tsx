@@ -221,10 +221,10 @@ function Fork({ id, tall, short }: Shot) {
   const failed = id.startsWith('05.');
   const cart = id.startsWith('07.');
   const packets = packetsFor(id, short);
-  const spread = tall ? 158 : 327;
+  const spread = tall ? 158 : 248;
   const base = tall ? 757 : 451;
   const gate = tall ? 408 : 274;
-  const originX = tall ? -221 : -500;
+  const originX = tall ? -221 : -440;
   const originY = tall ? 307 : 177;
   const focus = id === '01.2' ? 3.4 : id === '03.4' ? (short ? 0.1 : 2.7) : id === '04.2' ? 2.1 : undefined;
 
@@ -436,7 +436,7 @@ function Workloads({ tall }: { tall: boolean }) {
 
 function Recap({ tall, id }: { tall: boolean; id: string }) {
   const second = id === '06.2';
-  const x = tall ? 340 : 640;
+  const x = tall ? 340 : 565;
   const dx = tall ? 158 : 298;
   const top = tall ? 243 : 139;
   const check = tall ? 456 : 296;
@@ -491,7 +491,7 @@ export function BalancerStage({ beat, portrait, short }: { beat: Beat; portrait:
   if (id.startsWith('06.')) return <Recap tall={portrait} id={id} />;
   return (
     <>
-      <g transform={`translate(${portrait ? 340 : 640} 0)`}>
+      <g transform={`translate(${portrait ? 340 : 533} 0)`}>
         {id === '03.1' || id === '03.2' ? <Speeds {...shot} /> :
           id === '04.1' ? <OneConnection tall={portrait} /> :
           id === '04.5' ? <Comparison {...shot} /> :

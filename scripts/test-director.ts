@@ -2,10 +2,20 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { initial, parseEpisode, position } from '../app/prototype/director/episode.ts';
+import { camera, presentationFor } from '../app/prototype/director/hybrid.ts';
 import { recordingTimeline, stepRecording } from '../app/prototype/director/recording.ts';
 
 const script = readFileSync(new URL('../docs/episodes/01-kamu-klik-website.md', import.meta.url), 'utf8');
 const beats = parseEpisode(script);
+test('all teaching cues use one camera layout in landscape and retain their portrait layouts', () => {
+  const lesson = readFileSync(new URL('../docs/episodes/system-design/00-what-is-system-design.md', import.meta.url), 'utf8');
+  const shots = parseEpisode(lesson);
+  assert.deepEqual([...new Set(shots.map(beat => presentationFor(beat, true)))], ['Instructor', 'Hybrid', 'Visual']);
+  assert.ok([...shots, ...beats].every(beat => presentationFor(beat, false) === 'Hybrid'));
+  assert.equal(camera.width / 1280, 0.2);
+  assert.equal(camera.width / camera.height, 16 / 9);
+  assert.equal(1280 - camera.x - camera.width, 720 - camera.y - camera.height);
+});
 test('the pilot contains only timed narration and separate operator cues', () => {
   assert.equal(new Set(beats.map((b) => b.scene)).size, 12);
   assert.equal(beats.length, 37);

@@ -11,6 +11,7 @@ import { useRecorder } from './useRecorder';
 import { recordingTimeline, type RecordingCommand } from './recording';
 import { catalog, episodeIds, episodeName, episodeURL, type EpisodeId } from './catalog';
 import { stages } from './stages';
+import { presentationFor } from './hybrid';
 
 const noTerms = [] as const;
 const format = (s: number) =>
@@ -104,8 +105,10 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
     setMonitor(!monitor);
   }, [monitor, prepareSound]);
   const next = beats[index + 1];
-  const classroom = beats.some((item) => item.presentation !== 'Visual');
-  const board = (classroom || prompter || !!drawing) && beat.presentation !== 'Instructor';
+  const wide = !timeline.portrait;
+  const presentation = presentationFor(beat, timeline.portrait);
+  const classroom = wide || beats.some((item) => item.presentation !== 'Visual');
+  const board = (classroom || prompter || !!drawing) && presentation !== 'Instructor';
   const marks = drawing?.beat === beat.id ? drawing.marks : [];
   const phrases = useMemo(() => phrasesFor(beat, cut, term), [beat, cut, term]);
   const pause = cut.pauses?.[beat.id] ?? 0;
@@ -494,7 +497,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       {prompter && (
         <div className="dr-prompter" role="region" aria-label="Teleprompter">
           <div className="dr-prompter-status">
-            <strong>{beat.id} · {beat.presentation}</strong>
+            <strong>{beat.id} · {presentation}</strong>
             {recordingMode ? (
               <span role="status" className="dr-rec-status" data-status={recorder.status}>
                 {recorder.status === 'idle' ? 'Siap · belum merekam' : obsLabel}
@@ -656,7 +659,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               <span>{recorder.finished ? 'Klik Stop untuk menyimpan atau pilih beat lain.'
                 : recorder.live ? 'Spasi untuk jeda · Take Baru untuk simpan dan kembali ke awal.'
                 : recorder.status === 'paused' ? 'Pindah beat lalu tekan Spasi untuk melanjutkan file yang sama.'
-                : 'Baca dulu. Pilih scene di OBS sebelum merekam.'}</span>
+                : wide ? 'Pakai satu scene Hybrid di OBS untuk seluruh episode.' : 'Baca dulu. Pilih scene di OBS sebelum merekam.'}</span>
             </div>
           ) : <div className="dr-controls">
             <button onClick={() => action('reset')} title="Kembali ke awal" aria-label="Kembali ke awal">
@@ -709,8 +712,8 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           <div className="dr-bar">
             <strong>NARASI</strong>
             {classroom && (
-              <span className="dr-presentation" data-mode={beat.presentation} title="Pilih scene ini secara manual di OBS">
-                OBS · {beat.presentation}
+              <span className="dr-presentation" data-mode={presentation} title={wide ? 'Kamera OBS tetap di kanan bawah · 20% lebar layar' : 'Pilih scene ini secara manual di OBS'}>
+                OBS · {presentation}
               </span>
             )}
             <button onClick={() => setSize((s) => Math.max(18, s - 2))} aria-label="Perkecil teks">
@@ -743,7 +746,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           </div>
           {next && (
             <button className="dr-next" disabled={navigationLocked} onClick={() => chooseBeat(index + 1)}>
-              <strong>BERIKUTNYA · {next.id} → {next.presentation !== beat.presentation && (
+              <strong>BERIKUTNYA · {next.id} → {!wide && next.presentation !== beat.presentation && (
                 <span className="dr-presentation" data-mode={next.presentation}>OBS · {next.presentation}</span>
               )}</strong>
               <span>{next.speech}</span>
@@ -768,7 +771,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               const intro = terms.find((item) => item.shot === b.id);
               return (
                 <option key={b.id} value={i}>
-                  {b.id} · {classroom && b.presentation + ' · '}{b.title}{intro ? ' · Bubble ' + intro.name : ''}
+                  {b.id} · {!wide && classroom && b.presentation + ' · '}{b.title}{intro ? ' · Bubble ' + intro.name : ''}
                 </option>
               );
             })}
@@ -778,7 +781,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           {beats.map((b, i) => (
             <button
               key={b.id}
-              title={b.id + ' · ' + (classroom ? b.presentation + ' · ' : '') + b.title}
+              title={b.id + ' · ' + (!wide && classroom ? b.presentation + ' · ' : '') + b.title}
               aria-label={'Beat ' + b.id}
               onClick={() => chooseBeat(i)}
               aria-current={index === i}

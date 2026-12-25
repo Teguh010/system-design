@@ -1,26 +1,26 @@
 # Episode 07 · Cari sepatu lari, kok muncul sepatu futsal?
 
-The Classroom · 05:00 · Instructor 00:30 · Hybrid 01:00 · Visual 03:30
+The Classroom · 05:00 · YouTube 16:9 · Hybrid sepanjang episode
 
 Target belajar — Penonton bisa memutuskan apakah sebuah balasan boleh mengubah layar, bahkan kalau hasil pencarian terbaru belum ada. Angka waktu di simulasi dihitung sejak request pertama dikirim.
 
 ## 01 · Dua jawaban benar, satu layar salah · 00:00–00:20
 
-**01.1 · 00:00 · 10 detik** [Instructor] — Kamera penuh. Ajak kelas membayangkan mereka yang membangun fitur ini.
+**01.1 · 00:00 · 10 detik** [Instructor] — Tatap lensa. Ajak kelas membayangkan mereka yang membangun fitur ini.
 
 > Hari ini kita bakal belajar cara kerja fitur pencarian. Saya pakai Vision Store, toko sepatu yang kita bangun bareng.
 
-**01.2 · 00:10 · 10 detik** [Instructor] — Tatap lensa dan beri waktu kelas berpikir. Siapkan Hybrid.
+**01.2 · 00:10 · 10 detik** [Instructor] — Tatap lensa dan beri waktu kelas berpikir.
 
 > Saya cari sepatu lari, kok muncul sepatu futsal? Kalau kalian yang bikin fiturnya, mau cek apa dulu?
 
 ## 02 · Baca diagram dari HP · 00:20–00:35
 
-**02.1 · 00:20 · 7 detik** [Hybrid] — Tunjuk baris pertama di papan. Kamera di kanan untuk 16:9, di bawah untuk 9:16.
+**02.1 · 00:20 · 7 detik** [Hybrid] — Tunjuk baris pertama di papan.
 
 > Kita mulai dari sini. Saya ketik “shoes”. Aplikasi minta daftar sepatu ke server. Ini request.
 
-**02.2 · 00:27 · 8 detik** [Hybrid] — Ikuti panah balik. Buka Visual setelah mengucapkan “kapan”.
+**02.2 · 00:27 · 8 detik** [Hybrid] — Ikuti panah balik. Sorot hasil pencarian setelah mengucapkan “kapan”.
 
 > Server ngirim balik daftarnya. Ini response. Pertanyaan kita hari ini, kapan aplikasi boleh nampilin daftar itu?
 
@@ -124,7 +124,7 @@ Target belajar — Penonton bisa memutuskan apakah sebuah balasan boleh mengubah
 
 ## 08 · Apa cukup pakai debounce? · 04:20–04:35
 
-**08.1 · 04:20 · 7 detik** [Hybrid] — Kembali ke kamera. Bahas satu keputusan saat membangun fitur.
+**08.1 · 04:20 · 7 detik** [Hybrid] — Tatap lensa. Bahas satu keputusan saat membangun fitur.
 
 > Kenapa nggak tunggu saya berhenti ngetik sebentar sebelum ngirim request? Cara ini namanya debounce.
 
@@ -144,6 +144,6 @@ Target belajar — Penonton bisa memutuskan apakah sebuah balasan boleh mengubah
 
 ## 10 · Satu pertanyaan lagi · 04:50–05:00
 
-**10.1 · 04:50 · 10 detik** [Instructor] — Kamera penuh. Beri jeda sebelum mengajak kelas kembali.
+**10.1 · 04:50 · 10 detik** [Instructor] — Tatap lensa. Beri jeda sebelum mengajak kelas kembali.
 
 > Jadi, ikuti pencarian terakhir. Nah, kalau harga lama masih muncul setelah kita refresh, kenapa? Kita bahas di kelas berikutnya.

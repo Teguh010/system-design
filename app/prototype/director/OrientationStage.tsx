@@ -14,14 +14,14 @@ function Stroke({ at, d, color = amber }: { at: number; d: string; color?: strin
   </path>;
 }
 
-// A clean fallback for the full-camera scenes when rehearsing without OBS.
+// Keep the title and diagram visible while the instructor addresses the camera.
 function Title({ id, portrait, short }: Shot) {
   const closing = id === '07.3';
   const intro = id === '01.1';
   const title = closing ? 'One click' : short ? 'One tap per phone?' : intro ? 'What is System Design?' : 'System Design';
   const subtitle = closing ? 'Where does the price come from?' : intro ? 'Vision Store' : 'How the parts work together';
   return (
-    <g transform={portrait ? 'translate(345 520)' : 'translate(640 337)'}>
+    <g transform={portrait ? 'translate(345 520)' : 'translate(600 337)'}>
       <text y="-210" fontSize="23" letterSpacing="5" fill={cyan}>SYSTEM VISION</text>
       <path d="M-175 -162H175" stroke={cyan} opacity=".45" />
       <text y="-62" fontSize={portrait ? 44 : 65} fontWeight="700">{title}</text>
@@ -71,9 +71,9 @@ function Buyers({ id, portrait, short }: Shot) {
   const t = exercise(short);
   const confirmed = id === '02.2';
   const shared = id === '05.3';
-  const cx = portrait ? 345 : hybrid ? 410 : 640;
+  const cx = portrait ? 345 : 550;
   const cy = portrait ? (hybrid ? 425 : 594) : 353;
-  const scale = hybrid ? (portrait ? .97 : 1) : portrait ? 1.02 : 1.38;
+  const scale = portrait ? (hybrid ? .97 : 1.02) : 1.16;
   const dx = portrait ? 161 : 252;
   const py = portrait ? (hybrid ? 110 : 137) : 18;
   const sy = portrait ? (hybrid ? -183 : -210) : 0;
@@ -141,7 +141,7 @@ const goals = ['Define the goal', 'Draw the flow', 'Test the design', 'Explain y
 function Blackboard({ id, portrait }: Shot) {
   const count = Number(id.slice(3));
   return (
-    <g transform={portrait ? 'translate(345 386) scale(.9)' : 'translate(416 340)'}>
+    <g transform={portrait ? 'translate(345 386) scale(.9)' : 'translate(555 340) scale(1.06)'}>
       <text y="-239" fill={cyan} letterSpacing="4" fontSize="21">SYSTEM DESIGN</text>
       <text y="-172" fontSize="39" fontWeight="700">What you’ll learn</text>
       {goals.slice(0, count).map((goal, i) => {
@@ -182,7 +182,7 @@ function Blackboard({ id, portrait }: Shot) {
 }
 
 function StartHere({ portrait }: Shot) {
-  const x = portrait ? 345 : 640;
+  const x = portrait ? 345 : 552;
   return <>
     <g>
       <animate attributeName="opacity" from="1" to="0" dur="1.7s" fill="freeze" />

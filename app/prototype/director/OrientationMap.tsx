@@ -9,7 +9,7 @@ type Layout = Record<Part, Point>;
 const red = '#ff8e82';
 const wide: Layout = {
   phone: [126, 349], hub: [345, 349], catalog: [590, 218], orders: [590, 457],
-  stock: [864, 218], payments: [864, 457], queue: [1132, 457], email: [1132, 218],
+  stock: [864, 218], payments: [864, 457], queue: [1132, 436], email: [1132, 218],
 };
 const tall: Layout = {
   phone: [345, 243], hub: [345, 459], catalog: [170, 650], orders: [510, 650],
@@ -100,7 +100,7 @@ function pathFor(key: Link, portrait: boolean, reverse = false) {
   // Route notification work around Payments rather than through it.
   if (key === 'enqueue') {
     if (portrait) points.splice(1, 0, [640, 650], [640, 1046]);
-    else points.splice(1, 0, [675, 586], [1047, 586]);
+    else points.splice(1, 0, [675, 586], [965, 586], [1035, 515]);
   }
   if (reverse) points.reverse();
   return 'M' + points.map(p => p.join(' ')).join('L');
@@ -202,17 +202,17 @@ function Projects({ portrait }: { portrait: boolean }) {
 
 function Caption({ id, chapter, portrait }: { id: string; chapter: number; portrait: boolean }) {
   const steps = (lessons[id] ?? []).filter(step => step[1] && (chapter !== 7 || step[0] >= 8.4));
-  return <g transform={portrait ? 'translate(345 1180)' : 'translate(640 659)'}>
+  return <g transform={portrait ? 'translate(345 1180)' : 'translate(510 659)'}>
     {steps.map(([at, caption, , direction], i) => {
       const next = steps[i + 1];
       const color = direction === 'failed' || caption === 'Payment failed' ? red : mint;
-      const size = Math.min(portrait ? 26 : 30, (portrait ? 860 : 1550) / caption.length);
+      const size = Math.min(portrait ? 26 : 30, (portrait ? 860 : 1280) / caption.length);
       return (
         <g key={at}>
           {next && <set attributeName="visibility" to="hidden" begin={next[0] + 's'} fill="freeze" />}
           <Reveal at={at} rise={6}>
-            <rect x={portrait ? -305 : -545} y="-36" width={portrait ? 610 : 1090} height="72" rx="20" fill="#061d29" stroke={color} strokeOpacity=".55" />
-            {chapter > 0 && <g transform={`translate(${portrait ? -267 : -487} 0)`}><ChapterIcon chapter={chapter} /></g>}
+            <rect x={portrait ? -305 : -472} y="-36" width={portrait ? 610 : 944} height="72" rx="20" fill="#061d29" stroke={color} strokeOpacity=".55" />
+            {chapter > 0 && <g transform={`translate(${portrait ? -267 : -422} 0)`}><ChapterIcon chapter={chapter} /></g>}
             <text x={chapter ? 20 : 0} y={size * .34} fontSize={size} fill={color}>{caption}</text>
           </Reveal>
         </g>

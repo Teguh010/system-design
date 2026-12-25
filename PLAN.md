@@ -30,7 +30,7 @@ Project ini alat produksi pribadi. Kreator belajar ulang sambil mengajar, mengen
 
 ### 1.1 The Classroom
 
-Pengajar memandu satu kelas kecil. Mulai dari pengalaman penonton, jelaskan apa yang akan mereka kuasai, lalu beri kesempatan memprediksi hasil. Pakai simulasi untuk membuktikan jawaban. Saat kembali ke kamera, jelaskan satu keputusan yang akan kamu ambil sebagai developer beserta alasannya. Gunakan pengalaman pribadi hanya kalau benar-benar terjadi.
+Pengajar memandu satu kelas kecil. Mulai dari pengalaman penonton, jelaskan apa yang akan mereka kuasai, lalu beri kesempatan memprediksi hasil. Pakai simulasi untuk membuktikan jawaban. Tatap kamera saat menjelaskan satu keputusan yang akan kamu ambil sebagai developer beserta alasannya. Gunakan pengalaman pribadi hanya kalau benar-benar terjadi.
 
 **Cara membawakan kelas**
 
@@ -39,30 +39,26 @@ Pengajar memandu satu kelas kecil. Mulai dari pengalaman penonton, jelaskan apa 
 3. Tulis langkah perbandingan di papan. Lingkari nilai yang dibaca, coret aturan yang gagal, lalu munculkan perbaikannya. Saat memberi soal, tahan jawaban, judul yang membocorkan hasil, dan bunyi konfirmasi sampai kelas punya waktu berpikir.
 4. Kerjakan satu contoh bersama. Berikan contoh kedua kepada kelas, lalu uji pemahaman dengan kasus baru. Tunjukkan cara pengajar menguji solusi dan alasan teknis di balik pilihannya.
 
-Hitung komposisi berdasarkan **durasi pada tempo 1×**. Durasi di tabel mengikuti [pilot Frontend Engineering](http://localhost:3000/prototype/director/07/). Sesuaikan durasi tiap episode dengan kebutuhan penjelasan dan jeda kelas.
+**YouTube 16:9 · 100% Hybrid.** Kamera pengajar tetap di kanan bawah dari pembukaan sampai rangkuman. Judul, diagram, spidol dan simulasi bergantian di papan hologram layar penuh. Perubahan fokus mengajar cukup ditunjukkan dengan tatapan, suara, spidol dan sorotan objek. Gunakan satu scene OBS sepanjang episode.
 
-| Mode OBS | Porsi | Lengkap | Singkat | Peran pengajar |
-|---|---:|---:|---:|---|
-| Instructor | 10% | 00:30 | 00:06 | Kamera penuh. Ajak bicara penonton secara langsung. |
-| Hybrid | 20% | 01:00 | 00:12 | Kamera dan papan. Tunjuk satu pertanyaan, perbandingan atau keputusan praktis. |
-| Visual | 70% | 03:30 | 00:42 | Hologram penuh dengan suara pengajar. Biarkan penonton mengamati perubahan. |
+**Metode demonstrasi visual.** Terinspirasi cara Lydia Hallie menjelaskan proses teknis, awali dengan topik dan gambaran besar. Fokuskan satu komponen, jalankan satu aksi di Vision Store, lalu berhenti di langkah yang perlu dibedah. Contohnya, saat membuka katalog, hentikan paket di jalur client ke server. Buka isi HTTP request dan jelaskan GET. Lanjutkan perjalanan ke server, ikuti response sampai tampilan berubah, lalu ajak penonton memprediksi hasil jika satu kondisi diganti. Akhiri dengan merangkum mekanisme dan alasan desainnya. Gunakan bahasa Indonesia percakapan dengan istilah teknis yang umum.
 
 #### Susunan pilot Frontend Engineering · Live Search
 
-| Waktu | Mode | Tujuan |
+| Waktu | Fokus pengajaran | Tujuan |
 |---|---|---|
-| 00:00–00:20 | Instructor | Ajak kelas menentukan bagian pertama yang perlu diperiksa saat muncul sepatu futsal. |
-| 00:20–00:35 | Hybrid | Baca arah request dan response bersama, lalu tanyakan kapan hasilnya boleh tampil. |
-| 00:35–01:15 | Visual | Ikuti dua request live search dari satu kolom pencarian. |
-| 01:15–02:10 | Visual | Prediksi waktu tiba. Tunjukkan kedua server menjawab dengan tepat dan frontend menimpa hasil terbaru. |
-| 02:10–02:25 | Hybrid | Tanyakan apakah satu server cukup untuk mencegah masalah. Coret aturan lama di papan. |
-| 02:25–03:30 | Visual | Nomori request di HP. Simpan nomor terbaru saat mengirim dan cocokkan ketika menerima jawaban. |
-| 03:30–04:20 | Visual | Balik urutan balasan. Tunjukkan kenapa jawaban lama perlu diabaikan meski layar masih menunggu. |
-| 04:20–04:35 | Hybrid | Bedakan mengurangi jumlah request dengan memilih balasan yang boleh ditampilkan. |
-| 04:35–04:50 | Hybrid | Kosongkan kolom pencarian. Minta kelas memutuskan apa yang terjadi saat balasan lama tiba. |
-| 04:50–05:00 | Instructor | Ajak penonton memikirkan harga lama yang bertahan setelah refresh. |
+| 00:00–00:20 | Tatap kamera | Ajak kelas menentukan bagian pertama yang perlu diperiksa saat muncul sepatu futsal. |
+| 00:20–00:35 | Papan | Baca arah request dan response bersama, lalu tanyakan kapan hasilnya boleh tampil. |
+| 00:35–01:15 | Simulasi | Ikuti dua request live search dari satu kolom pencarian. |
+| 01:15–02:10 | Simulasi | Prediksi waktu tiba. Tunjukkan kedua server menjawab dengan tepat dan frontend menimpa hasil terbaru. |
+| 02:10–02:25 | Papan | Tanyakan apakah satu server cukup untuk mencegah masalah. Coret aturan lama di papan. |
+| 02:25–03:30 | Simulasi | Nomori request di HP. Simpan nomor terbaru saat mengirim dan cocokkan ketika menerima jawaban. |
+| 03:30–04:20 | Simulasi | Balik urutan balasan. Tunjukkan kenapa jawaban lama perlu diabaikan meski layar masih menunggu. |
+| 04:20–04:35 | Papan | Bedakan mengurangi jumlah request dengan memilih balasan yang boleh ditampilkan. |
+| 04:35–04:50 | Papan | Kosongkan kolom pencarian. Minta kelas memutuskan apa yang terjadi saat balasan lama tiba. |
+| 04:50–05:00 | Tatap kamera | Ajak penonton memikirkan harga lama yang bertahan setelah refresh. |
 
-**Kriteria keberhasilan pilot Frontend.** Penonton bisa menjelaskan apa yang harus terjadi kalau pencarian kedua sudah dikirim, tetapi balasan pertama tiba lebih dulu. Pengajar nyaman berpindah antara kamera dan simulasi tanpa membaca arahan produksi dengan keras.
+**Kriteria keberhasilan pilot Frontend.** Penonton bisa menjelaskan apa yang harus terjadi kalau pencarian kedua sudah dikirim, tetapi balasan pertama tiba lebih dulu. Pengajar nyaman menunjuk simulasi tanpa menutupi informasi dengan kamera.
 
 **Cerita Vision Store**
 
@@ -243,14 +239,18 @@ Pada contoh stok terakhir (Director ID 05, target EP 20), posisi Andi dan Alex t
 
 ### 3.2 Rekaman
 
-**Uji baca The Classroom.** Di Director, baca kutipan saja. Label OBS di panel narasi menunjukkan mode aktif. Saat mode akan berubah, bagian Berikutnya menampilkan nama scene tujuan. Latihan dulu dengan tombol Lanjut. Kamera dan perpindahan scene dikendalikan manual di OBS. Browser Source hanya menerima panggung beserta efek suara.
+**YouTube 16:9.** Pilih scene **System Vision · Hybrid** sekali di OBS. Pakai sumber mikrofon, Browser Source layar penuh, lalu kamera di lapisan paling atas. Periksa posisi di pratinjau OBS sebelum merekam. Kotak **KAMERA OBS** hanya panduan di Director. Browser Source mengirim hologram, spidol, dan efek suara. OBS menambahkan gambar kamera.
+
+| Kanvas | Ukuran kamera | Posisi kiri atas (X, Y) | Jarak kanan dan bawah |
+|---|---|---|---|
+| 1920 × 1080 | 384 × 216 | 1512, 840 | 24 px |
+| 1280 × 720 | 256 × 144 | 1008, 560 | 16 px |
+
+Pertahankan lebar kamera 20% dari kanvas dan rasio 16:9. Ikuti [koordinat kamera](app/prototype/director/hybrid.ts) saat mendesain diagram baru. Tempatkan caption bawah di kiri kamera dan pastikan label, angka, tombol, dan jalur penting terlihat sepanjang animasi. Gunakan area di atas kamera untuk memaksimalkan ukuran visual.
 
 **Teleprompter.** Buka Director di layar yang ada kameranya. Maksimalkan jendela, lalu tekan `T` atau klik **Teleprompter**. Seluruh narasi beat aktif tampil di tengah atas, tepat di bawah lensa, sama seperti di sidebar. Hanya sorotan frasa yang mengikuti tempo. Teks tetap di tempat sampai beat berganti. Gunakan **A−** dan **A+** untuk mengatur ukuran. Klik frasa untuk mengulang dari sana. Di mode manual, tekan panah kanan saat siap pindah beat. Tekan `T` lagi atau Esc untuk menutup. Teleprompter hanya tampil di Director. Rekam lewat Browser Source atau layar OBS terpisah agar teks tetap di luar rekaman.
 
-- **Instructor** memakai kamera penuh. Panggung menampilkan judul cadangan saat latihan tanpa kamera.
-- **Hybrid** memakai Browser Source ukuran penuh. Letakkan kamera di atas area kosong sebelah kanan (35% lebar untuk 16:9) atau di bawah (sepertiga bawah untuk 9:16). Biarkan ukuran papan mengikuti panggung.
-- **Visual** menampilkan Browser Source penuh. Gunakan sumber yang sama di Hybrid dan Visual agar waktu dan audio tetap satu. Jaga koneksi sumber tetap aktif saat kamera mengambil alih.
-- Pengajar memilih scene kamera lewat hotkey OBS saat persiapan. Recording Mode mengendalikan mulai, jeda, lanjut, dan akhir rekaman lewat OBS WebSocket.
+**Video vertikal 9:16.** Shorts, Reels dan TikTok masih memakai komposisi vertikal sebelumnya. Siapkan scene vertikal terpisah di OBS. Ikuti label di Director untuk memilih kamera penuh, kamera di bawah papan, atau simulasi penuh.
 
 #### Recording Mode
 
@@ -259,12 +259,12 @@ Narasi lengkap tetap terlihat di bawah lensa. Kuning mengingatkan pengajar untuk
 1. Siapkan Browser Source atau popup sesuai petunjuk di bawah. Pilih episode, versi, tempo, rasio dan beat awal sebelum masuk **Recording Mode**. Mode ini membuka teleprompter dan menahan beat pada detik nol.
 2. Di OBS aktifkan **Tools → WebSocket Server Settings → Enable WebSocket server** dengan autentikasi. Di **Settings → Output → Advanced → Recording**, pilih encoder rekaman tersendiri agar OBS bisa menjeda rekaman. Di Mac dengan Apple VT H264 Hardware Encoder dan profil Advanced Standard, `npm run obs:setup` bisa melakukan pengaturan ini sekali saat OBS tertutup. File asli dicadangkan di sebelahnya dengan akhiran `.before-director`.
 3. Buka **Show Connect Info**. Isi port (biasanya 4455) dan password di Director, lalu klik **Hubungkan OBS**. Koneksi kendali langsung menuju 127.0.0.1. Password tidak disimpan di aplikasi atau dikirim ke relay visual port 3217.
-4. Baca naskah dan pilih scene kamera di OBS. Fokus ke Director. Tekan **Spasi** untuk mulai. Tunggu indikator merah **OBS merekam** sebelum bicara. Animasi berhenti di akhir beat dan mikrofon tetap direkam. Biarkan jeda oranye ikut terekam.
+4. Baca naskah dan arahkan fokus ke Director. Tekan **Spasi** untuk mulai. Tunggu indikator merah **OBS merekam** sebelum bicara. Animasi berhenti di akhir beat dan mikrofon tetap direkam. Biarkan jeda oranye ikut terekam.
 5. Setelah selesai bicara tekan **Spasi** lagi. Tunggu indikator **OBS dijeda** sebelum membaca beat berikutnya. Saat dijeda atau sebelum merekam, gunakan timeline, pilihan beat, atau **← →** untuk pindah scene. **Ulangi Beat** atau **R** menyiapkan beat terpilih dari detik nol. Tekan **Spasi** untuk melanjutkan file yang sama. Bagian yang sudah direkam tetap ada.
-6. Untuk mengulang dari awal, klik **Take Baru** saat sedang merekam atau dijeda. Director meminta OBS menyimpan rekaman, menunggu status berhenti, lalu menyiapkan Scene 01. Pilih scene kamera yang tepat di OBS dan tekan **Spasi** untuk mulai merekam file baru. Tombol **Stop** menyimpan rekaman dan mempertahankan posisi saat ini.
+6. Untuk mengulang dari awal, klik **Take Baru** saat sedang merekam atau dijeda. Director meminta OBS menyimpan rekaman, menunggu status berhenti, lalu menyiapkan Scene 01. Tekan **Spasi** untuk mulai merekam file baru. Tombol **Stop** menyimpan rekaman dan mempertahankan posisi saat ini.
 7. Koneksi OBS tetap aktif saat keluar dan masuk Recording Mode di halaman yang sama. **Disconnect OBS** memutus kontrol rekaman, sedangkan **Putus layar** menghentikan pengiriman visual. Muat ulang halaman, pindah episode, atau putusnya koneksi mengharuskan pengajar menghubungkan ulang dengan password. Periksa status langsung di OBS jika koneksi terputus karena rekaman bisa tetap berjalan.
 
-**Spidol di Director.** Saat Hybrid atau Visual, klik pratinjau untuk memberi titik, tarik lurus untuk garis, atau tarik diagonal untuk melingkari. Tanda masuk ke layar OBS setelah dilepas. Delapan tanda terakhir terlihat selama beat aktif. Pakai **Hapus tanda** untuk membersihkan coretan manual. Jeda mempertahankan tanda. Pindah beat, ulangi beat, mengubah rasio atau memilih frasa membersihkannya. Anotasi bawaan mengikuti waktu narasi secara terpisah.
+**Spidol di Director.** Di semua beat 16:9, klik pratinjau untuk memberi titik, tarik lurus untuk garis, atau tarik diagonal untuk melingkari. Tanda masuk ke layar OBS setelah dilepas. Delapan tanda terakhir terlihat selama beat aktif. Pakai **Hapus tanda** untuk membersihkan coretan manual. Jeda mempertahankan tanda. Pindah beat, ulangi beat, mengubah rasio atau memilih frasa membersihkannya. Anotasi bawaan mengikuti waktu narasi secara terpisah.
 
 Untuk rekaman satu monitor, gunakan **Browser Source** agar OBS merender animasi sendiri saat Director menutupi jendela lain.
 
@@ -273,7 +273,7 @@ Untuk rekaman satu monitor, gunakan **Browser Source** agar OBS merender animasi
 3. Di OBS Studio buat sumber **Browser**, matikan **Local file**, tempel URL tadi dan pilih 1920 × 1080 atau 1080 × 1920 sesuai rasio. Biarkan sumber aktif di scene rekaman. Tidak perlu membuka popup atau merekam Window Capture sekaligus.
 4. Centang **Control audio via OBS** di Properties sumber Browser. Pastikan kanal Browser di Audio Mixer aktif dan masuk ke track rekaman. Mikrofon tetap kanal terpisah. Jika audio diblokir, buka **Interact** dan klik sekali di panggung.
 5. Setelah **Salin URL OBS**, **Suara OBS** (S) mengatur efek di Browser Source. **Suara lokal** (L) mengatur monitor Director secara terpisah dan awalnya mati. Saat monitor lokal aktif, gunakan headphone dan jangan rekam audio desktop yang sama. Setelah **Putus**, S kembali mengatur suara lokal.
-6. URL mengikuti episode dalam tab presenter yang sama. Jika pindah ke tab presenter baru, salin ulang URL. Setelah relay dimulai ulang, Browser Source mencoba tersambung kembali dan Director mengirim ulang posisi terakhir, termasuk saat dijeda. Setelah selesai, klik **Putus**. Ctrl+C menghentikan server dev dan relay yang dijalankannya.
+6. URL mengikuti episode dalam tab presenter yang sama. Jika pindah ke tab presenter baru, salin ulang URL. Setelah relay dimulai ulang, Browser Source mencoba tersambung kembali dan Director mengirim ulang posisi terakhir, termasuk saat dijeda. Setelah selesai, klik **Putus layar**. Ctrl+C menghentikan server dev dan relay yang dijalankannya.
 
 Alternatif dua monitor memakai **Buka layar OBS** dan Window Capture. Jaga popup tetap terlihat karena browser bisa menghentikan penggambaran jendela yang tertutup. Ganti episode akan menutup popup lama. Ambil audio dari presenter sekali agar suara tidak rangkap. Musik latar ditunda.
 
@@ -305,7 +305,7 @@ Gunakan [Director ID 02](app/prototype/director/capacity.ts) sebagai acuan untuk
 Kode utama ada di [app/prototype/director](app/prototype/director/). Pisahkan simulasi, naskah dan penggambaran objek supaya materi algoritma atau AI tidak perlu memakai diagram server.
 
 1. Ambil episode berikutnya dari [silabus kelas](docs/kurikulum.md). Catat nama kelas, chapter, nomor EP, dan ID aset yang ingin dipakai ulang. Tentukan apa yang bisa dijelaskan penonton setelah menonton. Pilih animasi khas dan tambahkan ke tabel [contoh animasi](#contoh-animasi-khas-dari-aset-yang-tersedia).
-2. Tulis Markdown di [docs/episodes](docs/episodes). Ikuti format [naskah pilot Frontend Engineering](docs/episodes/07-hasil-pencarian.md) dan [versi singkat](docs/episodes/07-sepatu-futsal.md). Satu beat berisi ID, waktu mulai, durasi, mode OBS, arahan operator dan satu kutipan yang dibaca. Cantumkan `[Instructor]`, `[Hybrid]` atau `[Visual]` setelah durasi. Di versi singkat, tulis referensi shot dulu, misalnya `[03.1] [Visual]`. Naskah lama tanpa mode tetap memakai Visual. ID scene dua digit, nomor beat berurutan.
+2. Tulis Markdown di [docs/episodes](docs/episodes). Ikuti format [naskah pilot Frontend Engineering](docs/episodes/07-hasil-pencarian.md) dan [versi singkat](docs/episodes/07-sepatu-futsal.md). Satu beat berisi ID, waktu mulai, durasi, fokus pengajaran, arahan operator dan satu kutipan yang dibaca. Cantumkan `[Instructor]`, `[Hybrid]` atau `[Visual]` setelah durasi. Di versi singkat, tulis referensi shot dulu, misalnya `[03.1] [Visual]`. Label ini memilih judul dan tatapan, papan, atau simulasi. Pada 16:9, kamera tetap tampil di ketiganya. Naskah lama tanpa label memakai simulasi. ID scene dua digit, nomor beat berurutan.
 3. Buat konfigurasi bertipe `Program` seperti [capacity.ts](app/prototype/director/capacity.ts). Daftarkan durasi dan jumlah beat, waktu kata kunci, jeda, istilah serta suara. Setiap episode wajib punya versi lengkap dan singkat. Versi singkat merujuk shot naskah utama. Header selalu menampilkan durasi total versi aktif dan kedua pilihan beserta durasinya.
 4. Buat komponen visual jika kasus memerlukan tampilan baru. Gunakan aset bersama, koleksi istilah dan jam SVG. Turunkan angka dari parameter yang sama dengan animasi. Jadwalkan bunyi sesuai [standar efek suara](#33-efek-suara-digital). Jangan mengubah perilaku lesson lama.
 5. Saat implementasi, pastikan ID belum dipakai materi lain. Daftarkan ID di `catalog.ts` dan komponen di `stages.ts`. Pertahankan akses ke materi lama di `/prototype/director/ID/` dan alias `/prototype/director/` untuk Director ID 01.
@@ -338,7 +338,7 @@ Ini rencana pemakaian ulang. Aplikasi, nama berkas naskah, dan URL OBS masih men
 
 ### Inventaris simulasi dan naskah berdasarkan ID Director
 
-- **sd-00 · Orientasi System Design.** Di [Director](http://localhost:3000/prototype/director/sd-00/), pilih beat 03.1 untuk membuka [peta lengkap](app/prototype/director/OrientationMap.tsx), 04.1–04.7 untuk tur tujuh chapter, 05.1–05.3 untuk percobaan tombol pesan, dan 07.2 untuk kembali ke satu HP dan server. [Panggung](app/prototype/director/OrientationStage.tsx) memakai [waktu narasi dan efek](app/prototype/director/orientation.ts) bersama untuk 16:9 dan 9:16. Pergantian kamera di OBS masih manual.
+- **sd-00 · Orientasi System Design.** Di [Director](http://localhost:3000/prototype/director/sd-00/), pilih beat 03.1 untuk membuka [peta lengkap](app/prototype/director/OrientationMap.tsx), 04.1–04.7 untuk tur tujuh chapter, 05.1–05.3 untuk percobaan tombol pesan, dan 07.2 untuk kembali ke satu HP dan server. [Panggung](app/prototype/director/OrientationStage.tsx) memakai [waktu narasi dan efek](app/prototype/director/orientation.ts) bersama untuk 16:9 dan 9:16. Kamera YouTube tetap di kanan bawah selama tujuh scene.
 
 - **00 · Trailer channel.** [Lengkap 02:00](http://localhost:3000/prototype/director/00/) dan [singkat 00:45](http://localhost:3000/prototype/director/00/?cut=short). Buka dengan konflik stok terakhir, ajak penonton menyusun peta Vision Store, lalu tunjukkan hasil perubahan aturan stok. Tutup dengan tombol View Catalog. Lihat [naskah](docs/episodes/00-kenapa-system-design.md).
 - **Progres serial.** Gunakan [Architecture](app/prototype/director/Architecture.tsx) sebagai peta bersama. Level 0 menampilkan satu jalur pesanan. Level 1–5 memperkenalkan penambahan server, load balancer, cache, antrean notifikasi, dan pengalihan saat server gagal. Gunakan mode overview untuk menunjukkan komponen yang sudah dipelajari. Level menunjukkan urutan konsep di trailer, terpisah dari nomor episode.

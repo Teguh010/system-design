@@ -26,7 +26,7 @@ Baca hanya kutipan. Judul chapter dan contoh istilah di papan memakai bahasa Ing
 
 ## 02 · Kenapa perlu dirancang? · 00:15–00:31
 
-**02.1 · 00:15 · 8 detik** [Hybrid] — Tulis “System Design” di papan. Perlihatkan satu pasang Vision One ukuran EU 42. Dua HP masuk bergantian. Sisakan ruang untuk kamera.
+**02.1 · 00:15 · 8 detik** [Hybrid] — Tulis “System Design” di papan. Perlihatkan satu pasang Vision One ukuran EU 42. Dua HP masuk bergantian.
 
 > Misalnya, sepatu ukuran empat puluh dua tinggal sepasang. Andi sama Alex pencet tombol pesan barengan.
 
@@ -126,7 +126,7 @@ Baca hanya kutipan. Judul chapter dan contoh istilah di papan memakai bahasa Ing
 
 ## Catatan untuk produksi
 
-- Durasi pada tempo 1× mencakup jeda. Instructor 24 detik, Hybrid 48 detik, Visual 168 detik. Sisakan dua detik hening pada akhir 02.2, 05.2, dan 06.1.
+- Durasi pada tempo 1× mencakup jeda. Di YouTube 16:9, kamera tetap di kanan bawah sepanjang episode. Sisakan dua detik hening pada akhir 02.2, 05.2, dan 06.1.
 - Animasi utama memakai satu peta yang sama. Pada 03.1 buka seluruh rancangan contoh, di 04 sorot satu masalah per chapter, di 07 sisakan satu jalur. Dua bagian terakhir menunjukkan fokus pelajaran berikutnya. Komponen lain tetap ada dalam sistem lengkap.
 - Tampilkan satu judul chapter aktif beserta nomor dan ikon. Nama bab tetap di layar selama demonstrasi. Gunakan tujuh titik progres pada 9:16 agar judul tidak menutupi diagram. Simpan bubble istilah teknis untuk episode yang benar-benar mengajarkannya.
 - Bedakan dua masalah. Dua pembeli berbeda berebut stok terakhir dibahas di EP 20. Satu pembeli mengulang permintaan saat balasan hilang dibahas di EP 32–33. Menonaktifkan tombol hanya membantu mengurangi ketukan berulang pada perangkat itu.

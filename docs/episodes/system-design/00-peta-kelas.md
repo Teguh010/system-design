@@ -12,7 +12,7 @@ Pembuka mandiri untuk Shorts, Reels, dan TikTok. Angka dalam kurung siku mengacu
 
 ## 02 · Satu pasang, dua pembeli · 00:06–00:18
 
-**02.1 · 00:06 · 6 detik** [02.1] [Hybrid] — Tunjuk satu pasang, lalu dua HP. Letakkan kamera di bawah untuk vertikal.
+**02.1 · 00:06 · 6 detik** [02.1] [Hybrid] — Tunjuk satu pasang, lalu dua HP.
 
 > Sepatu ini tinggal sepasang. Andi sama Alex mau beli ukuran yang sama.
 
@@ -50,4 +50,4 @@ Pembuka mandiri untuk Shorts, Reels, dan TikTok. Angka dalam kurung siku mengacu
 
 ## Catatan untuk produksi
 
-Instructor 6 detik, Hybrid 12 detik, Visual 42 detik. Jeda dua detik di akhir 03.2 sudah termasuk dalam durasi. Versi singkat mengajak penonton mencoba satu keputusan desain. Peta tujuh bab dijelaskan di versi lengkap.
+Di YouTube 16:9, kamera tetap di kanan bawah sepanjang episode. Jeda dua detik di akhir 03.2 sudah termasuk dalam durasi. Versi singkat mengajak penonton mencoba satu keputusan desain. Peta tujuh bab dijelaskan di versi lengkap.
