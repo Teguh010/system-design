@@ -54,8 +54,8 @@ the presenter after reloading the presenter page.
 
 Use one **System Vision · Hybrid** scene for every 16:9 beat. Layer your existing camera above the
 full-screen Browser Source and include your microphone. At 1920 × 1080, set the camera to 384 × 216
-at X 1512, Y 840 with top-left alignment. The camera guide appears only in Director. OBS supplies the
-actual video. Portrait cuts retain their separate layouts.
+at X 1512, Y 840 with top-left alignment. Director uses the entire canvas for diagrams and drawing.
+OBS overlays the live camera in the lower right. Portrait cuts retain their separate layouts.
 
 ### Recording Mode
 

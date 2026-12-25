@@ -126,14 +126,14 @@ function Lane({ data, id, tall, highlight }: { data: SearchScene; id: Query; tal
   const reply = data.changes.find((e) => e.kind === 'receive' && e.id === id);
   if (!sent && (data.initial.latest ?? 0) < id) return null;
   const ink = color(id);
-  const w = tall ? 313 : 470;
-  const left = tall ? -51 : -144;
-  const right = tall ? 120 : 224;
+  const w = tall ? 313 : 514;
+  const left = tall ? -51 : -164;
+  const right = tall ? 120 : 244;
   const half = (right - left) / 2;
   const y = (tall ? 1110 : 605) + (id - 1) * (tall ? 75 : 67);
   const arrived = data.initial.arrivals.includes(id);
   return (
-    <g transform={`translate(${tall ? 0 : -130} ${y})`}>
+    <g transform={`translate(0 ${y})`}>
       <Reveal at={sent?.at ?? 0} rise={sent ? 8 : 0}>
         <rect x={-w} y="-27" width={2 * w} height="54" rx="14" fill="#061d29" stroke={ink} strokeOpacity=".55" />
         <text x={-w + 14} y="7" textAnchor="start" fontSize={tall ? 18 : 23} fill={ink}>
@@ -309,7 +309,7 @@ function Answers({ tall }: { tall: boolean }) {
         );
       })}
       <Reveal at={answerAt.both}>
-        <text y={tall ? 1085 : 627} fontSize={tall ? 30 : 35} fontWeight="650" fill={mint}>Both servers answered correctly</text>
+        <text y={tall ? 1085 : 627} fontSize={tall ? 30 : 39} fontWeight="650" fill={mint}>Both servers answered correctly</text>
       </Reveal>
     </>
   );
@@ -323,8 +323,8 @@ function BeforeAfter({ tall }: { tall: boolean }) {
         const reply = data.changes[0]!;
         const ink = after ? mint : red;
         const verdict = after ? verdictAt.after : verdictAt.before;
-        const x = tall ? 0 : after ? 225 : -225;
-        const y = tall ? (after ? 963 : 439) : 389;
+        const x = tall ? 0 : after ? 280 : -280;
+        const y = tall ? (after ? 963 : 439) : 419;
         return (
           <g key={data.title} transform={`translate(${x} ${y})`}>
             <text y="-251" fontSize="24" letterSpacing="3" fill={cyan}>{data.title}</text>
@@ -376,7 +376,7 @@ function LessonBoard({ id, tall }: { id: string; tall: boolean }) {
   const board = boards[id.slice(0, 2)]!;
   const second = id.endsWith('.2');
   return (
-    <g transform={`translate(${tall ? 340 : 563} ${tall ? 432 : 392}) scale(${tall ? .86 : 1})`} textAnchor="start">
+    <g transform={`translate(${tall ? 340 : 640} ${tall ? 432 : 392}) scale(${tall ? .86 : 1})`} textAnchor="start">
       <text x="-336" y="-192" fontSize="22" fill={cyan} letterSpacing="3">SYSTEM VISION   /   07</text>
       <text x="-336" y="-126" fontSize="38" fontWeight="700">{board.title}</text>
       {board.rows.map(([label, line], i) => {
@@ -403,7 +403,7 @@ function LessonBoard({ id, tall }: { id: string; tall: boolean }) {
 
 function Trials({ tall, timing }: { tall: boolean; timing: boolean }) {
   return (
-    <g transform={`translate(0 ${tall ? 600 : 326}) scale(${tall ? .72 : 1})`}>
+    <g transform={`translate(0 ${tall ? 600 : 354}) scale(${tall ? .72 : 1})`}>
       <text y="-207" fontSize="24" fill={cyan} letterSpacing="3">VISION STORE   /   SIMULATION</text>
       <text y="-131" fontSize="43" fontWeight="650">{timing ? 'When does B arrive?' : 'Same search, different timing'}</text>
       <text x="-212" y="-46" fontSize="26" fill={cyan}>{timing ? 'Sent at' : 'Reply order'}</text>
@@ -441,7 +441,7 @@ export function SearchStage({ beat, portrait, short }: { beat: Beat; portrait: b
     </g>
   );
   if (beat.presentation === 'Hybrid') {
-    const center = portrait ? 340 : 563;
+    const center = portrait ? 340 : 640;
     return (
       <>
         <LessonBoard id={id} tall={portrait} />
@@ -457,7 +457,7 @@ export function SearchStage({ beat, portrait, short }: { beat: Beat; portrait: b
     : id === '03.1' ? <CloseUp data={searchScene(id, short)} tall={portrait} /> : null;
   if (special) return (
     <>
-      <g transform={`translate(${!portrait && id === '07.4' ? 530 : x} 0)`}>{special}</g>
+      <g transform={`translate(${x} 0)`}>{special}</g>
       {!short && <Takeaways id={id} portrait={portrait} terms={search.terms} />}
     </>
   );
@@ -475,9 +475,7 @@ export function SearchStage({ beat, portrait, short }: { beat: Beat; portrait: b
           </text>
         </g>}
         {insideApp(id)
-          ? <g transform={portrait ? undefined : 'translate(0 -40)'}>
-              <AppMemory data={data} tall={portrait} inspect={id === '06.3'} checking={checking} />
-            </g>
+          ? <AppMemory data={data} tall={portrait} inspect={id === '06.3'} checking={checking} />
           : <Network data={data} map={map} highlight={id === '03.4'} />}
         {id === '04.5' && (
           <g transform={map.route('A').phone} fill="none" strokeWidth="3">

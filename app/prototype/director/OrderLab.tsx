@@ -133,8 +133,8 @@ export function OrderLab({ id, portrait }: { id: string; portrait: boolean }) {
         <Packet from={-92} to={-358} at={3} duration={5.3} />
       </>}
     </g>
-    <g transform={portrait ? 'translate(345 822) scale(.74)' : 'translate(510 589)'}>
-      <rect x="-445" y="-100" width="890" height="208" rx="23" fill="#061821" stroke="#235464" strokeWidth="2" />
+    <g transform={portrait ? 'translate(345 822) scale(.74)' : 'translate(640 589)'}>
+      <rect x={portrait ? -445 : -545} y="-100" width={portrait ? 890 : 1090} height="208" rx="23" fill="#061821" stroke="#235464" strokeWidth="2" />
       {step >= 4 && step <= 6 ? <Request step={step} /> :
         step === 1 ? <>
           <Reveal at={3.4}><text y="-58" fontSize="24" letterSpacing="3" fill={cyan}>CLIENT</text></Reveal>

@@ -141,12 +141,12 @@ function Comparison({ id, portrait }: { id: string; portrait: boolean }) {
   const same = id === '10.3',
     early = id === '03.1',
     changing = id === '09.2';
-  const scale = portrait ? 1.02 : 1.05;
+  const scale = portrait ? 1.02 : 1.17;
   return (
     <>
       {[false, true].map((owner) => {
         const focus = same || owner === (id === '01.2' || early || changing);
-        const center: Point = portrait ? [349, owner ? 850 : 300] : [owner ? 833 : 255, 333];
+        const center: Point = portrait ? [349, owner ? 850 : 300] : [owner ? 947 : 333, 339];
         const amount = early ? price : owner || same ? promo : price;
         return (
           <g key={String(owner)} transform={place(center, scale)}>
@@ -178,7 +178,7 @@ function Comparison({ id, portrait }: { id: string; portrait: boolean }) {
         );
       })}
       {!portrait && (
-        <text x="544" y="354" fontSize="64" fill={same || early ? mint : amber}>
+        <text x="640" y="354" fontSize="64" fill={same || early ? mint : amber}>
           {same || early ? '=' : changing ? '→' : '≠'}
         </text>
       )}
@@ -389,8 +389,7 @@ function Scene({ beat, portrait }: { beat: Beat; portrait: boolean }) {
   if (beat.scene === '12') return <NextEpisode portrait={portrait} closing={beat.id === '12.2'} />;
   // A short can reuse a later shot without inheriting the full episode's vocabulary.
   if (beat.id < terms[0].shot) return <Shot id={beat.shot} portrait={portrait} />;
-  const shift = portrait ? 'translate(34 116) scale(.9)'
-    : (beat.scene === '09' || beat.scene === '10') && beat.shot !== '10.2' ? 'translate(0 48)' : undefined;
+  const shift = portrait ? 'translate(34 116) scale(.9)' : beat.scene === '09' || beat.scene === '10' ? 'translate(0 48)' : undefined;
   return (
     <>
       <g transform={shift}>
@@ -408,7 +407,7 @@ export function ClickStage(props: { beat: Beat; portrait: boolean; short: boolea
 // Label positions in the final diagram. Browser and Client belong to the same phone.
 const wide: Record<string, Point> = {
   Browser: [179, 177], Client: [179, 545], Server: [640, 545],
-  Request: [402, 258], Database: [1101, 513], Response: [402, 463],
+  Request: [402, 258], Database: [1101, 545], Response: [402, 463],
 };
 const tall: Record<string, Point> = {
   Browser: [512, 218], Client: [512, 289], Server: [512, 637],

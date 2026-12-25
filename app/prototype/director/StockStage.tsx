@@ -111,9 +111,9 @@ function Flights({ shot, tall }: { shot: Shot; tall: boolean }) {
 // at its original boundary on rewind, including the second write of zero.
 function History({ frame, tall, atomic }: { frame: Frame; tall: boolean; atomic: boolean }) {
   const slots = atomic ? 2 : 4;
-  const dx = (tall ? 608 : 944) / slots;
+  const dx = (tall ? 608 : 970) / slots;
   return (
-    <g transform={`translate(${tall ? 0 : -130} ${tall ? 1135 : 664})`}>
+    <g transform={`translate(0 ${tall ? 1135 : 664})`}>
       <path d={`M${-dx * slots / 2} -47h${dx * slots}`} stroke="#1d4653" strokeWidth="4" />
       {Array.from({ length: slots }, (_, i) => {
         const step = frame.steps[i];

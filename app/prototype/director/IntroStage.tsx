@@ -15,7 +15,7 @@ function LastPair({ tall, result }: { tall: boolean; result: boolean }) {
       <g transform={tall ? 'translate(0 323) scale(1.55)' : 'translate(0 302) scale(1.85)'}><Sneaker /></g>
       <text y={tall ? 460 : 454} fontSize="40" fill={amber} fontWeight="700">Only 1 pair left</text>
       {buyers.map((buyer, i) => (
-        <g key={buyer} transform={`translate(${(i ? 1 : -1) * (tall ? 159 : 338)} ${tall ? 782 : 331}) scale(${tall ? 0.94 : .96})`}>
+        <g key={buyer} transform={`translate(${(i ? 1 : -1) * (tall ? 159 : 408)} ${tall ? 782 : 363}) scale(${tall ? 0.94 : 1.06})`}>
           <Reveal at={result ? 0 : 2.8 + i * 0.5} rise={result ? 0 : 28}>
             <text y="-221" fontSize="30">{buyer}</text>
             <Phone display="katalog" price="$100" owner={false} focus numbered={false} highlight={false} />
@@ -169,7 +169,7 @@ export function IntroStage({ beat, portrait, short }: { beat: Beat; portrait: bo
             </rect>}
           </g>
           {closing && <Reveal at={3}>
-            <text x={x} y={portrait ? 1050 : 646} fontSize={portrait ? 27 : 31} fill={white}>EP. 01 · What happens after a click?</text>
+            <text x={x} y={portrait ? 1050 : 646} fontSize={portrait ? 27 : 36} fill={white}>EP. 01 · What happens after a click?</text>
           </Reveal>}
         </Reveal>
       )}

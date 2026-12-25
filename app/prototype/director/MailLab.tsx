@@ -107,7 +107,7 @@ function Timeline({ id, portrait, short }: Shot) {
         </Reveal>}
       </>}
     </g>
-    <g transform={portrait ? 'translate(345 1060) scale(.75)' : 'translate(510 632)'}>
+    <g transform={portrait ? 'translate(345 1060) scale(.75)' : 'translate(640 632)'}>
       {intro || predict ? <text fontSize="28" fill={cyan}>{intro ? 'Example timings · same order' : 'Save → email → reply'}</text> :
         compare ? <Reveal at={7.5}><text fontSize="24" fill={cyan}>Simplified · network and enqueue time omitted</text></Reveal> :
         explain ? <Reveal at={7.3}><text fontSize="32" fill={amber}>What can we do in parallel?</text></Reveal> :
@@ -147,7 +147,7 @@ function QueueDemo({ id, portrait, short }: Shot) {
     : split ? 'One order · two paths' : 'B · Hand off the email';
   return <>
     <text x={portrait ? 345 : 640} y={portrait ? 141 : 114} fontWeight="700" fontSize={portrait ? 35 : 42}>{title}</text>
-    <g transform={portrait ? 'translate(345 520) scale(.59)' : 'translate(627 359)'}>
+    <g transform={portrait ? 'translate(345 520) scale(.59)' : 'translate(640 359)'}>
       <path d="M-350 0H-152M152 0H350" fill="none" stroke={cyan} strokeWidth="3" strokeDasharray="8 7" />
       <g transform="translate(-425 0)">
         <g transform="scale(1.24)"><Server /></g>
@@ -183,7 +183,7 @@ function QueueDemo({ id, portrait, short }: Shot) {
       {resume && <Job x={-350} to={92} at={.7} />}
       {!quiz && !monitor && <Job x={92} to={378} at={take} />}
     </g>
-    <g transform={portrait ? `translate(345 ${quiz || monitor ? 760 : 886}) scale(.86)` : 'translate(510 621)'}>
+    <g transform={portrait ? `translate(345 ${quiz || monitor ? 760 : 886}) scale(.86)` : 'translate(640 621)'}>
       {quiz ? <Reveal at={off}><text y="9" fontSize="31" fill={amber}>Phone?   ·   Email?</text></Reveal>
         : intro ? <Reveal at={time.add}><text y="9" fontSize="28" fill={cyan}>Job · send receipt for #101</text></Reveal>
         : monitor ? <>

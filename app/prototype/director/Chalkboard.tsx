@@ -1,5 +1,4 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { camera } from './hybrid';
 
 type Mark = [number, number, number, number];
 export type Drawing = { beat: string; marks: Mark[] };
@@ -20,7 +19,6 @@ function point(event: PointerEvent<SVGSVGElement>) {
   const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
   const { width, height } = svg.viewBox.baseVal;
   if (x < 0 || x > width || y < 0 || y > height) return;
-  if (width > height && x >= camera.x && y >= camera.y) return;
   return [Math.round(x), Math.round(y)] as const;
 }
 
@@ -68,16 +66,6 @@ export function Chalkboard({ portrait, marks, editable, onChange }: {
       {editable && <rect width="100%" height="100%" stroke="none" fill="transparent" />}
       {marks.map((mark, i) => <g key={i}>{stroke(mark)}</g>)}
       {draft && stroke(draft)}
-      {editable && !portrait && (
-        <g transform={`translate(${camera.x} ${camera.y})`} pointerEvents="none" strokeWidth="2" stroke="#55c8df">
-          <rect width={camera.width} height={camera.height} fill="#061923" fillOpacity=".94" rx="9" strokeDasharray="7 6" />
-          <g transform="translate(128 56)" strokeLinejoin="round">
-            <rect x="-21" y="-11" width="28" height="22" rx="5" />
-            <path d="M7 -4L20 -11V11L7 4Z" />
-          </g>
-          <text x="128" y="98" fill="#95dcea" stroke="none" textAnchor="middle" fontSize="18" letterSpacing="2">KAMERA OBS</text>
-        </g>
-      )}
     </svg>
   );
 }

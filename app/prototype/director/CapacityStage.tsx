@@ -193,7 +193,7 @@ const cards: Record<string, [string, string, string, number, number, number]> = 
 export function CapacityStage({ beat, portrait: tall, short }: { beat: Beat; portrait: boolean; short: boolean }) {
   const id = beat.shot;
   const card = cards[id];
-  const x = tall ? 340 : 592;
+  const x = tall ? 340 : 640;
   const two = id === '06.2' || id.startsWith('07.');
   const recap = id === '06.1';
   const y = tall ? 684 : id === '06.2' ? 436 : 389;

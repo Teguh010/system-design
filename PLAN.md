@@ -58,7 +58,7 @@ Pengajar memandu satu kelas kecil. Mulai dari pengalaman penonton, jelaskan apa 
 | 04:35–04:50 | Papan | Kosongkan kolom pencarian. Minta kelas memutuskan apa yang terjadi saat balasan lama tiba. |
 | 04:50–05:00 | Tatap kamera | Ajak penonton memikirkan harga lama yang bertahan setelah refresh. |
 
-**Kriteria keberhasilan pilot Frontend.** Penonton bisa menjelaskan apa yang harus terjadi kalau pencarian kedua sudah dikirim, tetapi balasan pertama tiba lebih dulu. Pengajar nyaman menunjuk simulasi tanpa menutupi informasi dengan kamera.
+**Kriteria keberhasilan pilot Frontend.** Penonton bisa menjelaskan apa yang harus terjadi kalau pencarian kedua sudah dikirim, tetapi balasan pertama tiba lebih dulu. Pengajar bisa memakai spidol di seluruh papan.
 
 **Cerita Vision Store**
 
@@ -240,14 +240,14 @@ Pada contoh stok terakhir (Director ID 05, target EP 20), posisi Andi dan Alex t
 
 ### 3.2 Rekaman
 
-**YouTube 16:9.** Pilih scene **System Vision · Hybrid** sekali di OBS. Pakai sumber mikrofon, Browser Source layar penuh, lalu kamera di lapisan paling atas. Periksa posisi di pratinjau OBS sebelum merekam. Kotak **KAMERA OBS** hanya panduan di Director. Browser Source mengirim hologram, spidol, dan efek suara. OBS menambahkan gambar kamera.
+**YouTube 16:9.** Pilih scene **System Vision · Hybrid** sekali di OBS. Pakai sumber mikrofon, Browser Source layar penuh, lalu kamera di lapisan paling atas. Periksa posisi di pratinjau OBS sebelum merekam. Director menyediakan seluruh kanvas untuk visual dan spidol. Browser Source mengirim hologram, spidol, dan efek suara. OBS menambahkan gambar kamera.
 
 | Kanvas | Ukuran kamera | Posisi kiri atas (X, Y) | Jarak kanan dan bawah |
 |---|---|---|---|
 | 1920 × 1080 | 384 × 216 | 1512, 840 | 24 px |
 | 1280 × 720 | 256 × 144 | 1008, 560 | 16 px |
 
-Pertahankan lebar kamera 20% dari kanvas dan rasio 16:9. Ikuti [koordinat kamera](app/prototype/director/hybrid.ts) saat mendesain diagram baru. Tempatkan caption bawah di kiri kamera dan pastikan label, angka, tombol, dan jalur penting terlihat sepanjang animasi. Gunakan area di atas kamera untuk memaksimalkan ukuran visual.
+Pertahankan lebar kamera 20% dari kanvas dan rasio 16:9. Pusatkan diagram dan caption terhadap kanvas penuh. Kamera OBS boleh menutupi sebagian visual atau label di kanan bawah. Narasi menjelaskan informasi yang mungkin tertutup.
 
 **Teleprompter.** Buka Director di layar yang ada kameranya. Maksimalkan jendela, lalu tekan `T` atau klik **Teleprompter**. Seluruh narasi beat aktif tampil di tengah atas, tepat di bawah lensa, sama seperti di sidebar. Hanya sorotan frasa yang mengikuti tempo. Teks tetap di tempat sampai beat berganti. Gunakan **A−** dan **A+** untuk mengatur ukuran. Klik frasa untuk mengulang dari sana. Di mode manual, tekan panah kanan saat siap pindah beat. Tekan `T` lagi atau Esc untuk menutup. Teleprompter hanya tampil di Director. Rekam lewat Browser Source atau layar OBS terpisah agar teks tetap di luar rekaman.
 

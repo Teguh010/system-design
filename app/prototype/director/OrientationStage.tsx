@@ -18,7 +18,7 @@ function Stroke({ at, d, color = amber }: { at: number; d: string; color?: strin
 }
 
 function StartHere({ portrait }: Shot) {
-  const x = portrait ? 345 : 552;
+  const x = portrait ? 345 : 640;
   return <>
     <g>
       <animate attributeName="opacity" from="1" to="0" dur="1.7s" fill="freeze" />
@@ -44,7 +44,7 @@ function StartHere({ portrait }: Shot) {
 function Opening({ id, portrait, short }: Shot) {
   if (!short) {
     const question = id === '01.4';
-    return <g transform={portrait ? 'translate(345 520) scale(.78)' : 'translate(615 343)'}>
+    return <g transform={portrait ? 'translate(345 520) scale(.78)' : 'translate(640 343)'}>
       <text y="-187" fontSize="24" fill={cyan} letterSpacing="5">SYSTEM VISION   /   00</text>
       <text y="-92" fontSize="63" fontWeight="700">{question ? 'Vision Store' : 'System Design'}</text>
       {question && <Sneaker />}
@@ -54,7 +54,7 @@ function Opening({ id, portrait, short }: Shot) {
       </Reveal>
     </g>;
   }
-  return <g transform={portrait ? 'translate(345 510)' : 'translate(610 318)'}>
+  return <g transform={portrait ? 'translate(345 510)' : 'translate(640 318)'}>
     <text y="-216" fontSize="22" fill={cyan} letterSpacing="5">SYSTEM VISION   /   00</text>
     <text y="-130" fontSize={portrait ? 37 : 55} fontWeight="700">
       Wait for the email?
@@ -120,7 +120,7 @@ function Goal({ id, portrait }: Shot) {
     [7.7, 'Components', 'Which parts do we need?'],
     [11, 'Flow', 'How do they communicate?'],
   ];
-  return <g transform={portrait ? 'translate(345 422) scale(.75)' : 'translate(570 326)'}>
+  return <g transform={portrait ? 'translate(345 422) scale(.75)' : 'translate(640 326) scale(1.12)'}>
     <text y="-189" fontSize="42" fontWeight="700">{example ? 'Vision Store · Andi’s order' : 'System Design'}</text>
     {items.map(([at,key,label],i) => <g key={key} transform={`translate(0 ${i*129-81})`}>
       <Reveal at={at}>
@@ -136,9 +136,9 @@ function Buyers({ id, portrait }: Shot) {
   const step = Number(id.split('.')[1]);
   const db = step >= 5;
   const result = step === 6;
-  const dx = portrait ? 163 : 323;
+  const dx = portrait ? 163 : 385;
   const y = portrait ? db ? 819 : 690 : 350;
-  const center = portrait ? 345 : 544;
+  const center = portrait ? 345 : 640;
   const stockY = portrait ? 295 - y : db ? 120 : 0;
   const serverY = portrait ? 503 - y : -106;
   return <g transform={`translate(${center} ${y})`}>
@@ -148,7 +148,7 @@ function Buyers({ id, portrait }: Shot) {
     {step >= 4 && [-1,1].map((side,i) => {
       const d = portrait
         ? `M${dx*side} -245L${side*78} ${db ? serverY : stockY+103}`
-        : `M${side*185} 0L${side*90} ${db ? serverY : 0}`;
+        : `M${side*(dx-138)} 0L${side*90} ${db ? serverY : 0}`;
       const at = step === 4 ? i ? 2.5 : .8 : step === 5 ? 5 : i ? 3.6 : .1;
       return <g key={side}>
         <Stroke at={at} d={d} color={cyan} />
@@ -225,7 +225,7 @@ const recap = [
 ];
 function Recap({ id, portrait }: Shot) {
   const count = Number(id.split('.')[1]);
-  return <g transform={portrait ? 'translate(345 399) scale(.68)' : 'translate(510 355)'}>
+  return <g transform={portrait ? 'translate(345 399) scale(.68)' : 'translate(640 355) scale(1.12)'}>
     <text y="-227" fontSize="40" fontWeight="700">How to evaluate a design</text>
     {recap.slice(0,count).map(([key,value], i) => {
       const active = i+1 === count;
