@@ -20,7 +20,7 @@ export const trip = .82;
 // A step controls the annotation, packet, destination pulse and audio on one clock.
 export const lessons: Record<string, Step[]> = {
   '01.3': [[10, 'Design goal · Millions of users']],
-  '01.7': [
+  '01.8': [
     [1, 'One order', 'entry'], [3, 'Orders', 'buy'], [5, 'Check stock', 'reserve'],
     [7, 'Order recorded', 'reserve', 'back'], [8.1, '', 'buy', 'back'], [9, 'Order #101', 'entry', 'back'],
   ],
@@ -91,16 +91,17 @@ function mailSounds(short: boolean): Record<string, SoundCue[]> {
 
 export const orientation: Program = {
   full: {
-    file: 'system-design/00-what-is-system-design.md', title: 'What is System Design?', count: 47, seconds: 617,
-    pauses: { '01.4': 1, '03.2': 3, '03.9': 3, '05.3': 3, '06.1': 2 },
+    file: 'system-design/00-what-is-system-design.md', title: 'What is System Design?', count: 48, seconds: 638,
+    pauses: { '01.4': 1, '01.7': 2, '03.2': 3, '03.9': 3, '05.3': 3, '06.1': 2 },
     marks: {
       '01.1': [['Nah,', 5], ['satu studi kasus', 10]],
       '01.2': [['Vision Store', 5], ['lihat katalog', tour.catalog], ['pilih ukuran', tour.size], ['masukin', tour.cart], ['sampai', tour.payment]],
       '01.3': [['Kita mulai', 6.5], ['supaya', 10]],
       '01.4': [['sebenarnya', 4.3]],
       '01.5': [['Kita mulai', 4.3], ['kemudian', 7.7], ['dan bagaimana', 11]],
-      '01.6': [['Setelah pesan', 3.6], ['dan dapat', 7.5], ['Apa Andi', 10.2]],
-      '01.7': [['Tapi sebelumnya', 5]],
+      '01.6': [['Biar Andi', 4.5], ['kita tampilin', 7.5], ['Kita juga', 10.7]],
+      '01.7': [['nomor pesanan', 1], ['tapi ngirim', 3.6], ['Kalau kalian', 7], ['kapan kalian', 9.5], ['Langsung', 13]],
+      '01.8': [['Nanti kita', 2.2], ['Tapi sebelumnya', 6]],
       '02.1': [['client', 5], ['Coba lihat', 8], ['Vision One', 11], ['ukuran', 12]],
       '02.2': [['Di server', 3], ['ngecek', 11]],
       '02.3': [['database', 9], ['Nah, kalau', 10.2], ['yaitu ukuran', 15], ['ternyata', 17.6]],
@@ -148,6 +149,7 @@ export const orientation: Program = {
   directions: {
     '01.2': 'Tunjuk HP. Ikuti katalog, ukuran, keranjang, lalu pembayaran.',
     '01.3': 'Ikuti diagram dari HP ke bagian lain saat peta terbentuk.',
+    '01.7': 'Tunjuk waktu kirim email. Tatap kamera saat memberi pilihan.',
     '02.4': 'Tunjuk Place Order, lalu ikuti paket sampai berhenti.',
     '02.5': 'Tunjuk POST dan /orders, lalu baca tiap data yang muncul.',
     '03.9': 'Tunjuk worker yang berhenti. Beri waktu untuk menebak.',
@@ -167,7 +169,8 @@ export const orientation: Program = {
     '01.3': [...mapSounds(lessons['01.3']!), ...nodes.map((_, i): SoundCue => [mapAt(i), 'asset'])],
     '01.4': [[4.3, 'typing']],
     '01.5': [[.1, 'typing'], [4.3, 'asset'], [7.7, 'slot'], [11, 'slot']],
-    '01.6': [[3.6, 'asset'], [7.5, 'asset'], [10.2, 'typing']],
+    '01.6': [[4.5, 'typing'], [7.5, 'asset'], [10.7, 'asset']],
+    '01.7': [[1, 'slot'], [3.6, 'slot'], [9.5, 'typing']],
     '02.1': [[.2, 'asset'], [5, 'typing'], [11, 'typing'], [12, 'slot']], '02.2': [[.5, 'asset'], [3, 'server']],
     '02.3': [[.4, 'asset'], [9, 'typing'], [15, 'slot'], [17.6, 'read']],
     '02.4': [[1.5, 'tap'], [4, 'send'], [7.5, 'slot']],

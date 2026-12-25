@@ -112,9 +112,11 @@ function StoreTour({ portrait }: { portrait: boolean }) {
 }
 
 function Goal({ id, portrait }: Shot) {
-  const example = id === '01.6';
-  const items: [number, string, string][] = example ? [
-    [3.6, 'Phone', 'Show order number'], [7.5, 'Email', 'Send a copy'], [10.2, 'Decision', 'Wait for email?'],
+  const example = id !== '01.5';
+  const items: [number, string, string][] = id === '01.7' ? [
+    [1, 'Order', 'Number ready'], [3.6, 'Email', 'Takes a few seconds'], [9.5, 'Phone', 'Now or after email?'],
+  ] : example ? [
+    [4.5, 'Goal', 'Confirm the order'], [7.5, 'Phone', 'Show order number'], [10.7, 'Email', 'Send a copy'],
   ] : [
     [4.3, 'Users', 'What do users need?'],
     [7.7, 'Components', 'Which parts do we need?'],
@@ -247,7 +249,7 @@ function Lesson(shot: Shot) {
   const { id, portrait } = shot;
   if (id === '01.1' || id === '01.4') return <Opening {...shot} />;
   if (id === '01.2') return <StoreTour portrait={portrait} />;
-  if (id === '01.5' || id === '01.6') return <Goal {...shot} />;
+  if (id === '01.5' || id === '01.6' || id === '01.7') return <Goal {...shot} />;
   if (id.startsWith('02.')) return <OrderLab id={id} portrait={portrait} />;
   if (id.startsWith('03.') && id !== '03.12') return <MailLab {...shot} />;
   if (id.startsWith('05.')) return <Buyers {...shot} />;

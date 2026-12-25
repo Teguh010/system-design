@@ -30,7 +30,7 @@ export function Server() {
 }
 
 function Shopper({ id }: { id: string }) {
-  if (!['01.7','04.1','04.4','04.5'].includes(id)) return <CatalogPhone />;
+  if (!['01.8','04.1','04.4','04.5'].includes(id)) return <CatalogPhone />;
   const lost = id === '04.5';
   const price = id === '04.1';
   const arrival = lessons[id]!.find(step => step[2] === 'entry' && step[3])![0] + trip;

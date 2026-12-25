@@ -90,7 +90,7 @@ Pengajar memandu satu kelas kecil. Mulai dari pengalaman penonton, jelaskan apa 
 | P4 · Kurikulum | Disepakati | [System Design dari nol, 7 chapter, 51 episode](docs/kurikulum.md). Sembilan kelas lainnya memiliki jalur terpisah. |
 | P5 · Aset sebelumnya | Dipertahankan | Director ID 00–06 menjadi bahan adaptasi sesuai topik. Nomor lama tetap dipakai di aplikasi. |
 | P6 · Pilot The Classroom | Frontend Engineering | [Live Search lengkap](http://localhost:3000/prototype/director/07/) dan [singkat](http://localhost:3000/prototype/director/07/?cut=short) menjadi contoh format mengajar. |
-| P7 · Kelas System Design | Kelas percontohan EP 00 | Director ID `sd-00` · [Lengkap 10:17](http://localhost:3000/prototype/director/sd-00/) dan [singkat 01:00](http://localhost:3000/prototype/director/sd-00/?cut=short). ID `00` tetap memutar trailer lama. |
+| P7 · Kelas System Design | Kelas percontohan EP 00 | Director ID `sd-00` · [Lengkap 10:38](http://localhost:3000/prototype/director/sd-00/) dan [singkat 01:00](http://localhost:3000/prototype/director/sd-00/?cut=short). ID `00` tetap memutar trailer lama. |
 
 ## 2. Standar visual yang sudah disepakati
 
@@ -192,6 +192,7 @@ aksi, misalnya “Save”, “Find Product”, atau “Send Results”. Pastikan
 - Jelaskan tindakan lebih dulu. Saat istilah dikenalkan, munculkan bubble beserta arti pendek dan ikon, tahan sekitar dua detik lalu pindahkan ke koleksi. Pakai denting koin sekali saat muncul.
 - Gunakan istilah teknis Inggris yang lazim di bubble dan rangkuman, misalnya **Capacity** dan **Queue**. Jelaskan artinya dalam bahasa Indonesia sehari-hari.
 - Munculkan elemen baru satu per satu saat narator membahasnya. Pertahankan objek yang masih relevan. Animasikan batang dan indikator dari nilai awal ke nilai akhir pada skala yang konsisten. Tampilkan kesimpulan setelah perbandingannya terlihat.
+- Sebelum bertanya, tunjukkan dulu apa yang membuat pilihan itu penting. Di EP 00, nomor pesanan sudah tersedia sementara pengiriman email masih butuh beberapa detik. Baru ajak penonton memilih kapan nomor pesanan ditampilkan di HP.
 - Beri jeda dua sampai tiga detik saat meminta penonton menebak. Pakai bagian akhir demonstrasi dan rangkuman untuk menjawab kasus pembuka.
 - Tutup dengan kasus konkret yang dibahas berikutnya. Sebutkan bahwa pertanyaan itu akan dibahas di episode berikutnya. Sesuaikan kalimat dengan cara bicara pengajar.
 - Potongan singkat punya pembuka dan jawaban sendiri. Hindari istilah yang belum dijelaskan di potongan tersebut.
@@ -341,7 +342,7 @@ Ini rencana pemakaian ulang. Aplikasi, nama berkas naskah, dan URL OBS masih men
 
 ### Inventaris simulasi dan naskah berdasarkan ID Director
 
-- **sd-00 · Orientasi System Design.** Di [Director](http://localhost:3000/prototype/director/sd-00/), pilih 01.2 untuk tur toko di HP, 01.3 untuk [peta lengkap](app/prototype/director/OrientationMap.tsx), 02.4–02.8 untuk [membedah request dan response](app/prototype/director/OrderLab.tsx), dan 03.1–03.12 untuk [eksperimen email](app/prototype/director/MailLab.tsx). Beri penonton waktu menjawab di 03.2, 03.9, 05.3 dan 06.1. Tur tujuh chapter dimulai di 04.1, latihan stok di 05.1, rangkuman di 06.1 dan pengantar EP 01 di 07.1. Versi singkat fokus pada eksperimen email. [Panggung](app/prototype/director/OrientationStage.tsx) memakai [waktu narasi dan efek](app/prototype/director/orientation.ts) bersama untuk 16:9 dan 9:16. Kamera YouTube tetap di kanan bawah selama tujuh scene.
+- **sd-00 · Orientasi System Design.** Di [Director](http://localhost:3000/prototype/director/sd-00/), pilih 01.2 untuk tur toko di HP, 01.3 untuk [peta lengkap](app/prototype/director/OrientationMap.tsx), 02.4–02.8 untuk [membedah request dan response](app/prototype/director/OrderLab.tsx), dan 03.1–03.12 untuk [eksperimen email](app/prototype/director/MailLab.tsx). Beri penonton waktu menjawab di 01.7, 03.2, 03.9, 05.3 dan 06.1. Tur tujuh chapter dimulai di 04.1, latihan stok di 05.1, rangkuman di 06.1 dan pengantar EP 01 di 07.1. Versi singkat fokus pada eksperimen email. [Panggung](app/prototype/director/OrientationStage.tsx) memakai [waktu narasi dan efek](app/prototype/director/orientation.ts) bersama untuk 16:9 dan 9:16. Kamera YouTube tetap di kanan bawah selama tujuh scene.
 
 - **00 · Trailer channel.** [Lengkap 02:00](http://localhost:3000/prototype/director/00/) dan [singkat 00:45](http://localhost:3000/prototype/director/00/?cut=short). Buka dengan konflik stok terakhir, ajak penonton menyusun peta Vision Store, lalu tunjukkan hasil perubahan aturan stok. Tutup dengan tombol View Catalog. Lihat [naskah](docs/episodes/00-kenapa-system-design.md).
 - **Progres serial.** Gunakan [Architecture](app/prototype/director/Architecture.tsx) sebagai peta bersama. Level 0 menampilkan satu jalur pesanan. Level 1–5 memperkenalkan penambahan server, load balancer, cache, antrean notifikasi, dan pengalihan saat server gagal. Gunakan mode overview untuk menunjukkan komponen yang sudah dipelajari. Level menunjukkan urutan konsep di trailer, terpisah dari nomor episode.
