@@ -60,8 +60,11 @@ encoder that supports pausing. Open **Recording Mode** in Director, enter the po
 
 Read the full beat first. Press Space to start recording and play the animation. Press Space again
 when you finish speaking. Director waits for OBS to confirm the pause before showing the next beat.
-Space resumes the same recording. Use **Stop Recording** in OBS to save it. See [PLAN.md](PLAN.md#32-rekaman)
-for setup, camera cues and troubleshooting.
+While paused, select a beat on the timeline, use ← / → to navigate or press R to reset the selected
+beat. Space continues the same file. **Stop** saves the recording. **Take Baru** saves the current
+take and prepares Scene 01 for a new file on the next Space press. The OBS connection stays open
+when you leave Recording Mode on the same page. Use **Disconnect OBS** to close it.
+See [PLAN.md](PLAN.md#32-rekaman) for setup, camera cues and troubleshooting.
 
 ## How it works
 

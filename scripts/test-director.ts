@@ -83,3 +83,50 @@ test('Recording Mode confirms OBS state, never toggles blindly or opens a second
   assert.deepEqual(await stepRecording(obs, 'live'), { status: 'idle', changed: false });
   assert.deepEqual(commands, ['StartRecord', 'PauseRecord', 'ResumeRecord']);
 });
+
+test('jump from scene 06 to 01 and replay without starting playback', () => {
+  const sceneSix = beats.findIndex(beat => beat.id === '06.1');
+  assert.ok(sceneSix > 0);
+  const current = { ...initial, index: sceneSix, elapsed: 5, portrait: true, rate: 0.85 };
+  const replay = recordingTimeline(current, { beat: sceneSix }, 1000);
+  assert.deepEqual(replay, { ...current, elapsed: 0 });
+  const first = recordingTimeline(replay, { beat: 0 }, 2000);
+  assert.deepEqual(first, { ...current, index: 0, elapsed: 0 });
+  assert.equal(position(beats, first, 90000).beat.id, '01.1');
+});
+
+test('Take Baru saves a live or paused take. Only the next Space starts a new file', async () => {
+  for (const initialStatus of ['live', 'paused'] as const) {
+    const commands: string[] = [];
+    let active = true;
+    let paused = initialStatus === 'paused';
+    const obs = {
+      async call(command: string) {
+        if (command === 'GetRecordStatus') return { outputActive: active, outputPaused: paused };
+        commands.push(command);
+        active = command === 'StartRecord';
+        paused = false;
+        if (command === 'StopRecord') return { outputPath: '/movies/take-01.mov' };
+      },
+    } as Parameters<typeof stepRecording>[0];
+    const saved = { status: 'idle', changed: true, file: 'take-01.mov' };
+    assert.deepEqual(await stepRecording(obs, initialStatus, 'new'), saved);
+    assert.deepEqual(await stepRecording(obs, 'idle', 'new'), { status: 'idle', changed: true });
+    assert.deepEqual(commands, ['StopRecord']);
+    await stepRecording(obs, 'idle');
+    assert.deepEqual(await stepRecording(obs, 'live', 'stop'), saved);
+    assert.deepEqual(commands, ['StopRecord', 'StartRecord', 'StopRecord']);
+  }
+});
+
+test('a stale or rejected Take Baru never starts another recording', async () => {
+  const obs = {
+    async call(command: string) {
+      if (command === 'GetRecordStatus') return { outputActive: true, outputPaused: false };
+      assert.equal(command, 'StopRecord');
+      throw new Error('stop failed');
+    },
+  } as Parameters<typeof stepRecording>[0];
+  assert.deepEqual(await stepRecording(obs, 'paused', 'new'), { status: 'live', changed: false });
+  await assert.rejects(stepRecording(obs, 'live', 'new'), /stop failed/);
+});

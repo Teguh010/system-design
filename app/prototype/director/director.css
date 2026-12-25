@@ -79,9 +79,20 @@ body:has(.dr-prompter) {
 .dr-rec-status[data-status=paused] {
   color: #ffd489;
 }
-.dr-rec-error {
+.dr-rec-error,
+.dr-rec-notice {
   grid-column: 1 / -1;
   text-align: center;
+  overflow-wrap: anywhere;
+}
+.dr-rec-notice {
+  color: #8eebde;
+}
+.dr-connection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
 }
 .dr .dr-rec-action {
   width: fit-content;
@@ -109,7 +120,7 @@ body:has(.dr-prompter) {
   border-radius: 6px;
   font: inherit;
 }
-.dr[data-recording=true] :is(.dr-switch, nav) {
+.dr[data-recording=true] :is(.dr-switch, nav[inert]) {
   opacity: .55;
 }
 .dr .dr-prompter blockquote {
@@ -335,6 +346,16 @@ body:has(.dr-prompter) {
 }
 .dr-controls span {
   margin-left: auto;
+}
+.dr-record-controls span {
+  width: 100%;
+  margin-top: 4px;
+  color: var(--dim);
+  line-height: 1.5;
+}
+.dr button.dr-stop {
+  color: #ff9393;
+  border-color: #713944;
 }
 .dr-controls i {
   color: var(--dim);
