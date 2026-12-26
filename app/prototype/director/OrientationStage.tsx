@@ -1,7 +1,7 @@
 import { amber, cyan, Database, mint, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
 import { CatalogPhone, OrientationMap, Server } from './OrientationMap';
-import { clicks, orientation, tour } from './orientation';
+import { catalogPreview, clicks, conclusions, orientation, tour } from './orientation';
 import { Takeaways } from './Takeaways';
 import { OrderLab } from './OrderLab';
 import { MailLab } from './MailLab';
@@ -28,15 +28,18 @@ function StartHere({ portrait }: Shot) {
     <g transform={`translate(${x} ${portrait ? 580 : 364})`}>
       <Reveal at={1} rise={15}>
         <path d={portrait ? 'M0 -24V168' : 'M-145 0H152'} stroke={cyan} strokeWidth="3" strokeDasharray="8 8" />
-        <Stroke at={2} color={mint} d={portrait ? 'M0 18V106M-14 92L0 106L14 92' : 'M-90 0H93M79 -14L93 0L79 14'} />
+        <Stroke at={catalogPreview.request} color={cyan}
+          d={portrait ? 'M-24 18V106M-38 92L-24 106L-10 92' : 'M-90 -24H93M79 -38L93 -24L79 -10'} />
+        <Stroke at={catalogPreview.response} color={mint}
+          d={portrait ? 'M24 106V18M10 32L24 18L38 32' : 'M93 24H-90M-76 10L-90 24L-76 38'} />
         <g transform={portrait ? 'translate(0 -250) scale(1.07)' : 'translate(-320 0) scale(1.28)'}>
           <CatalogPhone />
-          <Stroke at={3} d="M-115 160Q-24 168 115 160" />
+          <Stroke at={catalogPreview.button} d="M-115 160Q-24 168 115 160" />
         </g>
         <g transform={portrait ? 'translate(0 300) scale(2.2)' : 'translate(324 0) scale(2.3)'}><Server /></g>
         <text x={portrait ? 0 : 324} y={portrait ? 520 : 218} fontSize="31">Server</text>
       </Reveal>
-      <Reveal at={3}><text y={portrait ? -516 : -296} fontSize="34" fill={mint}>Start here</text></Reveal>
+      <Reveal at={catalogPreview.button}><text y={portrait ? -516 : -296} fontSize="34" fill={mint}>Start here</text></Reveal>
     </g>
   </>;
 }
@@ -112,10 +115,13 @@ function StoreTour({ portrait }: { portrait: boolean }) {
 }
 
 function Goal({ id, portrait }: Shot) {
-  const example = id !== '01.5';
-  const items: [number, string, string][] = id === '01.7' ? [
+  const closing = conclusions[id];
+  const title = closing?.question ?? (id === '01.5' ? 'System Design' : 'Vision Store · Andi’s order');
+  const items: [number, string, string][] = closing
+    ? closing.rows.map(([, at, key, label]) => [at, key, label])
+    : id === '01.7' ? [
     [1, 'Order', 'Number ready'], [3.6, 'Email', 'Takes a few seconds'], [9.5, 'Phone', 'Now or after email?'],
-  ] : example ? [
+  ] : id === '01.6' ? [
     [4.5, 'Goal', 'Confirm the order'], [7.5, 'Phone', 'Show order number'], [10.7, 'Email', 'Send a copy'],
   ] : [
     [4.3, 'Users', 'What do users need?'],
@@ -123,12 +129,13 @@ function Goal({ id, portrait }: Shot) {
     [11, 'Flow', 'How do they communicate?'],
   ];
   return <g transform={portrait ? 'translate(345 422) scale(.75)' : 'translate(640 326) scale(1.12)'}>
-    <text y="-189" fontSize="42" fontWeight="700">{example ? 'Vision Store · Andi’s order' : 'System Design'}</text>
+    <text y="-189" fontSize="42" fontWeight="700">{title}</text>
     {items.map(([at,key,label],i) => <g key={key} transform={`translate(0 ${i*129-81})`}>
       <Reveal at={at}>
         <rect x="-396" y="-48" width="792" height="96" rx="17" fill="#072432" stroke="#28627a" strokeWidth="2" />
-        <text x="-355" y="10" fill={cyan} textAnchor="start" fontSize="26">0{i+1} · {key}</text>
+        <text x="-355" y="10" fill={cyan} textAnchor="start" fontSize="26">{closing ? key : `0${i+1} · ${key}`}</text>
         <text x="354" y="10" textAnchor="end" fontSize="28" fill={i === 2 ? amber : white}>{label}</text>
+        {closing && i === 2 && <Stroke at={at + .3} d="M-354 27q108 -8 205 0" />}
       </Reveal>
     </g>)}
   </g>;
@@ -222,7 +229,7 @@ function Buyers({ id, portrait }: Shot) {
 }
 
 const recap = [
-  ['Identify user needs', '1 pair → 1 buyer'], ['Trace the flow', '2 phones → same stock'],
+  ['Identify user needs', 'Was my order saved?'], ['Trace the flow', 'Save → send order number'],
   ['Test a failure', 'Worker off → email waits'], ['Explain the choice', 'Less waiting · monitor queue'],
 ];
 function Recap({ id, portrait }: Shot) {
@@ -235,7 +242,13 @@ function Recap({ id, portrait }: Shot) {
         <Reveal at={active && i ? [0,3.5,3,3.8][i]! : 0}>
           <rect x="-452" y="-47" width="904" height="94" rx="18" fill={active ? '#0a3340' : '#061b26'} stroke={active ? cyan : '#205065'} />
           <text x="-418" y="10" fontSize="26" textAnchor="start" fill={active ? amber : cyan}>0{i+1} · {key}</text>
-          {i === 0 && count === 1 ? <g transform="translate(206 0) scale(.73)"><Sneaker /></g>
+          {i === 0 && count === 1 ? <g transform="translate(194 0)">
+            <path d="M-118 -30H118V-10a10 10 0 0 0 0 20V30H-118V10a10 10 0 0 0 0 -20Z"
+              stroke={cyan} strokeWidth="2" fill="#082330" />
+            <path d="M65 -30V30" stroke={cyan} strokeWidth="2" strokeDasharray="5 4" />
+            <text x="-28" y="7" fontSize="20" fill={mint}>Train ticket</text>
+            <text x="88" y="8" fontSize="24" fill={amber}>?</text>
+          </g>
             : <text x="194" y="9" fontSize="24" fill={mint}>{value}</text>}
           {i === 2 && active && <Stroke at={7.5} d="M225 25h130" />}
           {i === 3 && <Stroke at={8} d="M206 25h194" />}
@@ -249,7 +262,7 @@ function Lesson(shot: Shot) {
   const { id, portrait } = shot;
   if (id === '01.1' || id === '01.4') return <Opening {...shot} />;
   if (id === '01.2') return <StoreTour portrait={portrait} />;
-  if (id === '01.5' || id === '01.6' || id === '01.7') return <Goal {...shot} />;
+  if (conclusions[id] || id === '01.5' || id === '01.6' || id === '01.7') return <Goal {...shot} />;
   if (id.startsWith('02.')) return <OrderLab id={id} portrait={portrait} />;
   if (id.startsWith('03.') && id !== '03.12') return <MailLab {...shot} />;
   if (id.startsWith('05.')) return <Buyers {...shot} />;

@@ -42,4 +42,4 @@ Baca hanya kutipan. Jalankan dua simulasi untuk pesanan yang sama. Waktu simpan 
 
 **03.3 · 00:53 · 7 detik** [03.11] [Hybrid] — Bandingkan waktu tunggu dan tanggung jawab baru.
 
-> Di contoh ini, pembeli lebih cepat dapat konfirmasi. Sekarang kita perlu mantau waktu tunggu di antrean.
+> Ini keputusan System Design. Konfirmasi dulu, email menyusul. Antreannya tetap perlu kita pantau.

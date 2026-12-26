@@ -2,7 +2,7 @@ import { Ground, Rack } from '../Art';
 import { Splitter } from './Architecture';
 import { amber, cyan, Database, mint, Phone, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
-import { chapters, lessons, links, mapAt, nodes, trip, type Part, type Link } from './orientation';
+import { catalogPreview, chapters, lessons, links, mapAt, nodes, trip, type Part, type Link } from './orientation';
 
 type Point = [number, number];
 type Layout = Record<Part, Point>;
@@ -239,7 +239,7 @@ export function OrientationMap({ id, portrait }: { id: string; portrait: boolean
           <g key={key} opacity={open ? 0 : lit ? .72 : steps.length && chapter !== 7 ? .13 : .52}>
             {open && <animate attributeName="opacity" from="0" to=".52" begin={mapAt(nodes.indexOf(links[key][1]))+'s'} dur=".7s" fill="freeze" />}
             {focus && <animate attributeName="opacity" from=".52" to={key === 'entry' || key === 'read' ? '.9' : '.09'}
-              begin={id === '07.1' ? '6s' : '0s'} dur={id === '07.1' ? '1.1s' : '.01s'} fill="freeze" />}
+              begin={id === '07.1' ? catalogPreview.focus + 's' : '0s'} dur={id === '07.1' ? '1.1s' : '.01s'} fill="freeze" />}
             <path d={pathFor(key, portrait)} stroke={lit ? cyan : '#54b5c5'} strokeWidth={lit ? 3 : 2} strokeDasharray="7 7" fill="none" />
           </g>
         );
@@ -264,7 +264,7 @@ export function OrientationMap({ id, portrait }: { id: string; portrait: boolean
         return (
           <g key={part} transform={`translate(${layout[part].join(' ')}) scale(${scale})`} opacity={dim ? .24 : 1}>
             {focus && !main && <animate attributeName="opacity" from="1" to=".16"
-              begin={id === '07.1' ? '6s' : '0s'} dur={id === '07.1' ? '1s' : '.01s'} fill="freeze" />}
+              begin={id === '07.1' ? catalogPreview.focus + 's' : '0s'} dur={id === '07.1' ? '1s' : '.01s'} fill="freeze" />}
             <Reveal at={open ? mapAt(i) : 0} rise={open ? 20 : 0}>
               {steps.map(([at, , edge, direction]) => {
                 if (!edge || direction === 'failed' || links[edge][direction ? 0 : 1] !== part) return null;
