@@ -1,242 +1,175 @@
 # System Design · EP 02 · How the Internet Works
 
-**Draf untuk uji baca** · The Classroom · 12:56 perkiraan · 7 scene · 52 beat
+**Draf · susunan episode baru** · The Classroom · 07:45 perkiraan · 7 scene · 31 beat · YouTube 16:9 Hybrid
 
-[Episode 01](01-client-server-request-response.md) · [Kurikulum](../../kurikulum.md)
+[Episode 01](01-client-server-request-response.md) · [Kurikulum](../../kurikulum.md) · [Susunan episode](../../../PLAN.md#susunan-episode-youtube)
 
-Bacakan hanya paragraf kutipan. Durasi sudah mencakup jeda untuk menjawab. Naskah ini berdiri sendiri dan belum dipakai Director.
+Bacakan hanya paragraf kutipan. Durasi sudah mencakup tiga detik untuk setiap tebakan dan waktu tambahan untuk membaca alamat IP. Naskah ini berdiri sendiri dan belum dipakai Director.
 
-**Tujuan kelas.** Penonton bisa menjelaskan bagaimana browser menemukan server dan membuka halaman utama Vision Store. Di akhir kelas, mereka bisa menjelaskan kenapa mematikan server lama terlalu cepat bisa membuat sebagian pembeli gagal membuka toko.
+**Tujuan kelas.** Penonton bisa menjelaskan langkah dari mengetik nama website sampai halaman muncul, menunjukkan langkah itu di terminal dan DevTools, dan menjelaskan kenapa mematikan server lama terlalu cepat membuat sebagian pembeli gagal membuka toko.
 
-## 01 · Sebelum tombol View Catalog muncul · 00:00–00:53
+**Penonton.** Developer pemula yang sudah pernah membuka website dan tahu bahwa server punya alamat IP. Istilah baru di episode ini: DNS resolver, TTL, TCP, dan TLS.
 
-**01.1 · 00:00 · 12 detik** — Tatap kamera. Beri jeda sebentar setelah menyebut tombolnya.
+## 01 · Pindah server, sebagian gagal · 00:00–00:38
 
-> Masih ingat tombol View Catalog di website Vision Store? Di episode sebelumnya, kita klik tombol ini buat ngambil daftar sepatu dan harganya.
+**01.1 · 00:00 · 14 detik** [Visual] — Tunjuk HP Alex, lalu HP Andi.
 
-**01.2 · 00:12 · 12 detik** — Ajak kelas mundur ke saat Andi baru membuka browser.
+> Jam sepuluh lewat dua puluh, saya pindahin Vision Store ke server baru, lalu server lamanya saya matiin. Alex buka toko, lancar. Andi buka toko, gagal.
 
-> Kali ini, kita mundur sedikit. Andi baru buka browser di HP-nya. Halaman tokonya belum ada. Tombol View Catalog tadi juga belum ada.
+**01.2 · 00:14 · 24 detik** [Instructor] — Tatap kamera. Perkenalkan diri, lalu janjikan jawabannya.
 
-**01.3 · 00:24 · 14 detik** — Baca visionstore.example sebagai “vision store titik example”.
+> Saya engineer yang ngurus toko ini. Alamat yang mereka ketik sama persis. Server barunya nyala dan sehat. Tapi di log server baru, nggak ada satu pun request dari Andi. Di akhir video, kalian bisa jelasin kenapa, dan gimana caranya pindah server tanpa bikin pembeli gagal.
 
-> Sekarang Andi ketik visionstore.example, lalu tekan Enter. Di sini Andi cuma ngasih tahu nama websitenya. Dari nama itu, gimana browser tahu harus menghubungi server yang mana?
+## 02 · Dari nama ke alamat IP · 00:38–01:55
 
-**01.4 · 00:38 · 15 detik** — Tatap kamera. Tetapkan tujuan kelas.
+**02.1 · 00:38 · 14 detik** [Hybrid] — Satu kalimat konteks, lalu putar balik ke jam 10.00.
 
-> Hari ini kita akan ikuti perjalanan satu halaman website sampai muncul di HP Andi. Setelah itu, kita coba pindahin Vision Store ke server lain. Kita lihat apa pengaruhnya buat pembeli.
+> Vision Store itu toko sepatu online yang saya pakai sebagai studi kasus. Andi dan Alex pembeli. Kita mundur ke jam sepuluh pagi, sebelum servernya pindah.
 
-## 02 · Dari nama website ke alamat IP · 00:53–02:40
+**02.2 · 00:52 · 19 detik** [Visual] — Baca visionstore.example sebagai “vision store titik example”. Baca alamat IP per kelompok angka.
 
-**02.1 · 00:53 · 14 detik** — Sebutkan konteks kunjungan pertama.
+> Andi ngetik visionstore.example, lalu tekan Enter. Itu nama domain. Tapi untuk ngirim data lewat internet, HP Andi butuh alamat IP server, di contoh ini 192.0.2.10.
 
-> HP Andi udah terhubung ke internet lewat Wi-Fi di rumahnya. Kita anggap ini pertama kalinya Andi buka Vision Store dan belum ada koneksi ke server toko.
+**02.3 · 01:11 · 19 detik** [Visual] — Sebut DNS resolver dengan jelas.
 
-**02.2 · 01:07 · 17 detik** — Bedakan nama yang diketik Andi dengan alamat tujuan di jaringan.
+> Untuk nerjemahin nama jadi alamat IP, HP Andi nanya ke DNS resolver. Biasanya resolver ini disediakan penyedia internet, atau layanan publik seperti Google DNS dan Cloudflare. Resolver yang mencarikan jawabannya, lalu ngirim balik ke HP Andi.
 
-> Nama visionstore.example yang Andi ketik tadi kita sebut nama domain. Untuk mengirim data ke server Vision Store, HP Andi perlu tahu alamat tujuan di jaringan. Nah, alamat ini yang kita sebut alamat IP.
+**02.4 · 01:30 · 18 detik** [Visual] — Tekankan “satu jam”.
 
-**02.3 · 01:24 · 17 detik** — Baca 192.0.2.10 per kelompok angka. Berhenti sebentar sesudahnya.
+> Jawabannya datang bareng satu angka tambahan, namanya TTL atau Time to Live. Di Vision Store, saya set satu jam. Artinya resolver boleh nyimpen jawaban ini dan memakainya lagi selama satu jam tanpa nanya ulang.
 
-> Di contoh ini, alamat IP server Vision Store adalah 192.0.2.10. Angka ini nggak perlu kalian hafalin, ya. Yang perlu kita pahami, gimana HP Andi bisa dapat alamat tadi?
+**02.5 · 01:48 · 7 detik** [Hybrid] — Tatap kamera sebentar.
 
-**02.4 · 01:41 · 13 detik** — Kenalkan DNS lewat kebutuhan pengguna.
+> Ingat angka satu jam ini. Nanti angka inilah yang bikin Andi gagal.
 
-> Ada sistem yang bisa membantu kita mencari alamat IP berdasarkan nama domain. Namanya Domain Name System, atau DNS. Kita coba pakai nama toko tadi, ya.
+## 03 · Membuka koneksi · 01:55–03:14
 
-**02.5 · 01:54 · 16 detik** — Kenalkan resolver melalui tugasnya.
+**03.1 · 01:55 · 12 detik** [Visual] — Tidak ada istilah baru di beat ini.
 
-> HP Andi mengirim pertanyaan ke layanan yang namanya DNS resolver. Kira-kira bunyinya begini, “Alamat IP untuk visionstore.example berapa, ya?” Resolver ini yang mencarikan jawabannya, lalu mengirimkannya ke HP Andi.
+> Sekarang HP Andi tahu tujuannya. Datanya dipecah jadi paket-paket kecil, lalu router demi router meneruskannya sampai ke jaringan server Vision Store.
 
-**02.6 · 02:10 · 14 detik** — Beri waktu untuk membedakan dua tujuan. Jeda 3 detik.
+**03.2 · 02:07 · 14 detik** [Visual] — Beri jeda pendek di setiap langkah handshake.
 
-> Sekarang HP Andi udah punya alamat IP-nya. Untuk minta halaman utama, siapa yang perlu dihubungi berikutnya? DNS resolver atau server Vision Store?
+> Sebelum minta halaman, browser buka koneksi dulu pakai TCP. HP Andi bilang mau terhubung, server jawab siap, HP Andi mengonfirmasi. Tiga langkah ini namanya TCP handshake.
 
-**02.7 · 02:24 · 16 detik** — Jawab dulu, lalu hubungkan dengan rencana pindah server.
+**03.3 · 02:21 · 14 detik** [Visual] — Sebut nama domain sekali lagi saat membahas sertifikat.
 
-> Server Vision Store. Perhatiin pembagian tugasnya. Resolver membantu kita menemukan alamat. Server di alamat itu yang melayani permintaan halaman. Nanti kita lihat kenapa pemisahan ini berguna waktu tokonya pindah server.
+> Karena alamatnya pakai HTTPS, koneksinya diamankan dengan TLS. Browser memeriksa apakah sertifikat server sah untuk nama visionstore.example, lalu isi pesannya dienkripsi.
 
-## 03 · Bagaimana data sampai ke server? · 02:40–04:12
+**03.4 · 02:35 · 14 detik** [Visual] — Baca GET / sebagai “get slash”.
 
-**03.1 · 02:40 · 17 detik** — Kembali ke sambungan HP Andi. Mulai dari jaringan yang dekat dengan penonton.
+> Baru setelah itu browser ngirim request GET / untuk halaman utama. Server membalas dengan HTML, dan halaman Vision Store muncul di HP Andi.
 
-> Nah, HP Andi terhubung ke Wi-Fi di rumah, sementara server Vision Store ada di jaringan lain. Internet menghubungkan jaringan-jaringan ini. Sekarang kita lihat gimana data bisa berpindah dari satu jaringan ke jaringan berikutnya.
+**03.5 · 02:49 · 11 detik** [Hybrid] — Tebakan 1. Jeda tiga detik.
 
-**03.2 · 02:57 · 15 detik** — Kenalkan istilah setelah menjelaskan apa yang dikirim.
+> Coba tebak. Kalau koneksi TCP-nya gagal, request GET tadi sempat sampai ke server nggak?
 
-> Data yang kita kirim lewat internet dibagi jadi bagian-bagian kecil. Kita ambil satu bagian yang siap dikirim lewat jaringan. Ini yang kita sebut paket IP. Coba lihat alamat tujuannya.
+**03.6 · 03:00 · 14 detik** [Visual] — Jawab dulu, lalu hubungkan dengan log kosong di cold open.
 
-**03.3 · 03:12 · 17 detik** — Ikuti satu paket. Gunakan alamat yang sudah dikenal.
+> Nggak. Request HTTP baru dikirim setelah koneksinya terbuka. Jadi kalau TCP gagal, log server kita kosong. Ingat ini, karena itu persis yang terjadi pada Andi.
 
-> Pertanyaan ke resolver tadi juga dikirim lewat jaringan. Kali ini kita ikuti paket yang tujuannya server Vision Store, yang IP-nya berakhiran sepuluh. Dari HP Andi, paket ini sampai dulu ke router Wi-Fi di rumahnya.
+## 04 · Kenapa Andi gagal? · 03:14–04:44
 
-**03.4 · 03:29 · 15 detik** — Tekankan keputusan yang dibuat satu router.
+**04.1 · 03:14 · 11 detik** [Visual] — Sebut jam dengan jelas.
 
-> Router itu ngapain? Dia baca alamat tujuan paket, lalu menentukan ke mana paket ini diteruskan. Dalam contoh kita, langkah berikutnya adalah masuk ke jaringan penyedia internet Andi.
+> Kita kembali ke hari pindahan. Jam sepuluh pas, resolver Andi menyimpan alamat server lama, yang ujungnya sepuluh, untuk satu jam.
 
-**03.5 · 03:44 · 12 detik** — Lanjutkan perjalanan tanpa menambah istilah baru.
+**04.2 · 03:25 · 12 detik** [Visual] — Sebut alamat baru sebagai “yang ujungnya dua puluh”.
 
-> Dari sana, paketnya bisa melewati beberapa router lagi. Masing-masing menentukan langkah berikutnya sampai paket tiba di jaringan tempat server Vision Store berada.
+> Jam sepuluh lewat dua puluh, saya ganti catatan DNS ke server baru, yang ujungnya dua puluh. Lalu server lama saya matiin.
 
-**03.6 · 03:56 · 16 detik** — Tatap kamera. Bedakan tugas DNS dan router.
+**04.3 · 03:37 · 14 detik** [Hybrid] — Tebakan 2. Jeda tiga detik.
 
-> Jadi, ada dua pertanyaan yang berbeda. “Alamat IP Vision Store berapa?” Kita pakai DNS untuk menjawabnya. “Supaya sampai ke alamat itu, paket ini saya teruskan ke mana?” Itu tugas router.
+> Resolver Andi menyimpan jawaban jam sepuluh pas, TTL-nya satu jam. Sampai jam berapa Andi masih bisa dapat alamat lama?
 
-## 04 · Apa yang disiapkan sebelum meminta halaman? · 04:12–06:33
+**04.4 · 03:51 · 12 detik** [Visual] — Jawab dengan hitungan.
 
-**04.1 · 04:12 · 13 detik** — Hubungkan kembali dengan request di Episode 01.
+> Sampai jam sebelas. Selama empat puluh menit itu, resolver Andi tetap ngasih alamat server lama, walaupun catatan DNS-nya udah saya ganti.
 
-> Kita udah tahu gimana caranya paket bisa sampai ke server. Sekarang kita lihat isi percakapan antara HP Andi dan server Vision Store. Kapan browser mulai minta halaman utamanya?
+**04.5 · 04:03 · 11 detik** [Visual] — Bandingkan dengan resolver Alex.
 
-**04.2 · 04:25 · 17 detik** — Tegaskan bahwa ini satu contoh koneksi baru.
+> Alex pakai resolver lain yang belum nyimpen jawaban. Resolver Alex nanya ulang, dapat alamat baru, dan Alex berhasil buka toko.
 
-> Kalau kalian perhatiin alamat lengkap Vision Store, di depannya ada tulisan HTTPS. Di contoh ini, browser akan membuka koneksi baru menggunakan TCP, lalu mengamankannya dengan TLS. Kita bahas satu per satu, ya.
+**04.6 · 04:14 · 17 detik** [Hybrid] — Hubungkan kembali dengan jawaban tebakan 1.
 
-**04.3 · 04:42 · 16 detik** — Beri jeda pendek setiap kali berganti pembicara. Ini perumpamaan.
+> Sedangkan HP Andi mencoba buka koneksi TCP ke server lama yang udah mati. Koneksinya gagal, jadi request GET nggak pernah terkirim. Makanya di log server baru, nggak ada jejak Andi sama sekali.
 
-> Kalau kita terjemahkan, kira-kira HP Andi bilang, “Saya mau buka koneksi.” Server membalas, “Oke, saya siap. Balasan saya sampai, nggak?” HP Andi mengonfirmasi, “Iya, balasannya sampai.”
+**04.7 · 04:31 · 13 detik** [Hybrid] — Tatap kamera. Ini inti episode.
 
-**04.4 · 04:58 · 14 detik** — Sebut istilahnya setelah ketiga langkah selesai.
+> Ini inti episode ini. Mengganti catatan DNS nggak langsung mengubah jawaban di semua resolver. Setiap resolver bisa tetap memakai jawaban lama sampai TTL-nya habis.
 
-> Tiga langkah untuk membuka koneksi ini namanya TCP three-way handshake. Pesan-pesan tadi juga dibawa oleh paket yang melewati router, seperti yang baru kita bahas.
+## 05 · Di dunia nyata · 04:44–05:56
 
-**04.5 · 05:12 · 17 detik** — Berikan contoh konkret fungsi TCP saat ada data yang hilang.
+**05.1 · 04:44 · 13 detik** [Visual] — Ganti ke tangkapan layar terminal. Jalankan perintah dig pertama.
 
-> Kenapa kita pakai TCP? Misalnya ada bagian halaman yang hilang di perjalanan. Dengan TCP, bagian yang hilang bisa dikirim ulang. Data yang sampai juga disusun sesuai urutannya sebelum diserahkan ke aplikasi.
+> Ini bisa kalian cek sendiri. Saya buka terminal dan tanya alamat github.com pakai perintah dig. Di sebelah alamat IP-nya ada angka TTL dalam detik.
 
-**04.6 · 05:29 · 18 detik** — Kenalkan fungsi TLS dari sudut pandang browser.
+**05.2 · 04:57 · 13 detik** [Visual] — Jalankan dig kedua beberapa detik kemudian. Tunjuk angka TTL yang berkurang.
 
-> Koneksi TCP-nya udah terbuka. Sekarang giliran TLS. Coba ingat lagi nama yang diketik Andi tadi. Salah satu tugas browser di tahap ini adalah memeriksa apakah sertifikat yang diberikan server sah untuk nama visionstore.example.
+> Beberapa detik kemudian saya tanya lagi. Alamatnya sama, tapi TTL-nya berkurang. Artinya resolver saya nggak nanya ulang. Dia pakai jawaban yang dia simpan.
 
-**04.7 · 05:47 · 15 detik** — Jelaskan enkripsi tanpa membahas cara kerjanya.
+**05.3 · 05:10 · 17 detik** [Visual] — Jalankan curl -v. Tunjuk baris Connected, SSL, GET, lalu 200.
 
-> Browser dan server juga menyiapkan enkripsi. Artinya, isi pesan yang dikirim di antara keduanya disandikan. Router tetap bisa membaca alamat tujuan untuk meneruskan paket, sementara isi pesannya terlindungi.
+> Sekarang curl dengan opsi v. Urutannya kelihatan jelas. Terhubung ke alamat IP di port 443, lalu TLS dengan sertifikat untuk github.com, baru GET / dan balasan 200.
 
-**04.8 · 06:02 · 17 detik** — Tatap kamera. Jeda 3 detik setelah pertanyaan.
+**05.4 · 05:27 · 15 detik** [Visual] — Ganti ke DevTools di jendela incognito baru.
 
-> Kalau saya lagi ngecek kenapa halaman nggak bisa dibuka, urutan ini penting. Misalnya koneksi TCP tadi gagal terbentuk. Kira-kira, server Vision Store udah menerima permintaan halamannya belum?
+> Di browser juga bisa. Buka DevTools, tab Network, klik request halaman utama, lalu tab Timing. Di situ ada DNS Lookup, Initial connection, dan SSL, lengkap dengan waktunya.
 
-**04.9 · 06:19 · 14 detik** — Jelaskan apa yang bisa diperiksa seorang developer.
+**05.5 · 05:42 · 14 detik** [Instructor] — Tatap kamera. Ceritakan urutan debugging.
 
-> Belum. Jadi, bisa aja Andi udah menekan Enter, tapi di catatan request aplikasi kita belum ada apa-apa. Dalam kasus tadi, saya akan periksa koneksinya dulu.
+> Kalau ada laporan website nggak bisa dibuka, saya cek urutannya dari depan. Alamat IP-nya benar? Koneksinya kebuka? Baru setelah itu saya cari di log server.
 
-## 05 · Dari request pertama sampai tombol muncul · 06:33–08:23
+## 06 · Pindah server tanpa korban · 05:56–07:13
 
-**05.1 · 06:33 · 14 detik** — Baca GET / sebagai “get slash”.
+**06.1 · 05:56 · 15 detik** [Hybrid] — Tebakan 3. Jeda tiga detik.
 
-> Kita kembali ke Andi. Kali ini koneksinya berhasil dibuka dan diamankan. Sekarang browser bisa mengirim HTTP request untuk halaman utama. Coba baca permintaannya, GET /.
+> Saat pindahan, saya mau TTL-nya pendek, misalnya enam puluh detik. Kalau TTL sekarang satu jam, paling lambat kapan saya harus menurunkannya?
 
-**05.2 · 06:47 · 13 detik** — Jelaskan makna / untuk website contoh.
+**06.2 · 06:11 · 16 detik** [Visual] — Jawab dengan hitungan.
 
-> Perhatiin garis miring setelah GET. Di Vision Store, alamat ini dipakai untuk meminta halaman utama. Di halaman itulah nanti Andi bisa menemukan tombol View Catalog.
+> Minimal satu jam sebelum pindah. Resolver yang terlanjur menyimpan jawaban dengan TTL satu jam baru nanya ulang setelah jawabannya habis. Setelah itu, jawaban baru cuma boleh disimpan enam puluh detik.
 
-**05.3 · 07:00 · 16 detik** — Hubungkan isi response dengan satu elemen yang dikenal.
+**06.3 · 06:27 · 28 detik** [Instructor] — Tatap kamera. Kartu keputusan.
 
-> Server kemudian mengirim HTTP response. Di bagian body ada HTML, yaitu teks yang menjelaskan susunan halaman. Di contoh kita, salah satu bagiannya menjelaskan bahwa ada tombol bertuliskan View Catalog.
+> Jadi keputusan saya, turunkan TTL sehari sebelumnya, lalu jalankan server lama dan baru barengan. Alasannya, resolver bisa tetap memakai alamat lama sampai TTL habis. Harga yang saya bayar, dua server selama masa peralihan, dan resolver jadi lebih sering nanya. Pengamannya, server lama baru saya matiin setelah nggak ada lagi request yang masuk ke sana.
 
-**05.4 · 07:16 · 14 detik** — Ikuti perjalanan kembali ke HP Andi.
+**06.4 · 06:55 · 18 detik** [Instructor] — Tatap kamera. Bandingkan dua biaya.
 
-> Data halaman ini dikirim lewat koneksi tadi. Paket-paketnya kembali melewati jaringan sampai ke HP Andi. Browser membaca HTML yang diterima dan mulai menyusun halaman.
+> Bayangin pindahan ini terjadi pas promo, dengan sepuluh ribu pembeli. Toko yang nggak bisa dibuka selama empat puluh menit buat sebagian dari mereka jauh lebih mahal daripada sewa satu server tambahan selama sehari.
 
-**05.5 · 07:30 · 13 detik** — Berhenti sejenak saat menyebut tombol. Jeda 2 detik setelah pertanyaan.
+## 07 · Giliran kalian · 07:13–07:45
 
-> Nah, ini dia tombol View Catalog yang kita klik kemarin. Sampai di sini, browser udah minta daftar harga sepatu belum?
+**07.1 · 07:13 · 12 detik** [Instructor] — Tatap kamera. Ajak penonton menjawab di komentar.
 
-**05.6 · 07:43 · 13 detik** — Baca GET /products sebagai “get slash products”.
+> Sekarang giliran kalian. Kalau kalian yang pindahin server, satu hal apa yang bakal kalian cek sebelum matiin server lama? Tulis di komentar.
 
-> Belum. GET / tadi buat minta halaman utama. Baru setelah Andi klik View Catalog, browser mengirim GET /products untuk mengambil daftar sepatu dan harganya.
+**07.2 · 07:25 · 20 detik** [Instructor] — Tatap kamera. Tutup dengan konflik episode berikutnya.
 
-**05.7 · 07:56 · 14 detik** — Tatap kamera. Kaitkan dengan keputusan kapan data diminta.
-
-> Ini salah satu keputusan System Design kita. Kita bisa langsung menyertakan katalog di halaman utama, atau menunggu sampai pengunjung klik tombolnya. Di Vision Store, kita pilih cara kedua.
-
-**05.8 · 08:10 · 13 detik** — Jelaskan pengaruh pilihan tadi ke pengunjung.
-
-> Apa pengaruhnya? Orang yang cuma mampir nggak perlu mengunduh katalog. Tapi setelah Andi klik tombol itu, dia perlu menunggu satu response lagi sampai daftar sepatunya muncul.
-
-## 06 · Kalau Vision Store pindah server · 08:23–11:45
-
-**06.1 · 08:23 · 15 detik** — Mulai percobaan terpisah. Kenalkan alasan dan tujuan pindah server.
-
-> Sekarang kita coba pindahin Vision Store. Misalnya, server lama mau kita matikan untuk perawatan. Kita udah menyiapkan server pengganti yang bisa melayani website yang sama.
-
-**06.2 · 08:38 · 16 detik** — Baca alamat baru sekali. Selanjutnya gunakan “server lama” dan “server baru”.
-
-> Server lama pakai alamat IP yang ujungnya sepuluh. Alamat server baru 192.0.2.20. Kalau servernya pindah, apa kita juga harus minta Andi mengetik alamat website yang berbeda?
-
-**06.3 · 08:54 · 14 detik** — Tunjuk hal yang berubah dan hal yang tetap.
-
-> Andi tetap bisa mengetik visionstore.example. Kita yang mengatur alamat IP mana yang dicantumkan di catatan DNS untuk nama itu. Nah, di sinilah manfaatnya punya nama domain.
-
-**06.4 · 09:08 · 13 detik** — Tahan dulu keputusan mematikan server lama.
-
-> Sekarang saya mau ganti alamat IP di catatan DNS tadi. Begitu selesai, apa server lama bisa langsung saya matikan? Kita coba dulu, ya.
-
-**06.5 · 09:21 · 16 detik** — Kenalkan penyimpanan sementara melalui fungsinya.
-
-> Ada satu hal yang perlu kita perhatiin. DNS resolver bisa menyimpan jawaban untuk sementara. Jadi, kalau ada orang lain yang tanya alamat website yang sama, resolver bisa langsung pakai jawaban tadi.
-
-**06.6 · 09:37 · 14 detik** — Kenalkan batas waktu sebelum mulai menghitung.
-
-> Berapa lama jawaban itu boleh dipakai? Ada batas waktunya, namanya Time to Live atau TTL. Kita ambil contoh enam puluh detik, berarti satu menit.
-
-**06.7 · 09:51 · 14 detik** — Mulai hitungan saat resolver menerima jawaban.
-
-> Misalnya, jam sepuluh pas, ada orang yang buka Vision Store. Kebetulan dia pakai resolver yang sama dengan Andi. Resolver ini lalu menyimpan alamat server lama selama satu menit.
-
-**06.8 · 10:05 · 16 detik** — Bedakan catatan yang diubah pengelola dan jawaban yang sudah disimpan resolver.
-
-> Dua puluh detik kemudian, saya ubah catatan DNS supaya mengarah ke server baru. Tapi coba hitung sisa waktu di resolver tadi. Enam puluh detik dikurangi dua puluh, masih ada empat puluh detik.
-
-**06.9 · 10:21 · 19 detik** — Jeda 3 detik. Beri kelas waktu mengingat kondisi setiap resolver.
-
-> Sebelum waktunya habis, Andi dan Alex sama-sama buka Vision Store. HP mereka minta alamat IP. Alex pakai resolver lain yang belum menyimpan jawabannya. Kira-kira, mereka bakal dapat alamat yang sama?
-
-**06.10 · 10:40 · 17 detik** — Jelaskan alasan masing-masing hasil.
-
-> Kita lihat Andi dulu. Resolver-nya masih punya jawaban yang boleh dipakai, jadi Andi dapat alamat lama. Resolver Alex mencari jawaban terbaru. Alex dapat alamat server baru. Padahal, nama yang mereka ketik sama persis.
-
-**06.11 · 10:57 · 17 detik** — Kembali ke pertanyaan tentang waktu mematikan server.
-
-> Sekarang bayangin kalau tadi saya langsung matikan server lama. Alex bisa buka toko seperti biasa. Tapi HP Andi mencoba menghubungi server yang udah mati. Akibatnya, halaman toko di HP Andi bisa gagal terbuka.
-
-**06.12 · 11:14 · 16 detik** — Tatap kamera. Tekankan keputusan dan konsekuensinya.
-
-> Kalau saya yang mengatur perpindahan ini, saya biarkan kedua server tetap melayani pengunjung selama masa peralihan. Saya juga cek apakah masih ada request yang datang ke server lama sebelum mematikannya.
-
-**06.13 · 11:30 · 15 detik** — Simpulkan kaitannya dengan System Design.
-
-> Nah, ini salah satu keputusan dalam System Design. Kita sengaja menjalankan dua server untuk sementara. Memang ada biaya tambahan, tapi pengunjung yang masih memakai alamat lama tetap bisa membuka toko.
-
-## 07 · Coba jelaskan perjalanan satu halaman · 11:45–12:56
-
-**07.1 · 11:45 · 14 detik** — Tatap kamera. Jeda 3 detik setelah pertanyaan.
-
-> Sekarang coba jelasin pakai bahasa kalian sendiri. Dari Andi menekan Enter sampai tombol View Catalog muncul, apa aja yang harus terjadi di contoh kita tadi?
-
-**07.2 · 11:59 · 15 detik** — Rangkum berdasarkan fungsi masing-masing.
-
-> Pertama, HP Andi pakai DNS untuk mencari alamat IP server. Router memakai alamat itu untuk meneruskan paket. Lalu kita ikuti bagaimana TCP dan TLS menyiapkan koneksi yang aman.
-
-**07.3 · 12:14 · 13 detik** — Tutup perjalanan di titik awal Episode 01.
-
-> Setelah itu browser minta halaman utama. Server mengirim HTML, lalu browser menampilkan halaman yang berisi tombol View Catalog. Dari sinilah perjalanan kita di episode sebelumnya dimulai.
-
-**07.4 · 12:27 · 14 detik** — Kembalikan perhatian ke kebutuhan Andi.
-
-> Sekarang Andi mau lihat kategori Sneakers aja. Di Vision Store, kategori ini punya nomor tujuh belas. Gimana browser menyampaikan pilihan Andi supaya server tahu produk mana yang harus dikirim?
-
-**07.5 · 12:41 · 15 detik** — Tatap kamera. Tutup dengan tujuan Episode 03.
-
-> Di episode berikutnya kita akan bahas API. Kita lihat apa yang perlu disepakati browser dan server, termasuk jawaban apa yang diterima Andi kalau kategori yang diminta ternyata nggak ada.
+> Di episode berikutnya, Andi buka kategori Sneakers nomor tujuh belas. Kategori itu udah dihapus, tapi yang muncul cuma halaman kosong tanpa pesan apa pun. Siapa yang salah, browser atau server? Kita bahas di episode API and Communication.
 
 ---
 
-### Catatan untuk peninjauan naskah
+### Catatan produksi
 
-- Nama `visionstore.example` dan IP `192.0.2.10` serta `192.0.2.20` dipakai sebagai contoh. Sebut alamat lengkap sekali, lalu pakai “server lama” dan “server baru”.
-- Untuk perjalanan pertama, ikuti satu koneksi HTTPS baru lewat TCP dan TLS. Percakapan tiga langkah hanya perumpamaan. Di dunia nyata browser juga bisa memakai koneksi yang sudah ada atau memakai HTTP/3 lewat QUIC.
-- Halaman utama pada contoh ini berisi tombol **View Catalog**. Kita fokus pada satu permintaan HTML. Permintaan lain untuk gambar, gaya halaman, dan kode aplikasi tidak dibahas. `GET /products` mengikuti klik di Episode 01.
-- Percobaan pindah server dimulai terpisah dari kunjungan pertama. Kedua server sudah siap melayani domain yang sama. Andi dan Alex membuka koneksi baru tanpa alamat tersimpan di perangkat masing-masing. Hanya resolver Andi yang masih menyimpan jawaban lama.
-- Dalam simulasi, resolver Andi memakai jawaban yang disimpan pukul 10.00.00 selama 60 detik. Pengelola mengganti alamat pada 10.00.20. Kedua HP bertanya sebelum 10.01.00. Resolver Alex sudah bisa membaca alamat baru. Empat puluh detik adalah sisa masa berlaku jawaban pada satu resolver saat alamat diganti. Lama masa peralihan sebenarnya bergantung pada kondisi layanan.
-- Episode 03 melanjutkan pilihan kategori Sneakers nomor 17 dan membahas kesepakatan antara client dan server.
+- **Susunan.** Scene 01 adalah cold open dari keadaan akhir percobaan. Scene 02 memutar balik ke jam 10.00. Tebakan besar hanya ada di 03.5, 04.3 dan 06.1. Pertanyaan untuk komentar ada di 07.1.
+- **Kamera.** Beat `[Instructor]` di 01.2, 05.5, 06.3, 06.4, 07.1 dan 07.2 memakai kamera penuh jika scene OBS kedua sudah siap. Sebelum itu, rekam sebagai Hybrid.
+- **Yang harus terbaca di layar.** Rincian visual diserahkan ke agent visual. Informasi berikut perlu terbaca saat beat terkait berjalan:
+  - 01.1–01.2: HP Alex berhasil, HP Andi gagal, dan log server baru tanpa request dari Andi.
+  - 02.2–02.4: `visionstore.example`, alamat `192.0.2.10`, resolver, dan `TTL 1 h`.
+  - 03.2–03.4: tiga langkah TCP handshake, pemeriksaan sertifikat untuk `visionstore.example`, lalu `GET /` dan HTML.
+  - 04.1–04.6: jam `10:00`, `10:20` dan `11:00`, server lama `…2.10` dan server baru `…2.20`, resolver Andi yang masih menyimpan alamat lama, serta resolver Alex yang bertanya ulang.
+  - 06.1–06.2: TTL `1 h` diturunkan menjadi `60 s` paling lambat satu jam sebelum pindah.
+- **Kartu keputusan 06.3.** Tulis dalam bahasa Inggris: `Decision · Lower TTL a day before, run old + new servers together`, `Why · Resolvers keep the old IP until TTL expires`, `Cost · Two servers during the switch, more DNS lookups`, `Guard · Shut down the old server only when its traffic reaches zero`.
+- **Scene 05 · Di dunia nyata.** Rekam terpisah sebagai tangkapan layar terminal dan browser, lalu sisipkan di antara 04.7 dan 06.1. Perintah di bawah sudah diuji. Pada `dig` kedua yang dijalankan enam detik kemudian, TTL berkurang enam detik, misalnya dari 19 menjadi 13. Kalau TTL di `dig` pertama kurang dari 10, tunggu sampai habis lalu mulai lagi, supaya angkanya tidak kembali ke 60 di tengah demo. `curl -v` menampilkan `Connected to github.com`, `SSL connection using TLSv1.3`, `subject: CN=github.com`, `GET / HTTP/2`, lalu `HTTP/2 200`. Angka TTL dan alamat IP bisa berbeda saat direkam, jadi narasi tidak menyebut angkanya.
+
+  ```bash
+  dig +noall +answer github.com
+  dig +noall +answer github.com
+  curl -v https://github.com -o /dev/null
+  ```
+
+- **DevTools Timing.** DNS Lookup, Initial connection dan SSL hanya terisi pada koneksi baru. Rekam di jendela incognito yang baru dibuka supaya ketiganya tidak bernilai nol.
+- **Asumsi simulasi.** Nama `visionstore.example` dan IP `192.0.2.10` serta `192.0.2.20` adalah alamat contoh. Andi dan Alex belum punya alamat tersimpan di perangkat. Hanya resolver Andi yang menyimpan jawaban lama. Empat puluh menit adalah sisa TTL resolver Andi saat server lama dimatikan (11.00 − 10.20). Di dunia nyata, browser dan sistem operasi juga punya cache sendiri, jadi masa peralihan sebaiknya lebih panjang dari TTL.
+- **Batas materi.** Satu koneksi HTTPS baru lewat TCP dan TLS. Handshake diceritakan sebagai percakapan tiga langkah. HTTP/3 lewat QUIC, penggunaan ulang koneksi, dan permintaan gambar atau kode halaman tidak dibahas. Status code dan kesepakatan API dibahas di EP 03.
+- **Potongan Shorts 9:16.** Gunakan 01.1, 04.3, 04.4 dan 04.7 dengan tempo sendiri. Buka dengan HP Alex berhasil dan HP Andi gagal di detik pertama.
