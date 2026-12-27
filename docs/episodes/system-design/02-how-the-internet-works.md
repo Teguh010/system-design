@@ -148,7 +148,7 @@ Bacakan hanya paragraf kutipan. Durasi sudah mencakup tiga detik untuk setiap te
 
 **07.2 · 07:25 · 20 detik** [Instructor] — Tatap kamera. Tutup dengan konflik episode berikutnya.
 
-> Di episode berikutnya, Andi buka kategori Sneakers nomor tujuh belas. Kategori itu udah dihapus, tapi yang muncul cuma halaman kosong tanpa pesan apa pun. Siapa yang salah, browser atau server? Kita bahas di episode API and Communication.
+> Di episode berikutnya, Andi buka kategori Sneakers, lalu klik link promo lama. Promonya udah dihapus, tapi yang muncul cuma halaman kosong tanpa pesan apa pun. Siapa yang salah, browser atau server? Kita bahas di episode API and Communication.
 
 ---
 
