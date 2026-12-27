@@ -1,10 +1,12 @@
 # System Design · EP 02 · How the Internet Works
 
-**Draf · susunan episode baru** · The Classroom · 07:45 perkiraan · 7 scene · 31 beat · YouTube 16:9 Hybrid
+**Episode 02** · The Classroom · 07:45 perkiraan · 7 scene · 31 beat · YouTube 16:9 Hybrid
 
 [Episode 01](01-client-server-request-response.md) · [Kurikulum](../../kurikulum.md) · [Susunan episode](../../../PLAN.md#susunan-episode-youtube)
 
-Bacakan hanya paragraf kutipan. Durasi sudah mencakup tiga detik untuk setiap tebakan dan waktu tambahan untuk membaca alamat IP. Naskah ini berdiri sendiri dan belum dipakai Director.
+Bacakan hanya paragraf kutipan. Durasi sudah mencakup tiga detik untuk setiap tebakan dan waktu tambahan untuk membaca alamat IP. Director membaca naskah ini langsung.
+
+[Director 07:45](http://localhost:3000/prototype/director/sd-02/) · [Naskah Shorts](02-ttl.md) · [Director Shorts 00:44](http://localhost:3000/prototype/director/sd-02/?cut=short)
 
 **Tujuan kelas.** Penonton bisa menjelaskan langkah dari mengetik nama website sampai halaman muncul, menunjukkan langkah itu di terminal dan DevTools, dan menjelaskan kenapa mematikan server lama terlalu cepat membuat sebagian pembeli gagal membuka toko.
 
@@ -169,6 +171,7 @@ Bacakan hanya paragraf kutipan. Durasi sudah mencakup tiga detik untuk setiap te
   curl -v https://github.com -o /dev/null
   ```
 
+- **Panduan Director.** Papan 05.1–05.4 menampilkan langkah latihan. Salin perintah dari bagian Arahan Visual dan rekam hasil asli di terminal serta DevTools. Kembali ke kamera atau papan di 05.5.
 - **DevTools Timing.** DNS Lookup, Initial connection dan SSL hanya terisi pada koneksi baru. Rekam di jendela incognito yang baru dibuka supaya ketiganya tidak bernilai nol.
 - **Asumsi simulasi.** Nama `visionstore.example` dan IP `192.0.2.10` serta `192.0.2.20` adalah alamat contoh. Andi dan Alex belum punya alamat tersimpan di perangkat. Hanya resolver Andi yang menyimpan jawaban lama. Empat puluh menit adalah sisa TTL resolver Andi saat server lama dimatikan (11.00 − 10.20). Di dunia nyata, browser dan sistem operasi juga punya cache sendiri, jadi masa peralihan sebaiknya lebih panjang dari TTL.
 - **Batas materi.** Satu koneksi HTTPS baru lewat TCP dan TLS. Handshake diceritakan sebagai percakapan tiga langkah. HTTP/3 lewat QUIC, penggunaan ulang koneksi, dan permintaan gambar atau kode halaman tidak dibahas. Status code dan kesepakatan API dibahas di EP 03.

@@ -44,6 +44,13 @@ function bindTerm(bubble: SVGGElement, term: Entry, i: number, portrait: boolean
 }
 
 function TermIcon({ name }: { name: string }) {
+  if (name === 'DNS resolver') return <>
+    <circle cx="-4" cy="-4" r="11"/><ellipse cx="-4" cy="-4" rx="5" ry="11"/>
+    <path d="M-15 -4H7M4 4L15 15"/>
+  </>;
+  if (name === 'TTL') return <path d="M-12 -15H12M-12 15H12M-9 -15V-9L9 9V15M9 -15V-9L-9 9V15M-5 -9H5"/>;
+  if (name === 'TCP') return <path d="M-15 -10H15L10 -15M15 0H-15L-10 -5M-15 10H15L10 5"/>;
+  if (name === 'TLS') return <path d="M-12 -3H12V14H-12ZM-8 -3V-8A8 8 0 0 1 8 -8V-3M0 3V8"/>;
   if (name === 'Polling') return <path d="M-13 -6A14 14 0 0 1 13 -6M12 -14L14 -4L4 -5M13 6A14 14 0 0 1 -13 6M-12 14L-14 4L-4 5M0 -7V0L6 3" />;
   if (name === 'Frontend') return <path d="M-15 -12H15V12H-15ZM-15 -4H15M-5 -4V12M0 2H10M0 7H6" />;
   if (name === 'Request ID') return <path d="M-5 -14L-10 14M10 -14L5 14M-13 -6H14M-14 6H13" />;

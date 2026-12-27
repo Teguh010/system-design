@@ -4,6 +4,7 @@ import test from 'node:test';
 import { initial, parseEpisode, position } from '../app/prototype/director/episode.ts';
 import { camera, presentationFor } from '../app/prototype/director/hybrid.ts';
 import { recordingTimeline, stepRecording } from '../app/prototype/director/recording.ts';
+import { internet, migration } from '../app/prototype/director/internet.ts';
 import { products } from '../app/prototype/director/products.ts';
 import { orientation } from '../app/prototype/director/orientation.ts';
 import { phrasesFor } from '../app/prototype/director/narration.ts';
@@ -19,11 +20,16 @@ test('all teaching cues use one camera layout in landscape and retain their port
   assert.equal(camera.width / camera.height, 16 / 9);
   assert.equal(1280 - camera.x - camera.width, 720 - camera.y - camera.height);
 });
-for (const [id, program] of Object.entries({ 'EP 00': orientation, 'EP 01': products })) {
+for (const [id, program] of Object.entries({ 'EP 00': orientation, 'EP 01': products, 'EP 02': internet })) {
   test(id + ' narration, pauses and sound cues fit both cuts', () => {
     const read = (file: string) => readFileSync(new URL('../docs/episodes/' + file, import.meta.url), 'utf8');
     const full = parseEpisode(read(program.full.file), undefined, program.full);
     const short = parseEpisode(read(program.short.file), full, program.short);
+    if (program === internet) {
+      assert.deepEqual(short.map(b => b.shot), ['01.1', '04.3', '04.4', '04.7']);
+      assert.deepEqual(program.full.pauses, { '03.5': 3, '04.3': 3, '06.1': 3 });
+      assert.deepEqual([migration.expiry, migration.remaining, migration.lowerBy], ['11:00', 40, '09:20']);
+    }
     if (program === products) {
       assert.deepEqual(short.map(b => b.shot), ['01.1', '05.3', '05.4', '05.5']);
       assert.deepEqual(program.full.pauses, { '03.3': 3, '05.3': 3, '07.2': 3 });
