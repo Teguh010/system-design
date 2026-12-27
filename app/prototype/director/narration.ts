@@ -9,7 +9,7 @@ export function directionFor(beat: Beat, program: Program) {
   return instruction ?? (beat.presentation === 'Hybrid' ? 'Arahkan perhatian ke papan' : 'Ikuti animasi di layar');
 }
 
-export function phrasesFor(beat: Beat, cut: Cut, term: Term | undefined) {
+export function phrasesFor(beat: Beat, cut: Cut, terms: readonly Term[]) {
   const text = beat.speech;
   const anchors = cut.marks?.[beat.id] ?? [];
   const cuts = [{ index: 0, at: 0 }];
@@ -18,7 +18,7 @@ export function phrasesFor(beat: Beat, cut: Cut, term: Term | undefined) {
     const index = text.indexOf(word);
     if (index > cuts.at(-1)!.index) cuts.push({ index, at });
   }
-  if (term) {
+  for (const term of terms) {
     const index = text.toLowerCase().indexOf(term.name.toLowerCase());
     if (index > 0 && !cuts.some(cut => cut.index === index)) {
       cuts.push({ index, at: term.at });

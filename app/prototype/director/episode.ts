@@ -38,6 +38,9 @@ export interface Program {
   short: Cut;
   // Short and full cuts share the same stage directions by shot.
   directions?: Record<string, string>;
+  // Optional manual OBS cues. Never switch scenes from the playback clock.
+  cameraCuts?: boolean;
+  inserts?: Record<string, { source: string; command?: string; demo?: string }>;
   terms: readonly Term[];
   sounds: Record<string, SoundCue[]>;
   shortSounds?: Record<string, SoundCue[]>;

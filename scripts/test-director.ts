@@ -4,6 +4,7 @@ import test from 'node:test';
 import { initial, parseEpisode, position } from '../app/prototype/director/episode.ts';
 import { camera, presentationFor } from '../app/prototype/director/hybrid.ts';
 import { recordingTimeline, stepRecording } from '../app/prototype/director/recording.ts';
+import { products } from '../app/prototype/director/products.ts';
 import { orientation } from '../app/prototype/director/orientation.ts';
 import { phrasesFor } from '../app/prototype/director/narration.ts';
 
@@ -18,28 +19,38 @@ test('all teaching cues use one camera layout in landscape and retain their port
   assert.equal(camera.width / camera.height, 16 / 9);
   assert.equal(1280 - camera.x - camera.width, 720 - camera.y - camera.height);
 });
-test('EP 00 narration, pauses and sound cues fit both cuts', () => {
-  const read = (file: string) => readFileSync(new URL('../docs/episodes/' + file, import.meta.url), 'utf8');
-  const full = parseEpisode(read(orientation.full.file), undefined, orientation.full);
-  const short = parseEpisode(read(orientation.short.file), full, orientation.short);
-  for (const shots of [full, short]) {
-    const cut = shots === full ? orientation.full : orientation.short;
-    for (const beat of shots) {
-      const term = shots === full ? orientation.terms.find(t => t.shot === beat.shot) : undefined;
-      const phrases = phrasesFor(beat, cut, term);
-      const end = beat.seconds - (cut.pauses?.[beat.id] ?? 0);
-      assert.equal(phrases.map(p => p.words).join(''), beat.speech);
-      for (const [word, at] of cut.marks?.[beat.id] ?? []) {
-        assert.ok(phrases.some(p => p.words.startsWith(word) && p.start === at), beat.id + ' ' + word);
-      }
-      assert.ok(phrases.every((p, i) => p.start < end && (!i || p.start > phrases[i - 1]!.start)), beat.id);
-      const sounds = shots === full ? orientation.sounds : orientation.shortSounds!;
-      for (const [at, sound, duration = 0] of sounds[beat.shot]!) {
-        assert.ok(at + duration <= beat.seconds, beat.id + ' ' + sound);
+for (const [id, program] of Object.entries({ 'EP 00': orientation, 'EP 01': products })) {
+  test(id + ' narration, pauses and sound cues fit both cuts', () => {
+    const read = (file: string) => readFileSync(new URL('../docs/episodes/' + file, import.meta.url), 'utf8');
+    const full = parseEpisode(read(program.full.file), undefined, program.full);
+    const short = parseEpisode(read(program.short.file), full, program.short);
+    if (program === products) {
+      assert.deepEqual(short.map(b => b.shot), ['01.1', '05.3', '05.4', '05.5']);
+      assert.deepEqual(program.full.pauses, { '03.3': 3, '05.3': 3, '07.2': 3 });
+      assert.deepEqual(program.terms.filter(t => t.shot === '02.3').map(t => t.name), ['Client', 'Server']);
+    }
+    for (const shots of [full, short]) {
+      const cut = shots === full ? program.full : program.short;
+      for (const beat of shots) {
+        const terms = shots === full ? program.terms.filter(t => t.shot === beat.shot) : [];
+        const phrases = phrasesFor(beat, cut, terms);
+        const end = beat.seconds - (cut.pauses?.[beat.id] ?? 0);
+        for (const term of terms) {
+          assert.ok(phrases.some(p => p.start === term.at && p.words.toLowerCase().startsWith(term.name.toLowerCase())), term.name);
+        }
+        assert.equal(phrases.map(p => p.words).join(''), beat.speech);
+        for (const [word, at] of cut.marks?.[beat.id] ?? []) {
+          assert.ok(phrases.some(p => p.words.startsWith(word) && p.start === at), beat.id + ' ' + word);
+        }
+        assert.ok(phrases.every((p, i) => p.start < end && (!i || p.start > phrases[i - 1]!.start)), beat.id);
+        const sounds = shots === full ? program.sounds : program.shortSounds!;
+        for (const [at, sound, duration = 0] of sounds[beat.shot]!) {
+          assert.ok(at + duration <= end, beat.id + ' ' + sound);
+        }
       }
     }
-  }
-});
+  });
+}
 test('the pilot contains only timed narration and separate operator cues', () => {
   assert.equal(new Set(beats.map((b) => b.scene)).size, 12);
   assert.equal(beats.length, 37);

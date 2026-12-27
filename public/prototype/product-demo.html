@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>System Vision · HTTP demo</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: #effaff; background: #04111a; font: 1rem/1.5 system-ui, sans-serif; }
+      main { width: min(36rem, 85vw); }
+      header, code, output { color: #71e8ff; font: 600 1rem/1.6 monospace; }
+      header { letter-spacing: .12em; }
+      section { margin: 1rem 0; padding: 1.6rem; border: 1px solid #316071; border-radius: 1rem; background: #061c27; }
+      code { display: block; overflow-wrap: anywhere; }
+      h1 { font-size: clamp(1.4rem, 5vw, 2.3rem); line-height: 1.2; }
+      strong { color: #78ffbe; font-size: 2rem; }
+      button { padding: .6rem 1rem; border: none; border-radius: .5rem; background: #71e8ff; font: inherit; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>SYSTEM VISION · HTTP DEMO</header>
+      <section aria-live="polite">
+        <code>GET <span id="endpoint">https://dummyjson.com/products/1</span></code>
+        <output></output>
+        <h1></h1>
+        <strong></strong>
+      </section>
+      <button type="button">Send request again</button>
+    </main>
+    <script>
+      const button = document.querySelector('button');
+      const statusLine = document.querySelector('output');
+      const title = document.querySelector('h1');
+      const price = document.querySelector('strong');
+      async function loadProduct() {
+        button.disabled = true;
+        title.textContent = price.textContent = '';
+        statusLine.textContent = 'Loading…';
+        try {
+          const response = await fetch(document.querySelector('#endpoint').textContent, { cache: 'no-store' });
+          statusLine.textContent = 'HTTP ' + response.status;
+          if (!response.ok) return;
+          const product = await response.json();
+          if (typeof product.title !== 'string' || typeof product.price !== 'number') {
+            throw new Error('Missing product fields');
+          }
+          title.textContent = product.title;
+          price.textContent = '$' + product.price.toFixed(2);
+        } catch (error) {
+          if (statusLine.textContent === 'Loading…') statusLine.textContent = 'Request failed';
+          title.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      }
+      button.addEventListener('click', loadProduct);
+      loadProduct();
+    </script>
+  </body>
+</html>

@@ -12,10 +12,14 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 // Drive the whole bubble from the film clock, including seeks in the OBS window.
 export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, terms: readonly Entry[]) {
-  const i = terms.findIndex((term) => term.shot === id);
-  const term = terms[i];
-  const bubble = svg.querySelector<SVGGElement>('[data-bubble]');
-  if (!term || !bubble) return;
+  const draw = Array.from(svg.querySelectorAll<SVGGElement>('[data-bubble]')).flatMap(bubble => {
+    const i = terms.findIndex(term => term.shot === id && term.name === bubble.dataset.bubble);
+    return i < 0 ? [] : [bindTerm(bubble, terms[i]!, i, portrait)];
+  });
+  return (seconds: number) => draw.forEach(render => render(seconds));
+}
+
+function bindTerm(bubble: SVGGElement, term: Entry, i: number, portrait: boolean) {
   const burst = bubble.querySelector<SVGGElement>('[data-burst]')!;
   const meaning = bubble.querySelector<SVGGElement>('[data-meaning]')!;
   const [endX, endY] = slot(i, portrait);
@@ -40,6 +44,7 @@ export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, te
 }
 
 function TermIcon({ name }: { name: string }) {
+  if (name === 'Polling') return <path d="M-13 -6A14 14 0 0 1 13 -6M12 -14L14 -4L4 -5M13 6A14 14 0 0 1 -13 6M-12 14L-14 4L-4 5M0 -7V0L6 3" />;
   if (name === 'Frontend') return <path d="M-15 -12H15V12H-15ZM-15 -4H15M-5 -4V12M0 2H10M0 7H6" />;
   if (name === 'Request ID') return <path d="M-5 -14L-10 14M10 -14L5 14M-13 -6H14M-14 6H13" />;
   if (name === 'Retry') return <path d="M-13 -4A14 14 0 1 1 -11 8M-14 -13v10h10" />;
@@ -71,7 +76,7 @@ function TermIcon({ name }: { name: string }) {
     </>
   );
   return (
-    <g transform={name === 'Response' ? 'scale(-1 1)' : undefined}>
+    <g transform={name === 'Response' || name === 'HTTP response' ? 'scale(-1 1)' : undefined}>
       <path d="M-16 -6l8 -4 8 4V5l-8 4 -8 -4ZM-16 -6l8 4 8 -4M-8 -2V9M3 0H16M10 -6l6 6 -6 6" />
     </g>
   );
@@ -91,7 +96,7 @@ export function Takeaways({ id, portrait, terms, targets, stagger = 0.12 }: {
         const dock = slot(i, portrait);
         const target = targets?.[name] ?? dock;
         const origin = gather ? dock : target;
-        const ink = name === 'Response' ? mint : name === 'Database' ? amber : cyan;
+        const ink = name === 'Response' || name === 'HTTP response' ? mint : name === 'Database' ? amber : cyan;
         const move = stagger * i;
         return (
           <g key={name} data-bubble={pop ? name : undefined} transform={`translate(${origin.join(' ')})`} opacity={pop ? 0 : 1}>

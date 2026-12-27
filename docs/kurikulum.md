@@ -2,9 +2,9 @@
 
 **System Vision** adalah channel edukasi teknologi. Kelas pertamanya, **System Design — From Fundamentals to Advanced**, terdiri dari **7 chapter dan 51 episode (00–50)**. Vision Store, toko sepatu online, menjadi studi kasus utama. [Kelas lain](#kelas-lain-di-system-vision) punya silabus dan nomor episode sendiri.
 
-## Mulai dari nol
+## Untuk siapa kelas ini
 
-**Prasyarat.** Kamu bisa mulai tanpa pengalaman menulis kode, menyiapkan server, atau mengelola database. Cukup bayangkan pengalaman membuka toko online, memasukkan barang ke keranjang, dan menunggu konfirmasi pesanan.
+**Prasyarat.** Kelas ini untuk mahasiswa IT dan developer pemula. Kamu sudah pernah memakai browser dan menulis kode sederhana, tetapi belum tahu apa yang terjadi saat aplikasimu dipakai ribuan orang. Pengalaman menyiapkan server atau mengelola database tidak diperlukan.
 
 **Apa itu System Design?** System Design adalah proses merancang cara kerja sebuah sistem. Kita mulai dengan memahami kebutuhan pengguna, lalu menentukan komponen yang diperlukan dan cara komponen tersebut berkomunikasi. Kita juga menguji apa yang terjadi saat beban meningkat atau salah satu komponen gagal.
 
@@ -34,12 +34,12 @@ Nomor di bawah adalah urutan belajar. Untuk memakai ulang naskah atau membuka si
 
 ## Chapter 1 · System Design Fundamentals
 
-Di EP 00, kenalkan Vision Store sebagai toko sepatu online yang jadi studi kasus sepanjang kelas. Tunjukkan dulu cara pembeli memilih dan membeli sepatu di HP. Setelah itu, perlihatkan gambaran sistem, bahas arti System Design, dan hubungkan contoh tadi dengan tujuh chapter. Sederhanakan diagram sampai tersisa satu HP dan satu server. Mulai EP 01, ikuti satu klik dan susun peta **Client → Server → Database** sedikit demi sedikit. Kenalkan tiap istilah setelah penonton melihat tugasnya. Hitung dari angka kecil dan bacakan satuannya.
+Di EP 00, kenalkan Vision Store sebagai toko sepatu online yang jadi studi kasus sepanjang kelas. Tunjukkan dulu cara pembeli memilih dan membeli sepatu di HP. Setelah itu, perlihatkan gambaran sistem, bahas arti System Design, dan hubungkan contoh tadi dengan tujuh chapter. Sederhanakan diagram sampai tersisa satu HP dan satu server. Mulai EP 01, ikuti satu klik dan susun peta **Client → Server → Database** sedikit demi sedikit. Kenalkan tiap istilah setelah penonton melihat tugasnya. Hitung dari angka kecil dan bacakan satuannya, lalu skalakan ke beban promo. Setiap episode dibuka dengan konfliknya sendiri, membuktikan mekanismenya di DevTools, terminal, atau kode, dan ditutup dengan kartu keputusan.
 
 | EP | Materi | Demonstrasi dan tujuan belajar |
 |---|---|---|
 | 00 | [What is System Design?](episodes/system-design/00-what-is-system-design.md) · [Singkat](episodes/system-design/00-peta-kelas.md) · [Director](http://localhost:3000/prototype/director/sd-00/) | Ikuti satu pesanan di peta Vision Store. Buka HTTP request, lalu tunjukkan asal nomor pesanan. Bandingkan waktu tunggu pembeli saat server menunggu email dan saat tugas email masuk queue. Jeda worker, amati dampaknya, lalu hubungkan dengan tujuh chapter. Uji apakah membatasi satu ketukan di tiap HP cukup untuk mencegah stok terakhir terjual dua kali. Simpan mekanisme teknisnya untuk EP 20. |
-| 01 | Client, Server, Request & Response | Klik satu produk. Ikuti permintaan dari HP dan jawaban yang membawa harga. Jelaskan kenapa layar yang sudah terbuka bisa menunjukkan harga lama. |
+| 01 | [Client, Server, Request & Response](episodes/system-design/01-client-server-request-response.md) · [Singkat](episodes/system-design/01-dua-harga.md) · [Director](http://localhost:3000/prototype/director/sd-01/) | Buka dengan dua HP yang menampilkan harga berbeda untuk sepatu yang sama. Bedah `GET /products` dan response `200 OK` berisi JSON, buktikan di DevTools dan terminal, lalu hitung biaya polling saat 10.000 pembeli membuka katalog. |
 | 02 | How the Internet Works | Ketik alamat Vision Store. Ikuti pencarian alamat server, pembukaan koneksi, dan perjalanan data sampai kembali ke HP. |
 | 03 | API & Communication | Buka kategori Sneakers nomor 17. Tentukan informasi yang perlu dikirim aplikasi, apa yang dikembalikan server, dan jawaban saat kategori tidak ditemukan. |
 | 04 | Database Fundamentals | Simpan satu pesanan lalu buka lagi setelah server dinyalakan ulang. Tunjukkan hubungan antara pembeli, produk, dan pesanan. |

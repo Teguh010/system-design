@@ -21,7 +21,7 @@ const duration = (beats: Beat[]) => {
   return last.start + last.seconds;
 };
 type Mode = 'presenter' | 'output' | 'browser';
-type Action = RecordingCommand | 'prev' | 'next' | 'toggle' | 'replay' | 'bubble' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number | { seek: number } | { rate: number };
+type Action = RecordingCommand | 'prev' | 'next' | 'toggle' | 'replay' | 'auto' | 'portrait' | 'reset' | 'short' | 'full' | number | { seek: number } | { rate: number };
 
 type Playback = Timeline & { short: boolean };
 const start: Playback = { ...initial, short: false };
@@ -90,10 +90,10 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const program: Program = catalog[id];
   const cut = timeline.short ? program.short : program.full;
   const terms = timeline.short ? noTerms : program.terms;
-  const term = terms.find((item) => item.shot === beat.id);
+  const introductions = useMemo(() => terms.filter(item => item.shot === beat.shot), [terms, beat.shot]);
   const localAudio = mode === 'presenter' && (sourceKey ? monitor : soundOn);
   const prepareSound = useSoundtrack(
-    program, term, beat.shot, timeline, offset, running, timeline.short,
+    program, introductions, beat.shot, timeline, offset, running, timeline.short,
     localAudio || (mode === 'browser' && connected && soundOn), volume,
   );
   const toggleSound = useCallback(() => {
@@ -110,7 +110,16 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
   const classroom = wide || beats.some((item) => item.presentation !== 'Visual');
   const board = (classroom || prompter || !!drawing) && presentation !== 'Instructor';
   const marks = drawing?.beat === beat.id ? drawing.marks : [];
-  const phrases = useMemo(() => phrasesFor(beat, cut, term), [beat, cut, term]);
+  const insert = program.inserts?.[beat.shot];
+  const manualCamera = wide && program.cameraCuts && beat.presentation === 'Instructor';
+  function sourceFor(item: Beat) {
+    const capture = program.inserts?.[item.shot];
+    if (capture) return capture.source + ' · terpisah';
+    if (wide && program.cameraCuts && item.presentation === 'Instructor') return 'Kamera / Hybrid';
+    return presentationFor(item, timeline.portrait);
+  }
+  const sourceCue = sourceFor(beat);
+  const phrases = useMemo(() => phrasesFor(beat, cut, introductions), [beat, cut, introductions]);
   const pause = cut.pauses?.[beat.id] ?? 0;
   const speechEnd = beat.seconds - pause;
   const waiting = elapsed >= speechEnd;
@@ -314,7 +323,6 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
         state.index = target;
         state.elapsed = 0;
         if (typeof command === 'object' && 'seek' in command) state.elapsed = command.seek;
-        if (command === 'bubble' && term) state.elapsed = term.at - 0.5;
         state.since = command === 'reset' ? null : at;
       }
       const keepMarks = command === 'toggle' || command === 'auto' || command === 'hold' || (typeof command === 'object' && 'rate' in command);
@@ -328,7 +336,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       setNow(at);
       if (localAudio && state.since !== null) prepareSound();
     },
-    [beats, term, localAudio, prepareSound],
+    [beats, localAudio, prepareSound],
   );
 
   const recorder = useRecorder(action, !next);
@@ -497,7 +505,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       {prompter && (
         <div className="dr-prompter" role="region" aria-label="Teleprompter">
           <div className="dr-prompter-status">
-            <strong>{beat.id} · {presentation}</strong>
+            <strong>{beat.id} · {sourceCue}</strong>
             {recordingMode ? (
               <span role="status" className="dr-rec-status" data-status={recorder.status}>
                 {recorder.status === 'idle' ? 'Siap · belum merekam' : obsLabel}
@@ -638,7 +646,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
       <div className="dr-body">
         <section>
           <div className="dr-head">
-            <b>{id === 'sd-00' ? 'SD · 00' : 'EP. ' + id}</b>
+            <b>{id.startsWith('sd-') ? 'SD · ' + id.slice(3) : 'EP. ' + id}</b>
             <h1>
               {cut.title}
             </h1>
@@ -659,7 +667,7 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
               <span>{recorder.finished ? 'Klik Stop untuk menyimpan atau pilih beat lain.'
                 : recorder.live ? 'Spasi untuk jeda · Take Baru untuk simpan dan kembali ke awal.'
                 : recorder.status === 'paused' ? 'Pindah beat lalu tekan Spasi untuk melanjutkan file yang sama.'
-                : wide ? 'Pakai satu scene Hybrid di OBS untuk seluruh episode.' : 'Baca dulu. Pilih scene di OBS sebelum merekam.'}</span>
+                : wide && program.cameraCuts ? 'Ganti scene OBS secara manual sesuai arahan atau tetap di Hybrid.' : wide ? 'Pakai satu scene Hybrid di OBS untuk seluruh episode.' : 'Baca dulu. Pilih scene di OBS sebelum merekam.'}</span>
             </div>
           ) : <div className="dr-controls">
             <button onClick={() => action('reset')} title="Kembali ke awal" aria-label="Kembali ke awal">
@@ -712,8 +720,8 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           <div className="dr-bar">
             <strong>NARASI</strong>
             {classroom && (
-              <span className="dr-presentation" data-mode={presentation} title={wide ? 'Kamera OBS tetap di kanan bawah · 20% lebar layar' : 'Pilih scene ini secara manual di OBS'}>
-                OBS · {presentation}
+              <span className="dr-presentation" data-mode={presentation} title={insert ? 'Sisipkan tangkapan layar alat asli' : manualCamera ? 'Pilih Camera secara manual atau tetap di Hybrid' : wide ? 'Kamera OBS tetap di kanan bawah · 20% lebar layar' : 'Pilih scene ini secara manual di OBS'}>
+                OBS · {sourceCue}
               </span>
             )}
             <button onClick={() => setSize((s) => Math.max(18, s - 2))} aria-label="Perkecil teks">
@@ -742,12 +750,15 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
           <div className="dr-cue">
             <strong>ARAHAN VISUAL</strong>
             <p>{beat.cue}</p>
-            {term && !recordingMode && <button onClick={() => action('bubble')}>▶ Lihat bubble {term.name}</button>}
+            {insert?.command && <code className="dr-command">{insert.command}</code>}
+            {insert?.demo && <a href={insert.demo} target="_blank" rel="noreferrer">Buka demo untuk DevTools ↗</a>}
+            {!recordingMode && introductions.map(term => <button key={term.name}
+              onClick={() => action({ seek: Math.max(0, term.at - .5) })}>▶ Lihat bubble {term.name}</button>)}
           </div>
           {next && (
             <button className="dr-next" disabled={navigationLocked} onClick={() => chooseBeat(index + 1)}>
-              <strong>BERIKUTNYA · {next.id} → {!wide && next.presentation !== beat.presentation && (
-                <span className="dr-presentation" data-mode={next.presentation}>OBS · {next.presentation}</span>
+              <strong>BERIKUTNYA · {next.id} → {sourceFor(next) !== sourceCue && (
+                <span className="dr-presentation" data-mode={next.presentation}>OBS · {sourceFor(next)}</span>
               )}</strong>
               <span>{next.speech}</span>
             </button>
@@ -768,10 +779,10 @@ export function Director({ id, full, short }: { id: EpisodeId; full: Beat[]; sho
             }}
           >
             {beats.map((b, i) => {
-              const intro = terms.find((item) => item.shot === b.id);
+              const intro = terms.filter(item => item.shot === b.shot).map(item => item.name).join(', ');
               return (
                 <option key={b.id} value={i}>
-                  {b.id} · {!wide && classroom && b.presentation + ' · '}{b.title}{intro ? ' · Bubble ' + intro.name : ''}
+                  {b.id} · {!wide && classroom && b.presentation + ' · '}{b.title}{intro ? ' · Bubble ' + intro : ''}
                 </option>
               );
             })}

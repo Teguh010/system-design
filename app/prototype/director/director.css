@@ -380,6 +380,9 @@ body:has(.dr-prompter) {
 .dr-bar strong {
   margin-right: auto;
 }
+.dr aside .dr-bar {
+  flex-wrap: wrap;
+}
 .dr .dr-presentation {
   display: inline-block;
   color: var(--accent);
@@ -433,6 +436,18 @@ body:has(.dr-prompter) {
 }
 .dr-cue strong {
   color: #f8c675;
+}
+.dr-command, .dr-cue a {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.dr-command {
+  user-select: all;
+  padding: 10px;
+  background: #04111a;
+  line-height: 1.5;
 }
 .dr-cue p {
   color: #c4d5de;

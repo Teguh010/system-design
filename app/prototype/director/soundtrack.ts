@@ -50,7 +50,7 @@ function play(ctx: AudioContext, output: GainNode, tones: Tone[], at: number) {
 }
 
 export function useSoundtrack(
-  program: Program, term: Term | undefined, shot: string, timeline: Timeline,
+  program: Program, terms: readonly Term[], shot: string, timeline: Timeline,
   offset: number, running: boolean, short: boolean, enabled: boolean, volume: number,
 ) {
   const audio = useRef<AudioContext | null>(null);
@@ -114,7 +114,7 @@ export function useSoundtrack(
     const now = ctx.currentTime;
     const cues = (short && program.shortSounds?.[shot]) || program.sounds[shot] || [];
     const events: [number, Sound | 'coin', number?][] = [...cues];
-    if (term) events.push([term.at, 'coin'], [term.at + bubbleDuration, 'tap']);
+    for (const term of terms) events.push([term.at, 'coin'], [term.at + bubbleDuration, 'tap']);
     const sources: AudioScheduledSourceNode[] = [];
     for (const [at, sound, duration] of events) {
       const late = elapsed - at;
@@ -136,7 +136,7 @@ export function useSoundtrack(
     return () => {
       if (ctx.state !== 'closed') sources.forEach((source) => source.stop());
     };
-  }, [program, term, shot, timeline, offset, running, enabled, ready, short]);
+  }, [program, terms, shot, timeline, offset, running, enabled, ready, short]);
 
   return prepareSound;
 }
