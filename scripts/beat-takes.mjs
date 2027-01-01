@@ -18,7 +18,7 @@ function check(ok, message = 'Permintaan rekaman tidak valid.') {
   if (!ok) throw new Error(message);
 }
 
-export function approvedFiles(library, beats) {
+function filesForExport(library, beats, review) {
   check(Array.isArray(beats) && beats.length);
   let scene = 0, part = 0;
   return beats.map(beat => {
@@ -27,11 +27,17 @@ export function approvedFiles(library, beats) {
     check((number === scene && position === part + 1) || (number === scene + 1 && position === 1));
     scene = number;
     part = position;
-    const take = library.takes.find(t => t.beat === beat && t.id === library.approved[beat]);
-    check(take, 'Setujui rekaman Beat ' + beat + ' dulu.');
+    const approved = library.approved[beat];
+    const take = review && !approved
+      ? library.takes.findLast(t => t.beat === beat)
+      : library.takes.find(t => t.beat === beat && t.id === approved);
+    check(take, review ? 'Rekaman Beat ' + beat + ' belum tersedia.' : 'Setujui rekaman Beat ' + beat + ' dulu.');
     return take.file;
   });
 }
+
+export const approvedFiles = (library, beats) => filesForExport(library, beats, false);
+export const reviewFiles = (library, beats) => filesForExport(library, beats, true);
 
 async function readLibrary(dir) {
   try {
@@ -75,17 +81,19 @@ async function addTake(dir, library, { beat, file, ticket }) {
   delete library.session;
 }
 
-async function assemble(dir, library, beats) {
-  const files = approvedFiles(library, beats);
+async function assemble(dir, library, beats, review) {
+  const files = review ? reviewFiles(library, beats) : approvedFiles(library, beats);
   const id = randomUUID();
   const list = join(dir, id + '.txt');
-  const name = 'episode-' + id + '.mp4';
+  const through = beats.at(-1);
+  const name = (review ? 'review-' + through.replace('.', '-') + '-' : 'episode-') + id + '.mp4';
   try {
     // Only server-generated relative filenames can enter the concat playlist.
     check(files.every(f => /^beat-\d{2}-\d+-take-\d+-[a-f0-9-]+\.mp4$/.test(f)));
     await writeFile(list, files.map(file => 'file ' + file + '\n').join(''), { flag: 'wx' });
     await mp4(dir, ['-f', 'concat', '-safe', '1', '-i', list], name);
-    library.exported = name;
+    if (review) library.review = { file: name, through };
+    else library.exported = name;
   } finally {
     await unlink(list).catch(() => {});
   }
@@ -99,7 +107,8 @@ export async function updateLibrary(dir, request) {
   try {
     const library = await readLibrary(dir);
     await mkdir(dir, { recursive: true });
-    if (action !== 'export') check(typeof beat === 'string' && beatNumber.test(beat));
+    const exporting = action === 'export' || action === 'review';
+    if (!exporting) check(typeof beat === 'string' && beatNumber.test(beat));
     if (action === 'arm') {
       library.session = { beat, ticket: randomUUID(), start: Date.now() };
     } else if (action === 'save') {
@@ -108,8 +117,8 @@ export async function updateLibrary(dir, request) {
       check(library.takes.some(t => t.beat === beat && t.id === request.id));
       if (library.approved[beat] !== request.id) library.exported = null;
       library.approved[beat] = request.id;
-    } else if (action === 'export') {
-      await assemble(dir, library, request.beats);
+    } else if (exporting) {
+      await assemble(dir, library, request.beats, action === 'review');
     } else {
       throw new Error('Perintah rekaman tidak dikenal.');
     }
@@ -124,7 +133,7 @@ export async function updateLibrary(dir, request) {
 
 async function preview(req, res, dir, name) {
   const library = await readLibrary(dir);
-  check(library.exported === name || library.takes.some(t => t.file === name));
+  check(library.exported === name || library.review?.file === name || library.takes.some(t => t.file === name));
   const path = join(dir, name);
   const stat = await lstat(path);
   check(stat.isFile());

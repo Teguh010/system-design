@@ -685,9 +685,14 @@ body:has(.dr-prompter) {
   flex-basis: 100%;
   gap: 5px;
 }
-.dr-take-row > span {
+.dr-take-row > span,
+.dr-review-note {
   overflow-wrap: anywhere;
   color: var(--dim);
+}
+.dr-review-note {
+  font-size: 13px;
+  line-height: 1.45;
 }
 .dr .dr-take-row :is(button, select) {
   padding: 7px 10px;

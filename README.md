@@ -72,6 +72,11 @@ only the selected beat and waits for Space. **Setujui & Lanjut** approves the ch
 and prepares the next beat at zero. **Export Episode** joins one approved take per beat in
 script order. Previous takes remain available if you change your selection.
 
+**Export Sementara** joins the uninterrupted run of recorded beats from the start of the script.
+It uses the approved take for each beat, falling back to the latest take for unapproved beats.
+**Preview sementara** plays the saved review. **Lanjut dari** cues the first missing beat at zero
+even after reopening the same episode, cut and aspect ratio. Reviews leave approvals and final exports intact.
+
 The local take service starts on port 3218 alongside the OBS relay. Set the OBS recording folder
 to `~/Movies` or start the relay with `OBS_RECORD_DIR="/path/to/recordings" npm run dev`.
 Keep automatic file splitting off and use the same H.264/AAC profile and track layout throughout.

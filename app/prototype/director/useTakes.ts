@@ -5,11 +5,12 @@ type Library = {
   takes: Take[];
   approved: Record<string, string>;
   exported: string | null;
+  review?: { file: string; through: string };
   session?: { ticket: string; beat: string };
 };
 type Pending = { ticket: string; beat: string; file: string };
 type Request = { action: 'list' } | { action: 'arm'; beat: string } | ({ action: 'save' } & Pending)
-  | { action: 'approve'; beat: string; id: string } | { action: 'export'; beats: string[] };
+  | { action: 'approve'; beat: string; id: string } | { action: 'export' | 'review'; beats: string[] };
 const empty: Library = { takes: [], approved: {}, exported: null };
 const offline = 'Relay rekaman belum siap. Jalankan ulang npm run dev atau npm run obs.';
 
@@ -80,6 +81,7 @@ export function useTakes(project: string, enabled: boolean) {
     reload: () => request({ action: 'list' }),
     arm: async (beat: string) => (await request({ action: 'arm', beat }))?.session?.ticket,
     approve: (beat: string, id: string) => request({ action: 'approve', beat, id }),
+    exportReview: (beats: string[]) => request({ action: 'review', beats }),
     exportEpisode: (beats: string[]) => request({ action: 'export', beats }),
     skipPending: () => {
       try { localStorage.removeItem(key); } catch { /* session only */ }

@@ -8,7 +8,7 @@ import { internet, migration } from '../app/prototype/director/internet.ts';
 import { products } from '../app/prototype/director/products.ts';
 import { boardTitle, orientation } from '../app/prototype/director/orientation.ts';
 import { phrasesFor } from '../app/prototype/director/narration.ts';
-import { approvedFiles } from './beat-takes.mjs';
+import { approvedFiles, reviewFiles } from './beat-takes.mjs';
 
 const script = readFileSync(new URL('../docs/episodes/01-kamu-klik-website.md', import.meta.url), 'utf8');
 const beats = parseEpisode(script);
@@ -186,6 +186,26 @@ test('export changes only the approved beat and follows script order across scen
   assert.throws(() => approvedFiles(library, [...ids, '02.2']), /Beat 02.2/);
   approved['01.3'] = 'a';
   assert.throws(() => approvedFiles(library, ids), /Beat 01.3/);
+});
+
+test('temporary review uses approved or latest takes through 03.1 without approving them', () => {
+  const ids = ['01.1', '01.2', '01.3', '02.1', '03.1'];
+  const library = {
+    takes: [
+      ...ids.map(beat => ({ beat, id: beat, file: beat + '.mp4' })),
+      { beat: '01.2', id: 'new', file: 'latest.mp4' },
+      { beat: '01.3', id: 'other', file: 'unused.mp4' },
+    ],
+    approved: { '01.3': '01.3', '02.1': '02.1' },
+    exported: 'prior-final.mp4',
+  };
+  const original = structuredClone(library);
+  assert.deepEqual(reviewFiles(library, ids), ['01.1.mp4', 'latest.mp4', '01.3.mp4', '02.1.mp4', '03.1.mp4']);
+  assert.deepEqual(library, original);
+  assert.throws(() => approvedFiles(library, ids), /01.1/);
+  assert.throws(() => reviewFiles(library, [...ids, '04.1']), /04.1/);
+  assert.throws(() => reviewFiles(library, []));
+  assert.throws(() => reviewFiles(library, ['01.1', '01.3']));
 });
 
 test('Retake saves a live or paused take. Only the next Space starts a new file', async () => {
