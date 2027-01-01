@@ -6,7 +6,7 @@ import { camera, presentationFor } from '../app/prototype/director/hybrid.ts';
 import { recordingTimeline, stepRecording } from '../app/prototype/director/recording.ts';
 import { internet, migration } from '../app/prototype/director/internet.ts';
 import { products } from '../app/prototype/director/products.ts';
-import { orientation } from '../app/prototype/director/orientation.ts';
+import { boardTitle, orientation } from '../app/prototype/director/orientation.ts';
 import { phrasesFor } from '../app/prototype/director/narration.ts';
 
 const script = readFileSync(new URL('../docs/episodes/01-kamu-klik-website.md', import.meta.url), 'utf8');
@@ -25,6 +25,12 @@ for (const [id, program] of Object.entries({ 'EP 00': orientation, 'EP 01': prod
     const read = (file: string) => readFileSync(new URL('../docs/episodes/' + file, import.meta.url), 'utf8');
     const full = parseEpisode(read(program.full.file), undefined, program.full);
     const short = parseEpisode(read(program.short.file), full, program.short);
+    if (program === orientation) {
+      assert.equal(new Set(full.map(b => b.scene)).size, 12);
+      assert.equal(full.at(-1)?.id, '12.3');
+      assert.ok(full.every(b => boardTitle(b.shot) && !b.speech.includes('**')));
+      assert.deepEqual(short.map(b => b.shot), ['02.1', '05.1', '05.2', '05.3', '12.1']);
+    }
     if (program === internet) {
       assert.deepEqual(short.map(b => b.shot), ['01.1', '04.3', '04.4', '04.7']);
       assert.deepEqual(program.full.pauses, { '03.5': 3, '04.3': 3, '06.1': 3 });

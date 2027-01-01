@@ -34,11 +34,11 @@ Nomor di bawah adalah urutan belajar. Untuk memakai ulang naskah atau membuka si
 
 ## Chapter 1 · System Design Fundamentals
 
-Di EP 00, kenalkan Vision Store sebagai toko sepatu online yang jadi studi kasus sepanjang kelas. Tunjukkan dulu cara pembeli memilih dan membeli sepatu di HP. Setelah itu, perlihatkan gambaran sistem, bahas arti System Design, dan hubungkan contoh tadi dengan tujuh chapter. Sederhanakan diagram sampai tersisa satu HP dan satu server. Mulai EP 01, ikuti satu klik dan susun peta **Client → Server → Database** sedikit demi sedikit. Kenalkan tiap istilah setelah penonton melihat tugasnya. Hitung dari angka kecil dan bacakan satuannya, lalu skalakan ke beban promo. Setiap episode dibuka dengan konfliknya sendiri, membuktikan mekanismenya di DevTools, terminal, atau kode, dan ditutup dengan kartu keputusan.
+Di EP 00, kenalkan System Design lewat toko sepatu Vision Store. Perlihatkan peta lengkap, lalu bangun diagram dari satu client dan server. Lima babak cerita mencakup toko baru buka, promo pertama, pesanan mulai bermasalah, saat ada yang rusak, dan menuju jutaan pengguna. Tujuh chapter di silabus menguraikan materi teknisnya. Mulai EP 01, ikuti satu klik dan susun peta **Client → Server → Database** sedikit demi sedikit. Kenalkan tiap istilah setelah penonton melihat tugasnya. Hitung dari angka kecil dan bacakan satuannya, lalu skalakan ke beban promo. Setiap episode dibuka dengan konfliknya sendiri, membuktikan mekanismenya di DevTools, terminal, atau kode, dan ditutup dengan kartu keputusan.
 
 | EP | Materi | Demonstrasi dan tujuan belajar |
 |---|---|---|
-| 00 | [What is System Design?](episodes/system-design/00-what-is-system-design.md) · [Singkat](episodes/system-design/00-peta-kelas.md) · [Director](http://localhost:3000/prototype/director/sd-00/) | Ikuti satu pesanan di peta Vision Store. Buka HTTP request, lalu tunjukkan asal nomor pesanan. Bandingkan waktu tunggu pembeli saat server menunggu email dan saat tugas email masuk queue. Jeda worker, amati dampaknya, lalu hubungkan dengan tujuh chapter. Uji apakah membatasi satu ketukan di tiap HP cukup untuk mencegah stok terakhir terjual dua kali. Simpan mekanisme teknisnya untuk EP 20. |
+| 00 | [What is System Design?](episodes/system-design/00-what-is-system-design.md) · [Singkat](episodes/system-design/00-peta-kelas.md) · [Director](http://localhost:3000/prototype/director/sd-00/) | Ikuti satu toko dari satu server sampai jutaan pengguna. Amati pembagian beban, keterlambatan salinan data, pengiriman email, dan kegagalan pembayaran. Telusuri kembali peta lengkap sebelum membuka katalog di EP 01. |
 | 01 | [Client, Server, Request & Response](episodes/system-design/01-client-server-request-response.md) · [Singkat](episodes/system-design/01-dua-harga.md) · [Director](http://localhost:3000/prototype/director/sd-01/) | Buka dengan dua HP yang menampilkan harga berbeda untuk sepatu yang sama. Bedah `GET /products` dan response `200 OK` berisi JSON, buktikan di DevTools dan terminal, lalu hitung biaya polling saat 10.000 pembeli membuka katalog. |
 | 02 | [How the Internet Works](episodes/system-design/02-how-the-internet-works.md) · [Singkat](episodes/system-design/02-ttl.md) · [Director](http://localhost:3000/prototype/director/sd-02/) | Buka dengan kasus pindah server: Alex berhasil membuka toko, Andi gagal. Ikuti DNS resolver, TTL, TCP dan TLS sampai halaman muncul, buktikan dengan `dig` dan `curl -v`, lalu putuskan cara pindah server tanpa membuat pembeli gagal. |
 | 03 | [API & Communication](episodes/system-design/03-api-communication.md) · [Shorts](episodes/system-design/03-halaman-kosong.md) | Buka dengan link promo lama yang menampilkan halaman kosong. Baca `GET /categories/17/products`, bedakan kategori kosong (`200` dengan daftar kosong) dari kategori yang sudah dihapus (`404`), buktikan di DummyJSON, lalu tulis kesepakatannya sebagai kontrak API. |
@@ -76,7 +76,7 @@ Pisahkan kebutuhan katalog, keranjang, stok, dan pesanan. Tentukan data mana yan
 | 17 | Database Replication | Ubah harga di sumber utama, lalu baca dari replika yang belum menerima perubahan. Tentukan pembacaan mana yang boleh terlambat. |
 | 18 | Partitioning & Sharding | Bagi riwayat pesanan dengan dua pilihan kunci. Amati pembagian beban, bagian yang terlalu sibuk, dan pencarian lintas bagian. |
 | 19 | Transactions & ACID | Hentikan proses di antara pencatatan pesanan dan pengurangan stok. Tunjukkan arti empat sifat transaksi pada data yang tersisa. |
-| 20 | Race Condition & Concurrency Control | Jawab kasus EP 00. Perlambat dua pembelian ukuran EU 42, lalu bandingkan cek dan tulis terpisah dengan pengurangan stok bersyarat yang atomik. |
+| 20 | Race Condition & Concurrency Control | Perdalam contoh stok terakhir dari EP 00, beat 06.3. Perlambat dua pembelian ukuran EU 42, lalu bandingkan cek dan tulis terpisah dengan pengurangan stok bersyarat yang atomik. |
 | 21 | Strong vs Eventual Consistency | Baca data yang baru diubah dari dua lokasi. Bandingkan kebutuhan daftar rekomendasi dengan keputusan menjual stok terakhir. |
 | 22 | CAP Theorem | Putuskan komunikasi antarlokasi. Untuk stok yang sama, bandingkan menolak sementara permintaan dengan tetap menjawab dari data lokal yang mungkin berbeda. |
 
@@ -88,7 +88,7 @@ Pisahkan konfirmasi pesanan dari pekerjaan susulan. Gambarkan jalur **Order Serv
 
 | EP | Materi | Demonstrasi dan tujuan belajar |
 |---|---|---|
-| 23 | Synchronous vs Asynchronous | Perlambat pengiriman email. Tentukan kapan pembeli bisa mendapat konfirmasi pesanan dan pekerjaan apa yang masih berjalan sesudahnya. |
+| 23 | Synchronous vs Asynchronous | Gunakan [eksperimen email](episodes/system-design/arsip/00-orientasi-email.md) untuk memperlambat pengiriman email. Tentukan kapan pembeli bisa mendapat konfirmasi pesanan dan pekerjaan apa yang masih berjalan sesudahnya. |
 | 24 | Message Queue | Masukkan pekerjaan lebih cepat daripada kemampuan memprosesnya. Hitung jumlah yang menunggu dan berapa lama antrean pulih. |
 | 25 | Background Workers | Tambah pekerja pengirim email. Hentikan satu pekerja di tengah tugas dan periksa apa yang terjadi saat tugas dikirim lagi. |
 | 26 | Publish & Subscribe | Terbitkan satu peristiwa pesanan. Ikuti notifikasi dan analitik yang menerima kabar yang sama secara terpisah. |

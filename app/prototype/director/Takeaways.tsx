@@ -14,7 +14,7 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n));
 export function bindBubble(svg: SVGSVGElement, id: string, portrait: boolean, terms: readonly Entry[]) {
   const draw = Array.from(svg.querySelectorAll<SVGGElement>('[data-bubble]')).flatMap(bubble => {
     const i = terms.findIndex(term => term.shot === id && term.name === bubble.dataset.bubble);
-    return i < 0 ? [] : [bindTerm(bubble, terms[i]!, i, portrait)];
+    return i < 0 ? [] : [bindTerm(bubble, terms[i]!, Number(bubble.dataset.slot ?? i), portrait)];
   });
   return (seconds: number) => draw.forEach(render => render(seconds));
 }
@@ -44,11 +44,19 @@ function bindTerm(bubble: SVGGElement, term: Entry, i: number, portrait: boolean
 }
 
 function TermIcon({ name }: { name: string }) {
-  if (name === 'DNS resolver') return <>
+  if (name === 'DNS' || name === 'DNS resolver') return <>
     <circle cx="-4" cy="-4" r="11"/><ellipse cx="-4" cy="-4" rx="5" ry="11"/>
     <path d="M-15 -4H7M4 4L15 15"/>
   </>;
-  if (name === 'TTL') return <path d="M-12 -15H12M-12 15H12M-9 -15V-9L9 9V15M9 -15V-9L-9 9V15M-5 -9H5"/>;
+  if (name === 'TTL' || name === 'Timeout') return <path d="M-12 -15H12M-12 15H12M-9 -15V-9L9 9V15M9 -15V-9L-9 9V15M-5 -9H5"/>;
+  if (name === 'Replica') return <path d="M-8 -7H14V14H-8ZM-14 7V-14H7"/>;
+  if (name === 'Cache') return <path d="M4 -16L-13 3H-2L-5 16L13 -4H2Z"/>;
+  if (name === 'CDN') return <path d="M0 -12L14 10H-14ZM0 -12V2L14 10M0 2L-14 10M-4 -16H4V-8H-4Z"/>;
+  if (name === 'Worker') return <path d="M-14 -10H14V10H-14ZM-14 -10L0 1L14 -10"/>;
+  if (name === 'Failover') return <path d="M-14 -8H14L8 -14M14 8H-14L-8 14"/>;
+  if (name === 'Webhook') return <path d="M-15 -12H3V3H-15ZM-15 -12L-6 -4L3 -12M-5 8H15L9 2M15 8L9 14"/>;
+  if (name === 'Sharding') return <path d="M-15 -10H-8V10H-15ZM-3 -10H3V10H-3ZM8 -10H15V10H8Z"/>;
+  if (name === 'Microservices') return <path d="M-5 -15H5V-5H-5ZM-15 4H-5V14H-15ZM5 4H15V14H5Z"/>;
   if (name === 'TCP') return <path d="M-15 -10H15L10 -15M15 0H-15L-10 -5M-15 10H15L10 5"/>;
   if (name === 'TLS') return <path d="M-12 -3H12V14H-12ZM-8 -3V-8A8 8 0 0 1 8 -8V-3M0 3V8"/>;
   if (name === 'Polling') return <path d="M-13 -6A14 14 0 0 1 13 -6M12 -14L14 -4L4 -5M13 6A14 14 0 0 1 -13 6M-12 14L-14 4L-4 5M0 -7V0L6 3" />;
@@ -64,10 +72,10 @@ function TermIcon({ name }: { name: string }) {
   if (name === 'Load Balancer') return <path d="M-16 0H-5L6 -11H16M10 -16l6 5 -6 5M-5 0L6 11H16M10 6l6 5 -6 5" />;
   if (name === 'Round Robin') return <path d="M-13 -4A14 14 0 0 1 13 -4M13 -12v8H5M13 4A14 14 0 0 1 -13 4M-13 12V4H-5" />;
   if (name === 'Least Connections') return <path d="M-15 -10H14M-15 0H4M-15 10H-6M7 7l4 4 6 -8" />;
-  if (name === 'Health Check') return <path d="M-16 0h7l5 -13 7 26 5 -13h8" />;
+  if (name === 'Monitoring' || name === 'Health Check') return <path d="M-16 0h7l5 -13 7 26 5 -13h8" />;
   if (name === 'System Design') return <path d="M-6 -15H6V-6H-6ZM0 -6V1H-11V6M0 1H11V6M-16 6H-6V15H-16ZM6 6H16V15H6Z" />;
   if (name === 'Queue') return <path d="M-15 -5h7V5h-7ZM-4 -5h7V5h-7ZM7 -5h7V5H7Z" />;
-  if (name === 'Capacity') return <path d="M-15 8a15 15 0 0 1 30 0M0 8l8 -13" />;
+  if (name === 'Rate Limiting' || name === 'Capacity') return <path d="M-15 8a15 15 0 0 1 30 0M0 8l8 -13" />;
   if (name === 'Server') return <g transform="translate(0 9) scale(.15)"><Rack busy={false} /></g>;
   if (name === 'Database') return <g transform="translate(0 7) scale(.15)"><Database open={false} price="" /></g>;
   if (name === 'Browser') return (
@@ -106,7 +114,7 @@ export function Takeaways({ id, portrait, terms, targets, stagger = 0.12 }: {
         const ink = name === 'Response' || name === 'HTTP response' ? mint : name === 'Database' ? amber : cyan;
         const move = stagger * i;
         return (
-          <g key={name} data-bubble={pop ? name : undefined} transform={`translate(${origin.join(' ')})`} opacity={pop ? 0 : 1}>
+          <g key={name} data-bubble={pop ? name : undefined} data-slot={pop ? i : undefined} transform={`translate(${origin.join(' ')})`} opacity={pop ? 0 : 1}>
             {gather && (
               <animateTransform
                 attributeName="transform"

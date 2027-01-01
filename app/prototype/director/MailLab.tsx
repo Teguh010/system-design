@@ -1,6 +1,6 @@
 import { Reveal } from './Motion';
 import { PhoneFrame, amber, cyan, mint, white } from './Objects';
-import { checkout, queueTimes, savedAt, sentAt } from './orientation';
+import { checkout, queueTimes, savedAt, sentAt } from './emailOrientation';
 import { Server } from './OrientationMap';
 
 const red = '#ff948a';

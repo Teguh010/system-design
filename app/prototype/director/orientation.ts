@@ -1,254 +1,131 @@
-import type { Program, SoundCue } from './episode';
+import type { Program, SoundCue, Term } from './episode';
 
-export const chapters = [
-  'System Design Fundamentals', 'Scalability', 'Data Architecture',
-  'Asynchronous Architecture', 'Reliability & Fault Tolerance',
-  'Distributed Systems', 'Real-World System Design',
+export const parts = {
+  phone: 'Client', dns: 'DNS', cdn: 'CDN', lb: 'Load Balancer',
+  a: 'Server A', b: 'Server B', c: 'Server C', cache: 'Cache',
+  db: 'Primary', copy: 'Read Replica', queue: 'Queue', worker: 'Worker', pay: 'Payment Gateway',
+};
+export type Part = keyof typeof parts;
+
+// The same path and clock drive the travelling packet, arrival and sound.
+type Trip = [at: number, from: Part, to: Part, reply?: boolean];
+export const travel = 0.95;
+export const trips: Record<string, Trip[]> = {
+  '01.2': [[14,'phone','lb'],[15,'lb','a'],[16,'a','pay']],
+  '02.1': [[5,'phone','a'],[10,'a','phone',true]],
+  '03.1': [[7,'phone','dns'],[10,'dns','phone',true],[15,'phone','a']],
+  '04.1': [[.7,'a','db'],[10,'a','db'],[13,'db','a',true]],
+  '05.1': Array.from({length: 9}, (_,i) => [1 + i * .45,'phone','a']),
+  '05.2': [[.8,'phone','lb'],[1.8,'lb','b'],[4,'phone','lb'],[5,'lb','a'],[7.5,'phone','lb'],[8.5,'lb','c']],
+  '05.3': [[.3,'phone','lb'],[1.3,'lb','b'],[4.6,'phone','lb'],[5.6,'lb','a'],[6.6,'phone','lb'],[7.6,'lb','c']],
+  '06.1': [[.4,'a','db'],[1,'b','db'],[1.6,'c','db'],[2.2,'a','db'],[2.8,'b','db'],[3.4,'c','db']],
+  '06.2': [[3,'a','db'],[5.5,'db','copy',true],[8.8,'c','copy'],[10.4,'copy','c',true]],
+  '07.1': [[1,'phone','lb'],[2,'lb','a'],[3,'a','db'],[5,'db','a',true],[7,'a','cache',true],
+    [10.3,'a','cache'],[11.7,'cache','a',true]],
+  '08.1': [[6,'phone','cdn'],[10.2,'cdn','phone',true]],
+  '09.1': [[1,'a','lb',true],[2,'lb','phone',true],[7.5,'a','queue'],[12,'queue','worker',true]],
+  '10.1': [[1,'a','pay'],[10,'a','copy']],
+  '12.1': [[.3,'phone','dns'],[1.3,'dns','phone',true],[1.4,'phone','cdn'],[2.4,'cdn','phone',true],[3.5,'phone','lb'],
+    [4.5,'lb','a'],[4.8,'lb','b'],[5.1,'lb','c'],[6.2,'a','cache'],[7.3,'a','db'],[8.3,'db','copy',true],
+    [9.4,'a','queue'],[10.4,'queue','worker',true],[11.6,'a','pay'],[12.7,'pay','a',true]],
+  '12.3': [[5,'phone','a'],[9,'a','phone',true]],
+};
+export const shortTrips: Record<string, Trip[]> = {
+  '02.1': [[3,'phone','a'],[5.5,'a','phone',true]],
+  '12.1': [[1,'phone','lb'],[2,'lb','a'],[4,'phone','lb'],[5,'lb','b'],[7,'phone','lb'],[8,'lb','c']],
+};
+
+const titles: Record<string, string> = {
+  '01.1':'What is System Design?', '01.2':'Behind the storefront', '01.3':'One store, many parts',
+  '02.1':'One client, one server', '03.1':'Finding the server', '04.1':'Where orders live',
+  '05.1':'Flash sale', '05.2':'Sharing the load', '05.3':'Routing around a failure',
+  '06.1':'One busy database', '06.2':'Sharing the reads', '06.3':'Replication lag',
+  '07.1':'A faster second read', '07.2':'A price can go stale', '08.1':'A closer copy of the photo',
+  '09.1':'Send the email later', '10.1':'Replacing the primary', '10.2':'Waiting for payment',
+  '10.3':'Verifying a payment', '11.1':'Splitting the data', '11.2':'Limiting incoming traffic',
+  '11.3':'Spotting a slowdown', '11.4':'Splitting the application',
+  '12.1':'Vision Store', '12.2':'Five stages of growth', '12.3':'Opening the catalog',
+};
+export function boardTitle(id: string) { return titles[id]!; }
+
+function term(shot: string, at: number, name: string, meaning: string): Term {
+  return { shot, at, name, meaning, wideY: 603, tallY: 1100 };
+}
+const terms = [
+  term('01.1',3,'System Design','How the parts work together'),
+  term('02.1',7.5,'Client','Sends a request'), term('02.1',12.4,'Server','Handles the request'),
+  term('03.1',7,'DNS','Domain name → IP address'), term('04.1',8,'Database','Persistent data'),
+  term('05.1',10.4,'Replica','A copy of the same service'), term('05.2',3.7,'Load Balancer','Routes incoming requests'),
+  term('07.1',9.9,'Cache','A temporary copy'), term('08.1',7.7,'CDN','Content Delivery Network'),
+  term('09.1',8.7,'Queue','Jobs waiting to run'), term('09.1',13,'Worker','Processes queued jobs'),
+  term('10.1',11.3,'Failover','Switch to a standby'),
+  term('10.2',11,'Timeout','A limit on waiting'), term('10.3',6.6,'Webhook','Automatic event notification'),
+  term('11.1',11.2,'Sharding','Split data across databases'),
+  term('11.2',8,'Rate Limiting','Requests per time window'),
+  term('11.3',8,'Monitoring','Track system health'),
+  term('11.4',9,'Microservices','Independent services'),
 ];
 
-export const nodes = ['phone', 'hub', 'catalog', 'orders', 'stock', 'payments', 'queue', 'email'] as const;
-export type Part = typeof nodes[number];
-export const links = {
-  entry: ['phone', 'hub'], read: ['hub', 'catalog'], buy: ['hub', 'orders'],
-  lookup: ['catalog', 'stock'], reserve: ['orders', 'stock'], pay: ['orders', 'payments'],
-  enqueue: ['orders', 'queue'], notify: ['queue', 'email'],
-} as const;
-export type Link = keyof typeof links;
-type Step = [at: number, caption: string, link?: Link, direction?: 'back' | 'failed'];
-export const trip = .82;
-
-// A step controls the annotation, packet, destination pulse and audio on one clock.
-export const lessons: Record<string, Step[]> = {
-  '01.3': [[10, 'Design goal · Millions of users']],
-  '01.8': [
-    [1, 'One order', 'entry'], [3, 'Orders', 'buy'], [5, 'Check stock', 'reserve'],
-    [7, 'Order recorded', 'reserve', 'back'], [8.1, '', 'buy', 'back'], [9, 'Order #101', 'entry', 'back'],
-  ],
-  '03.12': [[2, 'Order #101', 'enqueue'], [5, 'Email job', 'notify'], [7, 'Orders → Queue → Email']],
-  '04.1': [
-    [5.5, 'View Catalog', 'entry'], [6.5, '', 'read'], [8, 'Read the price', 'lookup'],
-    [9.5, 'Vision One   ·   $100', 'lookup', 'back'], [10.5, '', 'read', 'back'], [11.5, '', 'entry', 'back'],
-  ],
-  '04.2': [
-    [1.5, 'Flash sale   ·   Traffic surge', 'entry'], [3, '', 'read'],
-    [4, '', 'entry'], [4.5, '', 'entry'], [5, '', 'entry'],
-    [6.3, 'One bigger server?'], [9.1, 'Or share the load?', 'read'],
-  ],
-  '04.3': [
-    [1, 'Two buyers   ·   One size', 'buy'], [3.2, 'Andi   →   EU 42', 'reserve'],
-    [5.4, 'Alex   →   EU 42', 'reserve'], [8, '1 pair   ·   Who gets it?'],
-  ],
-  '04.4': [
-    [.6, 'Order saved', 'buy', 'back'], [2, 'Confirmed', 'entry', 'back'],
-    [4.5, 'Send email later', 'enqueue'], [9.4, 'Email sent', 'notify'],
-  ],
-  '04.5': [
-    [.8, 'Place Order', 'buy'], [2.7, 'Order saved', 'buy', 'back'],
-    [4, 'Connection lost', 'entry', 'failed'], [7, 'Retry   ·   Same order?', 'entry'], [8.3, '', 'buy'],
-  ],
-  '04.6': [
-    [1, 'Reserve one pair', 'reserve'], [3.4, 'Stock on hold', 'pay'],
-    [5.5, 'Payment failed', 'pay', 'back'], [8.7, 'Release the hold', 'reserve'],
-  ],
-  '04.7': [[2.8, 'Chat'], [4.5, 'Video Streaming'], [6.1, 'Payments'], [8.4, 'Final project   ·   Vision Store at Scale']],
+const cues: Record<string, SoundCue[]> = {
+  '01.1': [[.3,'asset'],[8,'typing'],[10,'slot'],[12,'slot']],
+  '01.2': [[4.8,'tap'],[7,'received'],[11,'asset']],
+  '01.3': [[1,'typing'],[5,'pair'],[10,'pair']],
+  '02.1': [[.4,'asset'],[4.8,'tap'],[9,'asset']],
+  '03.1': [[1,'typing'],[6,'asset'],[11,'typing']],
+  '04.1': [[.3,'asset'],[1.7,'write'],[2.3,'pressure'],[5,'asset'],[11,'read']],
+  '05.1': [[3,'meter',2],[6.5,'asset'],[8,'asset']],
+  '05.2': [[.3,'asset']], '05.3': [[2.8,'pressure'],[4,'slot']],
+  '06.1': [[1,'meter',3.6],[5,'pressure']], '06.2': [[1.6,'asset'],[4,'write'],[6.5,'write']],
+  '06.3': [[2,'write'],[5,'pressure'],[8,'pair'],[9,'write'],[13,'slot'],[16,'write']],
+  '07.1': [[6.6,'asset'],[8,'write']], '07.2': [[.5,'read'],[5.3,'write'],[8,'pressure']],
+  '08.1': [[.4,'asset'],[4.6,'asset'],[11.2,'received']],
+  '09.1': [[3,'received'],[6.4,'asset'],[8.5,'write'],[11.4,'asset'],[14,'send'],[15.5,'received']],
+  '10.1': [[.4,'asset'],[5,'pressure'],[8.4,'asset']],
+  '10.2': [[1,'send'],[2.3,'hit'],[5,'meter',5],[10,'pressure'],[14.6,'send'],[16,'hit'],[17.5,'reply'],[18.9,'received']],
+  '10.3': [[1,'send'],[2.4,'hit'],[8,'send'],[9.4,'pressure'],[12,'typing'],[14.4,'received']],
+  '11.1': [[.5,'meter',2],[6.8,'asset'],[7.6,'asset'],[8.4,'asset'],[10,'write']],
+  '11.2': [[.4,'meter',3],[3.9,'hit'],[4.7,'hit'],[5.5,'hit'],[6.5,'pressure']],
+  '11.3': [[.6,'meter',5],[5.6,'pressure'],[7,'typing']],
+  '11.4': [[.6,'asset'],[5,'asset'],[6,'asset'],[7,'asset'],[12.5,'typing']],
+  '12.1': [[.1,'asset']], '12.2': [[7.6,'asset'],[9.6,'asset'],[11.4,'asset'],[13.5,'asset'],[15.8,'asset']],
+  '12.3': [[4.7,'tap'],[10,'received']],
 };
-
-function mapSounds(steps: Step[]): SoundCue[] {
-  const cues: SoundCue[] = [[.1, 'typing']];
-  for (const [at, , path, direction] of steps) {
-    if (!path) cues.push([at, 'slot']);
-    else {
-      cues.push([at, direction ? 'reply' : 'send']);
-      cues.push([at + trip, direction === 'failed' ? 'pressure' : direction ? 'received' : 'hit']);
-    }
+function soundtrack(id: string, events: SoundCue[], paths = trips[id] ?? []): SoundCue[] {
+  const sounds = [...events];
+  for (const [at,,,reply] of paths) {
+    sounds.push([at,reply ? 'reply' : 'packet'],[at + travel,'hit']);
   }
-  return cues;
+  return sounds.sort((a,b) => a[0] - b[0]);
 }
-
-// Both runs use the same clock and work. Only the point at which we reply changes.
-export const checkout = { start: .6, save: 1, email: 4 };
-export const savedAt = checkout.start + checkout.save;
-export const sentAt = savedAt + checkout.email;
-export const queueTimes = (short: boolean) => short
-  ? { add: 2.1, take: 4.4, resume: 2.8 }
-  : { add: 5.5, take: 10, resume: 7.5 };
-export const catalogPreview = { focus: 11, button: 1.7, request: 11.5, response: 14 };
-export const clicks = { andi: 3, flight: 1.1 };
-export const tour = { catalog: 7.5, size: 9, cart: 10.5, payment: 13.5 };
-export const mapAt = (i: number) => i === 0 ? .25 : i === 1 ? 2.4 : 3.8 + i * .77;
-
-function mailSounds(short: boolean): Record<string, SoundCue[]> {
-  const { add, take, resume } = queueTimes(short);
-  const run: SoundCue[] = [[checkout.start, 'tap'], [savedAt, 'write'], [savedAt, 'meter', checkout.email], [sentAt, 'received']];
-  return {
-    '03.1': [[.1, 'asset'], [short ? .6 : 4, 'typing'], [short ? 3.5 : 7, 'typing']],
-    '03.3': run, '03.7': [...run, [savedAt, 'received']],
-    '03.5': [[.1, 'asset'], [add, 'send'], [add + .9, 'slot'], [take, 'packet'], [take + .9, 'hit']],
-    '03.9': [[.1, 'asset'], [short ? .8 : 3, 'pressure']],
-    '03.10': [[.7, 'send'], [1.6, 'slot'], [1.6, 'received'], [resume, 'packet'], [resume + .9, 'hit'], [resume + .9 + checkout.email, 'received']],
-    '03.11': [[.1, 'typing'], [short ? 2.2 : 4.5, 'slot'], [short ? 4 : 7, 'pressure']],
-  };
-}
-
-// Each row appears on the spoken phrase. The last row names the design decision.
-type Point = [phrase: string, at: number, label: string, detail: string];
-export const conclusions: Record<string, { question: string; rows: Point[] }> = {
-  '02.12': {
-    question: 'Who checks the stock?',
-    rows: [
-      ['Client', 9.5, 'Client', 'Request one pair'],
-      ['Server', 13.5, 'Server', 'Check and reserve stock'],
-      ['Di sini', 21, 'System Design', 'Assign responsibilities'],
-    ],
-  },
-  '03.13': {
-    question: 'What does Andi wait for?',
-    rows: [
-      ['Ternyata', 2.5, 'Order saved', 'Confirm before email'],
-      ['Dari lima', 7, 'Time to confirm', '5 s → about 1 s'],
-      ['Memilih', 11.5, 'System Design', 'Decide what can wait'],
-    ],
-  },
-  '04.8': {
-    question: 'What does the store need?',
-    rows: [
-      ['Saat promo', 2.4, 'Flash sale', 'Handle more traffic'],
-      ['Saat koneksi', 6, 'Retry', 'Avoid duplicate orders'],
-      ['Di System Design', 10, 'System Design', 'Start with the need'],
-    ],
-  },
-  '05.7': {
-    question: 'What can one button prevent?',
-    rows: [
-      ['tombol di HP', 1, 'One phone', 'Prevent a second tap'],
-      ['Tapi tombol', 5.7, 'Two phones', 'Two requests can arrive'],
-      ['Di System Design', 10, 'System Design', 'Enforce the stock limit'],
-    ],
-  },
-};
-
-const closingBeats = Object.entries(conclusions);
-
 export const orientation: Program = {
+  cameraCuts: true,
   full: {
-    file: 'system-design/00-what-is-system-design.md', title: 'What is System Design?', count: 54, seconds: 775,
-    pauses: { '01.4': 1, '01.7': 2, '03.2': 3, '03.9': 3, '05.3': 3, '06.1': 2 },
+    file: 'system-design/00-what-is-system-design.md', title: 'What is System Design?', count: 26, seconds: 390,
     marks: {
-      ...Object.fromEntries(closingBeats.map(([id, { rows }]) =>
-        [id, rows.map(([phrase, at]): [string, number] => [phrase, at])])),
-      '01.1': [['Nah,', 5], ['satu studi kasus', 10]],
-      '01.2': [['Vision Store', 5], ['lihat katalog', tour.catalog], ['pilih ukuran', tour.size], ['masukin', tour.cart], ['sampai', tour.payment]],
-      '01.3': [['Kita mulai', 6.5], ['supaya', 10]],
-      '01.4': [['sebenarnya', 4.3]],
-      '01.5': [['Kita mulai', 4.3], ['kemudian', 7.7], ['dan bagaimana', 11]],
-      '01.6': [['Biar Andi', 4.5], ['kita tampilin', 7.5], ['Kita juga', 10.7]],
-      '01.7': [['nomor pesanan', 1], ['tapi ngirim', 3.6], ['Kalau kalian', 7], ['kapan kalian', 9.5], ['Langsung', 13]],
-      '01.8': [['Di System Design', 6], ['Tapi sebelumnya', 11]],
-      '02.1': [['client', 5], ['Coba lihat', 8], ['Vision One', 11], ['ukuran', 12]],
-      '02.2': [['Di server', 3], ['ngecek', 11]],
-      '02.3': [['database', 9], ['Nah, kalau', 10.2], ['yaitu ukuran', 15], ['ternyata', 17.6]],
-      '02.4': [['Place Order', 1.5], ['ngirim', 4], ['Kita berhenti', 7.5]],
-      '02.5': [['POST', 3.7], ['/orders', 4.5], ['Lihat di bawahnya', 9.5], ['kode sepatu', 11], ['ukurannya', 12.5], ['jumlah', 13.5]],
-      '02.6': [['angka satu di bagian', 1], ['Ini artinya', 3.5], ['Sekarang lihat', 7], ['Nah, yang ini', 10], ['Kenapa angka', 14]],
-      '02.7': [['di HP-nya', 3], ['Alex', 10], ['Coba bandingin', 13]],
-      '02.8': [['Tapi di HP', 2.6], ['Kalau server', 6], ['dua orang', 9.5], ['Makanya', 13], ['Kalau habis', 16.5]],
-      '02.9': [['Begitu pesanan', 5], ['database', 8.8], ['Masih ada', 9.5], ['stoknya jadi nol', 13], ['Di bawahnya', 15], ['nomor seratus', 16.5]],
-      '02.10': [['ngirim', 3], ['response', 7.1], ['Nah,', 8.3]],
-      '02.11': [['dengan yang', 3], ['Sama, kan?', 5.3], ['Kalau', 6.3]],
-      '03.1': [['nyimpen', 4], ['ngirim', 7], ['Ini angka', 11]],
-      '03.2': [['setelah email', 3], ['Jadi,', 5]],
-      '03.3': [['Pesanannya', savedAt], ['tapi emailnya', 3.6], ['Nah,', sentAt]],
-      '03.4': [['Di detik', 1.4], ['Kenapa', 7.3]],
-      '03.5': [['Begitu', 2.5], ['tugas kirim', 5.5], ['Di sebelah kanan', 9.1], ['worker', 14.5]],
-      '03.6': [['server bisa', 3], ['Sementara', 6.2]],
-      '03.7': [['Nah,', savedAt], ['Lihat', 3.4], ['Baru sekarang', sentAt]],
-      '03.8': [['Dari lima', 2.2], ['Emailnya sendiri', 7], ['Di simulasi', 10.5]],
-      '03.9': [['saya matiin', 3], ['apa yang', 5.3]],
-      '03.10': [['Nomornya', 1.6], ['Kalau kita', 3], ['saya nyalain', 7.5], ['emailnya dikirim', 12]],
-      '03.11': [['Coba perhatiin', 4.5], ['Makin lama', 7]],
-      '03.12': [['Ikuti jalur', 3], ['antrean', 5], ['Jalur ini', 7]],
-      '04.1': [['Di bab', 4.2], ['Waktu saya', 7.6]],
-      '04.2': [['Gimana sistem', 2.4], ['server yang', 6.3], ['atau lebih', 9.1]],
-      '04.3': [['Misalnya', 5.4]], '04.4': [['pekerjaan', 4.5], ['kalau pengirimannya', 10]],
-      '04.5': [['koneksinya', 4], ['Kita akan', 7]],
-      '04.6': [['pembayarannya gagal', 5.5], ['ngabarin', 8.7]],
-      '04.7': [['aplikasi chat', 2.8], ['layanan video', 4.5], ['sistem pembayaran', 6.1], ['Buat proyek', 8.4]],
-      '05.1': [['Lihat di tengah', 4], ['stoknya', 7.5], ['Andi dan Alex', 10]], '05.2': [['pencet', 3], ['Sekarang', 7]],
-      '05.3': [['HP Alex', 3.4], ['berapa request', 5.7]],
-      '05.4': [['Satu dari Andi', .8], ['satu dari Alex', 2.5], ['Coba perhatiin', 4.5]],
-      '05.5': [['Di server', 5], ['stoknya', 10.8]], '05.6': [['Waktu giliran Alex', 3.6], ['Di HP Alex', 6]],
-      '06.2': [['Sekarang kita', 3.5]], '06.3': [['Ingat waktu', 3], ['tapi', 7.5]], '06.4': [['Saya pilih', 3.8], ['Konsekuensinya', 8]],
-      '07.1': [['Kita udah', 3.8], ['Tapi sebelum', 8], ['Andi buka katalog', catalogPreview.focus]],
-      '07.2': [['View Catalog', catalogPreview.button], ['Begitu Andi', 3.3], ['Di episode', 8.5],
-        ['request', catalogPreview.request], ['response', catalogPreview.response]],
+      '01.2': [['Kita buka',4.8],['Tapi di',10.8]], '01.3': [['Merancang',5]],
+      '02.1': [['Aplikasi',3],['Program',8.5],['Di awal',13.5]],
+      '03.1': [['Untuk',3.5],['Mirip',11.5]], '04.1': [['Jadi',6.5]],
+      '05.1': [['Satu server',3],['Kita jalankan',6.3]], '05.3': [['request baru',4.5]],
+      '06.2': [['Kita tulis',2.8],['lalu salin',5.5],['Sebagian',8.3]],
+      '06.3': [['Di database',1.8],['Proses',6],['Jadi waktu',9.5],['kita cek',13]],
+      '07.1': [['Supaya',3.4],['kita simpan',6.6]], '07.2': [['Misalnya',4.8]],
+      '08.1': [['Supaya',2.6],['Ini jaringan',10.2]], '09.1': [['Pembeli',3],['Server',6.4],['Program',11.4]],
+      '10.1': [['Kalau database',4.8],['salah satu',7]], '10.2': [['Kalau responsnya',5],['Habis itu',14.6]],
+      '10.3': [['Orang iseng',8],['jadi server',11.6]], '11.1': [['Satu database',4.6],['jadi datanya',7]],
+      '11.2': [['jumlah request',4]], '11.3': [['supaya tim',4]], '11.4': [['aplikasinya',5],['Ini pilihan',11.8]],
+      '12.2': [['Kita mulai',7.6],['lalu promo',9.6],['pesanan mulai',11.4],['saat ada',13.5],['dan akhirnya',15.8]],
+      '12.3': [['Waktu katalog',3.7],['request',5],['response',9]],
     },
   },
   short: {
-    file: 'system-design/00-peta-kelas.md', title: 'Haruskah pembeli menunggu email?', count: 8, seconds: 60,
-    pauses: { '03.1': 2 },
-    marks: {
-      '01.2': [['Ngirim emailnya', 3.5]], '01.3': [['Pesanannya', savedAt], ['lima detik', sentAt]],
-      '02.1': [['ke antrean', 2.6], ['Program lain', 4]], '02.2': [['Nah,', savedAt], ['Emailnya', 4.5]],
-      '03.2': [['Tugasnya', 1.6], ['programnya', 4]], '03.3': [['Konfirmasi', 2.2], ['Antreannya', 4]],
-    },
+    file: 'system-design/00-peta-kelas.md', title: 'Saat satu server kewalahan', count: 5, seconds: 57,
+    marks: {'01.1': [['Server',5.5]], '01.2': [['Kita jalankan',6.3]], '01.4': [['request baru',4.5]]},
   },
-  directions: {
-    '02.12': 'Tatap kamera. Tunjuk tugas client, lalu tugas server.',
-    '03.13': 'Tunjuk selisih waktu. Tatap kamera saat menyimpulkan.',
-    '04.8': 'Tunjuk dua kebutuhan toko. Tatap kamera saat menyimpulkan.',
-    '05.7': 'Bandingkan satu HP dan dua HP. Tatap kamera saat menjelaskan aturan stok.',
-    '01.2': 'Tunjuk HP. Ikuti katalog, ukuran, keranjang, lalu pembayaran.',
-    '01.3': 'Ikuti diagram dari HP ke bagian lain saat peta terbentuk.',
-    '01.7': 'Tunjuk waktu kirim email. Tatap kamera saat memberi pilihan.',
-    '02.4': 'Tunjuk Place Order, lalu ikuti paket sampai berhenti.',
-    '02.5': 'Tunjuk POST dan /orders, lalu baca tiap data yang muncul.',
-    '02.8': 'Bandingkan stok di database dan HP. Tunjuk dua kemungkinan hasil.',
-    '02.9': 'Kembali ke pesanan awal. Ikuti request, lalu tunjuk stok di database.',
-    '03.9': 'Tunjuk worker yang berhenti. Beri waktu untuk menebak.',
-    '05.2': 'Tunjuk tombol Andi setelah satu ketukan.',
-    '05.4': 'Hitung request dari Andi dan Alex satu per satu.',
-    '06.1': 'Tatap kamera. Tunggu jawaban sebelum lanjut.',
+  terms,
+  sounds: Object.fromEntries(Object.entries(cues).map(([id, events]) => [id, soundtrack(id, events)])),
+  shortSounds: {
+    '02.1': soundtrack('02.1', [[.4,'asset'],[2.8,'tap']], shortTrips['02.1']),
+    '05.1': soundtrack('05.1', cues['05.1']!), '05.2': soundtrack('05.2', cues['05.2']!),
+    '05.3': soundtrack('05.3', cues['05.3']!), '12.1': soundtrack('12.1', [], shortTrips['12.1']),
   },
-  terms: [
-    { shot: '01.1', name: 'System Design', meaning: 'Merancang cara kerja sistem', at: 3.6, wideY: 314, tallY: 480 },
-    { shot: '03.5', name: 'Queue', meaning: 'Antrean tugas', at: 8, wideY: 208, tallY: 287 },
-  ],
-  sounds: {
-    ...Object.fromEntries(closingBeats.map(([id, { rows }]) =>
-      [id, [[.1, 'typing'], ...rows.map(([, at], i): SoundCue => [at, i === 2 ? 'received' : 'slot'])]])),
-    ...Object.fromEntries(Object.entries(lessons).map(([id, steps]) => [id, mapSounds(steps)])),
-    ...mailSounds(false),
-    '01.1': [[.1, 'typing'], [10, 'asset']],
-    '01.2': [[.2, 'asset'], [5, 'typing'], [tour.catalog, 'slot'], [tour.size, 'tap'], [tour.cart, 'slot'], [tour.payment, 'tap']],
-    '01.3': [...mapSounds(lessons['01.3']!), ...nodes.map((_, i): SoundCue => [mapAt(i), 'asset'])],
-    '01.4': [[4.3, 'typing']],
-    '01.5': [[.1, 'typing'], [4.3, 'asset'], [7.7, 'slot'], [11, 'slot']],
-    '01.6': [[4.5, 'typing'], [7.5, 'asset'], [10.7, 'asset']],
-    '01.7': [[1, 'slot'], [3.6, 'slot'], [9.5, 'typing']],
-    '02.1': [[.2, 'asset'], [5, 'typing'], [11, 'typing'], [12, 'slot']], '02.2': [[.5, 'asset'], [3, 'server']],
-    '02.3': [[.4, 'asset'], [9, 'typing'], [15, 'slot'], [17.6, 'read']],
-    '02.4': [[1.5, 'tap'], [4, 'send'], [7.5, 'slot']],
-    '02.5': [[.1, 'asset'], [3.7, 'typing'], [4.5, 'typing'], [11, 'slot'], [12.5, 'slot'], [13.5, 'slot']],
-    '02.6': [[1, 'slot'], [7, 'read'], [14, 'typing']],
-    '02.7': [[.2, 'asset'], [3, 'slot'], [10, 'send'], [11, 'write'], [13, 'slot']],
-    '02.8': [[.1, 'read'], [2.6, 'slot'], [6, 'typing'], [9.5, 'pressure'], [13, 'send'], [14, 'read'], [15.5, 'reply'], [16.5, 'received']],
-    '02.9': [[.1, 'asset'], [5, 'send'], [6, 'server'], [7.7, 'send'], [8.8, 'read'], [13, 'write'], [16.5, 'write']],
-    '02.10': [[.1, 'reply'], [1.2, 'hit'], [3, 'reply'], [7.1, 'typing'], [8.3, 'received']],
-    '02.11': [[.3, 'slot'], [3, 'slot'], [6.3, 'tap']],
-    '03.2': [[.2, 'asset'], [3, 'slot']], '03.4': [[1.4, 'slot'], [7.3, 'typing']],
-    '03.6': [[.2, 'asset'], [3, 'reply'], [6.2, 'send'], [7.1, 'hit'], [7.1 + checkout.email, 'received']],
-    '03.8': [[.1, 'meter', 1], [4.1, 'slot'], [10.5, 'typing']],
-    '05.1': [[.2, 'asset'], [7.5, 'typing'], [10, 'pair']],
-    '05.2': [[clicks.andi, 'tap'], [clicks.andi + .25, 'slot']],
-    '05.3': [[.2, 'slot'], [3.4, 'typing']],
-    '05.4': [[.8, 'send'], [1.9, 'hit'], [2.5, 'send'], [3.6, 'hit']],
-    '05.5': [[.2, 'asset'], [5, 'pair'], [6.1, 'read'], [10.8, 'slot']],
-    '05.6': [[1, 'write'], [2, 'received'], [3.6, 'read'], [6, 'pressure']],
-    '06.1': [[.1, 'asset']], '06.2': [[.1, 'typing'], [3.5, 'asset']],
-    '06.3': [[.1, 'typing'], [3, 'meter', 1.3], [7.5, 'slot']], '06.4': [[.1, 'typing'], [3.8, 'asset'], [8, 'slot']],
-    '07.1': [[.1, 'asset'], [catalogPreview.focus, 'slot']],
-    '07.2': [[.2, 'meter', 1.8], [1, 'asset'], [catalogPreview.button, 'typing'],
-      [catalogPreview.request, 'send'], [catalogPreview.response, 'reply']],
-  },
-  shortSounds: { ...mailSounds(true), '01.1': [[.1, 'typing'], [1, 'asset'], [2.1, 'asset']] },
 };

@@ -2,7 +2,7 @@ import { Ground, Rack } from '../Art';
 import { Splitter } from './Architecture';
 import { amber, cyan, Database, mint, Phone, PhoneFrame, Sneaker, white } from './Objects';
 import { Reveal } from './Motion';
-import { catalogPreview, chapters, lessons, links, mapAt, nodes, trip, type Part, type Link } from './orientation';
+import { catalogPreview, chapters, lessons, links, mapAt, nodes, trip, type Part, type Link } from './emailOrientation';
 
 type Point = [number, number];
 type Layout = Record<Part, Point>;

@@ -1,45 +1,27 @@
-# System Design · EP 00 · Haruskah pembeli menunggu email?
+# System Design · EP 00 · Saat satu server kewalahan
 
-**The Classroom · Versi singkat** · 01:00 · 3 scene · 8 beat · YouTube 16:9 Hybrid
+**The Classroom · Versi singkat** · 00:57 · 1 scene · 5 beat
 
-[Director](http://localhost:3000/prototype/director/sd-00/?cut=short) · [Silabus](../../kurikulum.md) · [Panduan produksi](../../../PLAN.md) · [Naskah lengkap](00-what-is-system-design.md)
+[Director](http://localhost:3000/prototype/director/sd-00/?cut=short) · [Naskah lengkap](00-what-is-system-design.md)
 
-Baca hanya kutipan. Jalankan dua simulasi untuk pesanan yang sama. Waktu simpan satu detik dan waktu kirim empat detik adalah ilustrasi. Waktu jaringan dan pencatatan tugas diabaikan. Nomor pesanan mengonfirmasi pencatatan pesanan, bukan keberhasilan pembayaran.
+## 01 · Saat satu server kewalahan · 00:00–00:57
 
-## 01 · Dua rancangan checkout · 00:00–00:22
+**01.1 · 00:00 · 12 detik** [02.1] [Visual] — Tunjuk HP, lalu ikuti request dan response.
 
-**01.1 · 00:00 · 7 detik** [01.1] [Instructor] — Tatap kamera. Tunjuk nomor pesanan dan email.
+> Di Vision Store, aplikasi di HP minta daftar sepatu. Server mengirim datanya balik. Waktu toko baru buka, satu server cukup.
 
-> Saya pesan sepatu di Vision Store. Apa saya harus nunggu email dulu buat lihat nomor pesanan?
+**01.2 · 00:12 · 14 detik** [05.1] [Visual] — Tunjuk request yang menumpuk dan dua server tambahan.
 
-**01.2 · 00:07 · 7 detik** [03.1] [Visual] — Tunjuk satu detik dan empat detik.
+> Begitu ada promo, pengunjungnya membeludak. Satu server mulai kewalahan. Kita jalankan beberapa salinan program toko yang sama. Tiap salinan ini disebut replica.
 
-> Anggap nyimpen pesanan butuh satu detik. Ngirim emailnya butuh empat detik.
+**01.3 · 00:26 · 11 detik** [05.2] [Visual] — Ikuti tiga request lewat load balancer.
 
-**01.3 · 00:14 · 8 detik** [03.3] [Visual] — Ikuti dua baris sampai detik kelima.
+> Yang membagi request ke tiga server ini namanya load balancer. Mirip petugas antrean yang mengarahkan pembeli ke kasir yang tersedia.
 
-> Lihat HP-nya. Pesanannya udah masuk, tapi masih nunggu email. Baru setelah lima detik, nomornya muncul.
+**01.4 · 00:37 · 9 detik** [05.3] [Visual] — Sorot server yang mati dan jalur penggantinya.
 
-## 02 · Ubah urutannya · 00:22–00:38
+> Begitu load balancer mendeteksi salah satu server mati, request baru diarahkan ke server yang masih hidup.
 
-**02.1 · 00:22 · 8 detik** [03.5] [Visual] — Tunjuk kartu tugas saat masuk Queue.
+**01.5 · 00:46 · 11 detik** [12.1] [Hybrid] — Tunjuk pembagian beban ke tiga server.
 
-> Sekarang server masukin tugas kirim email ke antrean. Program lain yang ngambil tugas itu dan ngirim emailnya.
-
-**02.2 · 00:30 · 8 detik** [03.7] [Visual] — Tunjuk nomor di HP sebelum email selesai.
-
-> Lihat lagi HP-nya. Nah, baru satu detik, nomornya udah muncul. Emailnya masih diproses.
-
-## 03 · Giliran kalian · 00:38–01:00
-
-**03.1 · 00:38 · 7 detik** [03.9] [Hybrid] — Beri dua detik untuk menebak.
-
-> Kalau program pengirim emailnya berhenti, apa pembeli masih dapat nomor pesanan?
-
-**03.2 · 00:45 · 8 detik** [03.10] [Visual] — Tunjuk nomor di HP dan antrean.
-
-> Iya, lihat nomornya. Tugasnya masih di antrean. Begitu programnya jalan lagi, emailnya dikirim.
-
-**03.3 · 00:53 · 7 detik** [03.11] [Hybrid] — Bandingkan waktu tunggu dan tanggung jawab baru.
-
-> Ini keputusan System Design. Konfirmasi dulu, email menyusul. Antreannya tetap perlu kita pantau.
+> Jadi, kita bisa nambah server untuk berbagi beban. Load balancer yang mengarahkan tiap request ke server yang siap melayani.
