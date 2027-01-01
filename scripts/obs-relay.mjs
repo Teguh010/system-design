@@ -1,6 +1,7 @@
 // Local timeline relay. OBS and the presenter run in separate browser processes.
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
+import './takes-server.mjs';
 
 const rooms = new Map();
 const server = createServer(async (req, res) => {

@@ -44,7 +44,8 @@ The 12-second reload sequence needs its full duration for the updated price to r
 1. Choose 16:9 or 9:16 and click **Buka layar OBS**. Allow the popup and capture its content area in OBS.
    Keep the output window open and unminimized. Focus the presenter window for keyboard controls.
 2. Press Space to start or pause. Manual mode holds the last frame of each beat until Space or →.
-   Use ← / → to change beats and R to restart the current beat. **Otomatis** advances on the script timer.
+   Selecting a beat with ← / → or the timeline, or resetting it with R, pauses at 00:00.
+   Click **Mulai** or press Space to play. **Otomatis** advances on the script timer during playback.
 3. For a single window, H hides the presenter controls. Press Esc to restore them.
 
 The popup mirrors the presenter via a session-specific BroadcastChannel. Reopen the output from
@@ -65,12 +66,18 @@ For recording controls, enable the authenticated OBS WebSocket server and choose
 encoder that supports pausing. Open **Recording Mode** in Director, enter the port and password from
 **Tools → WebSocket Server Settings → Show Connect Info**, and connect.
 
-Read the full beat first. Press Space to start recording and play the animation. Press Space again
-when you finish speaking. Director waits for OBS to confirm the pause before showing the next beat.
-While paused, select a beat on the timeline, use ← / → to navigate or press R to reset the selected
-beat. Space continues the same file. **Stop** saves the recording. **Take Baru** saves the current
-take and prepares Scene 01 for a new file on the next Space press. The OBS connection stays open
-when you leave Recording Mode on the same page. Use **Disconnect OBS** to close it.
+Each narration block (beat) gets its own file. Press Space to start, then Space again or
+**Stop Recording** to save. Use **Preview** to review the result. **Retake Beat** (R) resets
+only the selected beat and waits for Space. **Setujui & Lanjut** approves the chosen take
+and prepares the next beat at zero. **Export Episode** joins one approved take per beat in
+script order. Previous takes remain available if you change your selection.
+
+The local take service starts on port 3218 alongside the OBS relay. Set the OBS recording folder
+to `~/Movies` or start the relay with `OBS_RECORD_DIR="/path/to/recordings" npm run dev`.
+Keep automatic file splitting off and use the same H.264/AAC profile and track layout throughout.
+FFmpeg copies the streams into MP4 files. Takes, approvals and exports live in
+`recordings/<episode>-<full|short>-<wide|tall>-beats/`. OBS originals and older scene-level files stay in place.
+The OBS connection stays open when leaving Recording Mode on the same page.
 See [PLAN.md](PLAN.md#32-rekaman) for setup, camera cues and troubleshooting.
 
 ## How it works

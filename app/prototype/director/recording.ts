@@ -1,20 +1,19 @@
 import type { OBSWebSocket } from 'obs-websocket-js/json';
 import type { Timeline } from './episode';
 
-export type RecordingCommand = 'prepare' | 'play' | 'advance' | 'hold' | { beat: number };
+export type RecordingCommand = 'play' | 'resume' | 'hold' | { beat: number };
 
 export function recordingTimeline<T extends Timeline>(current: T, command: RecordingCommand, now: number): T {
   return {
     ...current,
     auto: false,
-    index: typeof command === 'object' ? command.beat : current.index + (command === 'advance' ? 1 : 0),
-    elapsed: command === 'hold' ? current.elapsed : 0,
-    since: command === 'play' ? now : null,
+    index: typeof command === 'object' ? command.beat : current.index,
+    elapsed: command === 'hold' || command === 'resume' ? current.elapsed : 0,
+    since: command === 'play' || command === 'resume' ? now : null,
   };
 }
 
 export type Recording = 'idle' | 'live' | 'paused';
-export type RecordingAction = 'toggle' | 'stop' | 'new';
 type Client = Pick<OBSWebSocket, 'call'>;
 
 export async function recordStatus(obs: Client): Promise<Recording> {
@@ -23,15 +22,16 @@ export async function recordStatus(obs: Client): Promise<Recording> {
 }
 
 // A stale UI must never turn a pause into a resume or start a second file.
-export async function stepRecording(obs: Client, expected: Recording, action: RecordingAction = 'toggle') {
+export async function stepRecording(obs: Client, expected: Recording, action: 'press' | 'stop' = 'press') {
   const before = await recordStatus(obs);
   if (before !== expected) return { status: before, changed: false };
-  const ending = action !== 'toggle';
-  if (ending && before === 'idle') return { status: before, changed: action === 'new' };
+  // End this beat's file before preparing any other beat.
+  const ending = action === 'stop' || before === 'live';
+  if (ending && before === 'idle') return { status: before, changed: false };
 
-  const toggle = { idle: 'StartRecord', paused: 'ResumeRecord', live: 'PauseRecord' } as const;
-  const result = await obs.call(ending ? 'StopRecord' : toggle[before]);
-  const target = ending ? 'idle' : before === 'live' ? 'paused' : 'live';
+  const result = ending ? await obs.call('StopRecord')
+    : await obs.call(before === 'paused' ? 'ResumeRecord' : 'StartRecord');
+  const target = ending ? 'idle' : 'live';
   // OBS can acknowledge a command before the encoder starts or stops.
   for (let i = 0; i < (ending ? 60 : 20); i++) {
     const status = await recordStatus(obs);

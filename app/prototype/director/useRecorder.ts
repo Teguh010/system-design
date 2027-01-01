@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { OBSWebSocket } from 'obs-websocket-js/json';
-import { recordStatus, stepRecording, type Recording, type RecordingAction, type RecordingCommand } from './recording';
+import type { Beat } from './episode';
+import { recordStatus, stepRecording, type Recording, type RecordingCommand } from './recording';
+import { useTakes } from './useTakes';
 
 async function withTimeout<T>(task: Promise<T>) {
   let timer: number | undefined;
@@ -13,18 +15,23 @@ async function withTimeout<T>(task: Promise<T>) {
   }
 }
 
-export function useRecorder(control: (command: RecordingCommand) => void, last: boolean) {
+export function useRecorder(control: (command: RecordingCommand) => void, beats: Beat[], index: number, project: string) {
   const [enabled, setEnabled] = useState(false);
   const [status, setStatus] = useState<Recording>();
-  const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [finished, setFinished] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const client = useRef<OBSWebSocket | null>(null);
   const locked = useRef(false);
-  const playingBeat = useRef(false);
+  const take = useRef<{ beat: string; index: number; ticket: string; save: typeof takes.save } | null>(null);
+  const takes = useTakes(project, enabled);
+  const beatId = beats[index]!.id;
   const live = status === 'live';
-  // The socket outlives Recording Mode. External events must not pause rehearsals.
+  const busy = waiting || !!takes.working;
+  const active = live || status === 'paused';
+  const owned = !!take.current;
+  const canRecord = !!status && !busy && !finished && !takes.pending && (!active || owned);
   const activeControl = useRef<typeof control | null>(null);
   useEffect(() => {
     activeControl.current = enabled ? control : null;
@@ -32,13 +39,13 @@ export function useRecorder(control: (command: RecordingCommand) => void, last: 
 
   function lock(value: boolean) {
     locked.current = value;
-    setBusy(value);
+    setWaiting(value);
   }
 
   function disconnect(message = '') {
     const obs = client.current;
     client.current = null;
-    playingBeat.current = false;
+    take.current = null;
     void obs?.disconnect();
     setStatus(undefined);
     setError(message);
@@ -54,19 +61,35 @@ export function useRecorder(control: (command: RecordingCommand) => void, last: 
   }, []);
 
   function toggle() {
-    if (locked.current || (enabled && live)) return;
-    if (!enabled) control('prepare');
+    if (busy || (enabled && active && owned)) return;
+    if (!enabled) control({ beat: index });
     setEnabled(!enabled);
     setFinished(false);
     setNotice('');
   }
 
   function navigate(beat: number) {
-    if (!enabled || locked.current || live) return;
-    playingBeat.current = false;
+    if (!enabled || locked.current || busy || active || !beats[beat]) return;
     setFinished(false);
     setNotice('');
     control({ beat });
+  }
+
+  async function saved(file: string | undefined, retake: boolean) {
+    const completed = take.current;
+    take.current = null;
+    setStatus('idle');
+    // StopRecord is asynchronous. Use the start captured when this take was armed.
+    activeControl.current?.(retake && completed ? { beat: completed.index } : 'hold');
+    if (!completed) return;
+    setFinished(!retake);
+    if (!file) {
+      setError('OBS berhenti tanpa mengirim nama file. Cek folder rekaman asli.');
+      return;
+    }
+    const ok = await completed.save({ beat: completed.beat, ticket: completed.ticket, file });
+    setNotice(ok ? 'Beat ' + completed.beat + (retake ? ' · Siap rekam ulang. Tekan Spasi.' : ' tersimpan · Pilih Preview, Retake, atau Setujui.')
+      : 'File asli di OBS · ' + file);
   }
 
   async function connect(port: number, password: string) {
@@ -85,22 +108,18 @@ export function useRecorder(control: (command: RecordingCommand) => void, last: 
       if (client.current !== obs) return;
       setStatus(state);
       lock(false);
-      const lost = () => {
+      obs.on('ConnectionClosed', () => {
         if (client.current !== obs) return;
         activeControl.current?.('hold');
         disconnect('Koneksi terputus. Cek rekaman di OBS sebelum lanjut.');
-      };
-      obs.on('ConnectionClosed', lost);
-      // Also reflect changes made with OBS hotkeys, without skipping any beats.
-      obs.on('RecordStateChanged', ({ outputState }) => {
+      });
+      obs.on('RecordStateChanged', async ({ outputState, outputPath }) => {
         if (client.current !== obs || locked.current) return;
         if (outputState === 'OBS_WEBSOCKET_OUTPUT_STOPPED') {
-          playingBeat.current = false;
-          activeControl.current?.('hold');
-          setStatus('idle');
-          setFinished(false);
+          lock(true);
+          try { await saved(outputPath?.split(/[\\/]/).pop(), false); }
+          finally { if (obs === client.current) lock(false); }
         } else if (outputState === 'OBS_WEBSOCKET_OUTPUT_PAUSED') {
-          playingBeat.current = false;
           activeControl.current?.('hold');
           setStatus('paused');
         } else if (outputState === 'OBS_WEBSOCKET_OUTPUT_STARTED' || outputState === 'OBS_WEBSOCKET_OUTPUT_RESUMED') {
@@ -117,35 +136,33 @@ export function useRecorder(control: (command: RecordingCommand) => void, last: 
     }
   }
 
-  async function perform(action: RecordingAction) {
+  async function perform(command: 'press' | 'stop' | 'retake') {
     const obs = client.current;
-    if (!enabled || !obs || !status || locked.current || (finished && action === 'toggle')) return;
+    if (!enabled || !obs || !status || busy || locked.current || (active && !owned)) return;
+    if (command === 'press' && !canRecord) return;
+    if (status === 'idle' && command !== 'press') return;
+    const action = command === 'press' ? 'press' : 'stop';
     lock(true);
     setError('');
     setNotice('');
     try {
+      if (status === 'idle') {
+        const ticket = await takes.arm(beatId);
+        if (!ticket || obs !== client.current) return;
+        take.current = { beat: beatId, index, ticket, save: takes.save };
+      }
       const result = await withTimeout(stepRecording(obs, status, action));
       if (obs !== client.current) return;
       setStatus(result.status);
       if (!result.changed) {
-        playingBeat.current = false;
+        if (status === 'idle' || result.status === 'idle') take.current = null;
         control('hold');
         setFinished(false);
         setError('Status berubah di OBS. Cek indikator sebelum melanjutkan.');
-      } else if (action !== 'toggle') {
-        playingBeat.current = false;
-        setFinished(false);
-        control(action === 'new' ? { beat: 0 } : 'hold');
-        const saved = result.file ? 'Tersimpan · ' + result.file : status === 'idle' ? '' : 'Rekaman berhenti.';
-        setNotice(action === 'new' ? saved + ' Take baru siap · Spasi untuk mulai.' : saved);
-      } else if (result.status === 'live') {
-        playingBeat.current = true;
-        control('play');
+      } else if (result.status === 'idle') {
+        await saved(result.file, command === 'retake');
       } else {
-        // Attaching to an existing OBS recording must not skip the first beat.
-        control(playingBeat.current && !last ? 'advance' : 'hold');
-        setFinished(playingBeat.current && last);
-        playingBeat.current = false;
+        control(status === 'paused' ? 'resume' : 'play');
       }
     } catch {
       if (obs !== client.current) return;
@@ -153,15 +170,12 @@ export function useRecorder(control: (command: RecordingCommand) => void, last: 
         const current = await withTimeout(recordStatus(obs));
         if (obs !== client.current) return;
         setStatus(current);
-        if (current !== 'live') {
-          playingBeat.current = false;
-          control('hold');
-        }
-        if (current !== 'paused') setFinished(false);
-        setError(action !== 'toggle'
-          ? 'OBS belum mengonfirmasi penyimpanan. Cek rekaman di OBS. Beat belum berganti.'
+        if (current === 'idle') take.current = null;
+        if (current !== 'live') control('hold');
+        setError(action === 'stop' || status === 'live'
+          ? 'OBS belum mengonfirmasi penyimpanan. Cek file asli di OBS.'
           : current === 'live'
-          ? 'OBS masih merekam. Cek tombol Pause dan encoder rekaman di OBS.'
+          ? 'OBS masih merekam. Cek status rekaman di OBS.'
           : 'Perintah gagal. Cek OBS lalu coba lagi. Beat belum berganti.');
       } catch {
         if (obs !== client.current) return;
@@ -173,11 +187,13 @@ export function useRecorder(control: (command: RecordingCommand) => void, last: 
     }
   }
 
-  const label = busy ? 'Menunggu OBS…' : !status ? 'Hubungkan OBS' : live ? 'Jeda rekaman'
-    : finished ? 'Beat terakhir selesai' : status === 'idle' ? 'Mulai rekaman' : 'Lanjut rekaman';
+  const label = takes.working === 'save' ? 'Menyimpan take…' : busy ? 'Memproses…' : !status ? 'Hubungkan OBS'
+    : active && !owned ? 'Rekaman di luar Director' : live ? 'Simpan Beat ' + beatId
+    : finished ? 'Tinjau Beat ' + beatId : status === 'paused' ? 'Lanjut rekaman' : 'Rekam Beat ' + beatId;
   return {
-    enabled, status, live, busy, finished, error, notice, label, toggle, connect, navigate,
-    disconnect: () => { if (!locked.current && !live) disconnect(); },
-    press: () => perform('toggle'), stop: () => perform('stop'), newTake: () => perform('new'),
+    enabled, status, live, active, busy, owned, canRecord, finished, error, notice, label, toggle, connect, navigate, takes,
+    disconnect: () => { if (!busy && !active) disconnect(); },
+    press: () => perform('press'), stop: () => perform('stop'),
+    retake: () => active ? perform('retake') : navigate(index),
   };
 }

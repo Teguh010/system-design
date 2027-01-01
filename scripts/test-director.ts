@@ -8,6 +8,7 @@ import { internet, migration } from '../app/prototype/director/internet.ts';
 import { products } from '../app/prototype/director/products.ts';
 import { boardTitle, orientation } from '../app/prototype/director/orientation.ts';
 import { phrasesFor } from '../app/prototype/director/narration.ts';
+import { approvedFiles } from './beat-takes.mjs';
 
 const script = readFileSync(new URL('../docs/episodes/01-kamu-klik-website.md', import.meta.url), 'utf8');
 const beats = parseEpisode(script);
@@ -109,13 +110,13 @@ test('the short uses the pilot visuals in its own sequence with time for the res
 });
 
 test('Recording Mode waits for Space even after the animation ends, then holds the next beat at zero', () => {
-  const ready = recordingTimeline({ ...initial, auto: true, since: 123, elapsed: 3 }, 'prepare', 400);
+  const ready = recordingTimeline({ ...initial, auto: true, since: 123, elapsed: 3 }, { beat: 0 }, 400);
   assert.deepEqual(ready, initial);
   const live = recordingTimeline(ready, 'play', 1000);
   const end = position(beats, live, 60000);
   assert.equal(end.index, 0);
   assert.equal(end.ended, true);
-  const next = recordingTimeline(live, 'advance', 61000);
+  const next = recordingTimeline(live, { beat: 1 }, 61000);
   assert.deepEqual(next, { ...initial, index: 1 });
   assert.equal(position(beats, next, 180000).elapsed, 0);
   assert.equal(position(beats, recordingTimeline(next, 'play', 180000), 181000).elapsed, 1);
@@ -130,15 +131,18 @@ test('Recording Mode confirms OBS state, never toggles blindly or opens a second
       if (command === 'GetRecordStatus') return { outputActive: active, outputPaused: paused };
       commands.push(command);
       if (command === 'StartRecord') active = true;
-      paused = command === 'PauseRecord';
+      if (command === 'StopRecord') active = false;
+      paused = false;
     },
   } as Parameters<typeof stepRecording>[0];
   assert.deepEqual(await stepRecording(obs, 'idle'), { status: 'live', changed: true });
-  assert.deepEqual(await stepRecording(obs, 'live'), { status: 'paused', changed: true });
+  assert.deepEqual(await stepRecording(obs, 'live'), { status: 'idle', changed: true });
+  assert.deepEqual(await stepRecording(obs, 'idle'), { status: 'live', changed: true });
+  paused = true; // An external OBS hotkey may still pause the current take.
   assert.deepEqual(await stepRecording(obs, 'paused'), { status: 'live', changed: true });
   active = false;
   assert.deepEqual(await stepRecording(obs, 'live'), { status: 'idle', changed: false });
-  assert.deepEqual(commands, ['StartRecord', 'PauseRecord', 'ResumeRecord']);
+  assert.deepEqual(commands, ['StartRecord', 'StopRecord', 'StartRecord', 'ResumeRecord']);
 });
 
 test('jump from scene 06 to 01 and replay without starting playback', () => {
@@ -152,7 +156,39 @@ test('jump from scene 06 to 01 and replay without starting playback', () => {
   assert.equal(position(beats, first, 90000).beat.id, '01.1');
 });
 
-test('Take Baru saves a live or paused take. Only the next Space starts a new file', async () => {
+test('a retake of 01.3 stays paused on that beat until Space', () => {
+  const script = readFileSync(new URL('../docs/episodes/' + orientation.full.file, import.meta.url), 'utf8');
+  const full = parseEpisode(script, undefined, orientation.full);
+  const index = full.findIndex(b => b.id === '01.3');
+  const ready = recordingTimeline({ ...initial, index, elapsed: 9, since: 123 }, { beat: index }, 500);
+  assert.equal(position(full, ready, 50000).beat.id, '01.3');
+  assert.equal(position(full, ready, 50000).elapsed, 0);
+  assert.equal(position(full, ready, 50000).running, false);
+  assert.equal(position(full, recordingTimeline(ready, 'play', 50000), 51000).elapsed, 1);
+});
+
+test('export changes only the approved beat and follows script order across scenes', () => {
+  const takes = [
+    { beat: '01.3', id: 'c', file: 'third' },
+    { beat: '01.2', id: 'b', file: 'second' },
+    { beat: '01.1', id: 'a', file: 'first' },
+    { beat: '01.3', id: 'd', file: 'retake' },
+    { beat: '02.1', id: 'e', file: 'fourth' },
+  ];
+  const approved = { '01.1': 'a', '01.2': 'b', '01.3': 'c', '02.1': 'e' };
+  const ids = ['01.1', '01.2', '01.3', '02.1'];
+  const library = { takes, approved };
+  assert.deepEqual(approvedFiles(library, ids), ['first', 'second', 'third', 'fourth']);
+  approved['01.3'] = 'd';
+  assert.deepEqual(approvedFiles(library, ids), ['first', 'second', 'retake', 'fourth']);
+  assert.throws(() => approvedFiles(library, ['01.1', '01.3', '01.2']));
+  assert.throws(() => approvedFiles(library, ['01']));
+  assert.throws(() => approvedFiles(library, [...ids, '02.2']), /Beat 02.2/);
+  approved['01.3'] = 'a';
+  assert.throws(() => approvedFiles(library, ids), /Beat 01.3/);
+});
+
+test('Retake saves a live or paused take. Only the next Space starts a new file', async () => {
   for (const initialStatus of ['live', 'paused'] as const) {
     const commands: string[] = [];
     let active = true;
@@ -167,8 +203,8 @@ test('Take Baru saves a live or paused take. Only the next Space starts a new fi
       },
     } as Parameters<typeof stepRecording>[0];
     const saved = { status: 'idle', changed: true, file: 'take-01.mov' };
-    assert.deepEqual(await stepRecording(obs, initialStatus, 'new'), saved);
-    assert.deepEqual(await stepRecording(obs, 'idle', 'new'), { status: 'idle', changed: true });
+    assert.deepEqual(await stepRecording(obs, initialStatus, 'stop'), saved);
+    assert.deepEqual(await stepRecording(obs, 'idle', 'stop'), { status: 'idle', changed: false });
     assert.deepEqual(commands, ['StopRecord']);
     await stepRecording(obs, 'idle');
     assert.deepEqual(await stepRecording(obs, 'live', 'stop'), saved);
@@ -176,7 +212,7 @@ test('Take Baru saves a live or paused take. Only the next Space starts a new fi
   }
 });
 
-test('a stale or rejected Take Baru never starts another recording', async () => {
+test('a stale or rejected Retake never starts another recording', async () => {
   const obs = {
     async call(command: string) {
       if (command === 'GetRecordStatus') return { outputActive: true, outputPaused: false };
@@ -184,6 +220,6 @@ test('a stale or rejected Take Baru never starts another recording', async () =>
       throw new Error('stop failed');
     },
   } as Parameters<typeof stepRecording>[0];
-  assert.deepEqual(await stepRecording(obs, 'paused', 'new'), { status: 'live', changed: false });
-  await assert.rejects(stepRecording(obs, 'live', 'new'), /stop failed/);
+  assert.deepEqual(await stepRecording(obs, 'paused', 'stop'), { status: 'live', changed: false });
+  await assert.rejects(stepRecording(obs, 'live', 'stop'), /stop failed/);
 });
